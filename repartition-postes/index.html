@@ -235,6 +235,26 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 .expacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .expacts button{min-height:52px}
 @media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* bouton ↗ : ouvre la mission en conflit par-dessus la page */
+.goarr{display:inline-grid;place-items:center;width:26px;height:26px;margin:0 2px 0 5px;vertical-align:-6px;border-radius:50%;border:2px solid #ffe27a;background:rgba(255,226,122,.2);color:#ffe27a;font:900 14px/1 system-ui,sans-serif;padding:0;cursor:pointer}
+.goarr:hover{background:#ffe27a;color:#3a2a00}
+body.locked .goarr{display:none}
+/* petite animation du banc : glisser un prénom sur une mission */
+.demo{position:relative;height:60px;margin:0 0 8px;border-radius:10px;background:rgba(0,0,0,.2);overflow:hidden;cursor:pointer}
+.dcard{position:absolute;left:7%;top:9px;width:44%;height:40px;border:2px dashed rgba(255,255,240,.55);border-radius:7px;box-sizing:border-box}
+.dcard b{display:block;height:5px;width:70%;margin:6px 0 0 6px;border-radius:3px;background:rgba(255,255,240,.7)}
+.dcard i{display:block;height:3px;width:45%;margin:4px 0 0 6px;border-radius:2px;background:rgba(255,255,240,.35)}
+.djet{position:absolute;left:60%;top:19px;font:700 11px system-ui,sans-serif;padding:3px 6px;border-radius:6px;background:var(--card);color:var(--ink);box-shadow:0 2px 0 #b8ad8a;white-space:nowrap}
+.dhand{position:absolute;left:66%;top:27px;font-size:20px;opacity:0;pointer-events:none}
+.demo.play .djet{animation:djet 2.6s ease-in-out 2}
+.demo.play .dhand{animation:dhand 2.6s ease-in-out 2}
+.demo.play .dcard{animation:dcard 2.6s ease-in-out 2}
+@keyframes djet{0%,12%{left:60%;transform:none}20%{left:60%;transform:scale(1.12) rotate(-4deg)}62%{left:14%;transform:scale(1.12) rotate(-4deg)}70%,100%{left:14%;transform:none}}
+@keyframes dhand{0%{opacity:0;left:72%}10%{opacity:1;left:66%}20%{left:66%}62%{left:20%;opacity:1}75%{left:20%;opacity:1}90%,100%{left:20%;opacity:0}}
+@keyframes dcard{0%,62%{border-style:dashed;border-color:rgba(255,255,240,.55);background:transparent}70%,100%{border-style:solid;border-color:#ffe27a;background:rgba(255,226,122,.22)}}
+body.locked .demo{display:none}
+@media(max-width:699px){.dock .demo{height:52px}.dock .dcard{top:7px;height:36px;width:46%}.dock .djet{font-size:10px;padding:2px 4px;top:16px}.dock .dhand{font-size:16px;top:24px}}
+@media (prefers-reduced-motion:reduce){.demo.play .djet,.demo.play .dhand,.demo.play .dcard{animation:none}}
 /* lien vers une carte en conflit */
 .golnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#ffe27a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
 .golnk:hover{color:#fff}
@@ -407,6 +427,12 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) if (over(span2(ts[i]), span2(ts[j]))) out.push({ m, a: ts[i], b: ts[j] });
     }
     return out;
+  }, demoRejouer2 = function() {
+    const d = $("#demo");
+    if (!d) return;
+    d.classList.remove("play");
+    void d.offsetWidth;
+    d.classList.add("play");
   }, goTo2 = function(id) {
     const t = S.tasks.find((x) => x.id === id);
     if (!t) return;
@@ -450,7 +476,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       const ids = new Set(k.ts.map((t) => t.id)), cl = clashes2().filter((x) => ids.has(x.a.id) || ids.has(x.b.id));
       if (cl.length) h += '<div class="clashbox" role="status"><b>⚠ '.concat(cl.length > 1 ? cl.length + " doublons" : "Un doublon", " d’horaires</b><ul>").concat(cl.map(clashLi).join(""), "</ul></div>");
     }
-    h += '<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2><p class="hint">Glisse un jeton vers une mission à gauche, ou touche un jeton puis les missions. Le jeton « Tous » remplit les missions cochées « Tous les bénévoles ». Pour retirer quelqu’un, ramène son jeton ici. Touche de nouveau un prénom pour le désélectionner, puis touche une mission pour la modifier.</p>\n  <div class="jetons">'.concat(S.members.length ? allJeton() : "").concat(sortM(S.members).map((m) => jeton(m.id, "", true)).join("") || '<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>', "</div></aside>");
+    h += '<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2>'.concat(demoHTML(), '\n  <div class="jetons">').concat(S.members.length ? allJeton() : "").concat(sortM(S.members).map((m) => jeton(m.id, "", true)).join("") || '<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>', "</div></aside>");
     h += k.ts.length ? '<div class="tasks">'.concat(k.ts.map((t) => {
       const d = need(t), n = nb(t), ms = miss(t);
       return '<div class="task '.concat(full(t) ? "ok" : "", " ").concat(t.done ? "fait" : "", " ").concat(sel && t.who.includes(sel) ? "mine" : "", '" data-task="').concat(t.id, '" tabindex="0" title="Touche pour modifier"><h3>').concat(esc(t.name), '</h3><button class="done" data-done="').concat(t.id, '" aria-pressed="').concat(!!t.done, '" aria-label="').concat(t.done ? "Mission faite, remettre à faire" : "Marquer la mission comme faite", '" title="').concat(t.done ? "Fait : touche pour remettre « à faire »" : "À faire : touche quand c’est fait", '"><span class="swt">').concat(t.done ? "Fait" : "À faire", "</span><i>").concat(t.done ? "✓" : "", '</i></button>\n      <div class="meta">').concat(t.when ? "<span>".concat(esc(t.when), "</span>") : "", '<span class="count ').concat(ms ? "short" : "", '">').concat(cnt(t), "</span></div>").concat(t.note ? '<div class="note">'.concat(esc(t.note), "</div>") : "", '\n      <div class="slots">').concat(sortIds(t.who).map((w) => jeton(w, t.id, false)).join("")).concat(t.need === 0 ? "" : Array.from({ length: Math.min(ms, 4) }, () => '<span class="slot">libre</span>').join("")).concat(ms > 4 && t.need !== 0 ? '<span class="slot">+'.concat(ms - 4, "</span>") : "").concat(t.who.length ? '<button class="clr" data-clear="'.concat(t.id, '" aria-label="Retirer tous les bénévoles de ').concat(esc(t.name), '">Vider</button>') : "", "</div></div>");
@@ -706,7 +732,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     if (!cur) return h;
     const ts = sortT(S.tasks.filter((t) => t.who.includes(cur.id))), cl = clashes2().filter((x) => x.m.id === cur.id);
     h += '<section class="chap fiche" id="fiche"><div class="fhead"><input class="txt fname" data-rename="'.concat(cur.id, '" value="').concat(esc(cur.name), '" aria-label="Prénom (touche pour le corriger)" title="Touche pour corriger le prénom" spellcheck="false" ').concat(S.locked ? "disabled" : "", '><button class="ghostbtn" id="fprint">🖨 Imprimer cette fiche</button><button class="ghostbtn" id="fpdf">📄 PDF</button></div><p class="apmsg" id="fmsg" role="status"></p>');
-    if (cl.length) h += '<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>'.concat(cl.map((x) => "<li>".concat(goLnk(x.a), " (").concat(esc(x.a.when), ") et ").concat(goLnk(x.b), " (").concat(esc(x.b.when), ")</li>")).join(""), "</ul><small>Touche une mission pour aller à sa carte.</small></div>");
+    if (cl.length) h += '<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>'.concat(cl.map((x) => "<li>".concat(goLnk(x.a), " (").concat(esc(x.a.when), ") et ").concat(goLnk(x.b), " (").concat(esc(x.b.when), ")</li>")).join(""), "</ul></div>");
     h += "<h2>Missions (".concat(ts.length, ")</h2>").concat(ts.length ? '<ul class="lst melst">'.concat(ts.map((t) => '<li><span style="flex:1">'.concat(clashWith2(cur.id, t.id).length ? "⚠ " : "", "<b>").concat(esc(t.name), "</b><br><small>").concat(esc(catN(t.cat))).concat(t.when ? " · " + esc(t.when) : "").concat(t.done ? " · fait ✓" : "", "</small></span></li>")).join(""), "</ul>") : '<p class="empty">Aucune mission pour l’instant.</p>', "</section>");
     return h;
   }, ficheHTML2 = function(m) {
@@ -1221,7 +1247,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       status2("Hors ligne : version du ".concat(fdate(c.t), ", en consultation seule. Elle se mettra à jour dès le retour du réseau."), "warn");
     } else status2("Impossible de joindre le serveur : les modifications ne seront pas enregistrées.", "warn");
   };
-  var readHash = readHash2, status = status2, keep = keep2, cached = cached2, commit = commit2, undo = undo2, queueSave = queueSave2, span = span2, clashWith = clashWith2, clashes = clashes2, goTo = goTo2, flashGo = flashGo2, renderHead = renderHead2, tkey = tkey2, catStats = catStats2, renderLanding = renderLanding2, renderCat = renderCat2, catDialog = catDialog2, delCatsDlg = delCatsDlg2, sauvDlg = sauvDlg2, restDlg = restDlg2, restSubmit = restSubmit2, evtsDlg = evtsDlg2, chargerEvt = chargerEvt2, voirArch = voirArch2, quitArch = quitArch2, nouvDlg = nouvDlg2, nouvSubmit = nouvSubmit2, delEvtDlg = delEvtDlg2, delEvtSubmit = delEvtSubmit2, takeTask = takeTask2, eqSel = eqSel2, renderTeam = renderTeam2, ficheHTML = ficheHTML2, ficheImprimer = ficheImprimer2, reglagesDlg = reglagesDlg2, render = render2, taskDialog = taskDialog2, oneP = oneP2, dualPaint = dualPaint2, tableHTML = tableHTML2, apercu = apercu2, lignes = lignes2, crc32 = crc322, zip = zip2, xlsx = xlsx2, charge = charge2, telecharger = telecharger2, imprimer = imprimer2, wheel = wheel2, initWheels = initWheels2, wheelSet = wheelSet2, parseWhen = parseWhen2, joinWhen = joinWhen2, resetDlg = resetDlg2, lockDlg = lockDlg2, confirmDlg = confirmDlg2, closeDlg = closeDlg2, fillAll = fillAll2, toggle = toggle2, moveItem = moveItem2, stepItem = stepItem2, sameOrder = sameOrder2, bar = bar2, lpCancel = lpCancel2, mvStart = mvStart2, mvMove = mvMove2, mvEnd = mvEnd2, endDrag = endDrag2, tourStart = tourStart2, tourShow = tourShow2, tourStop = tourStop2, connecte = connecte2, horsLigne = horsLigne2;
+  var readHash = readHash2, status = status2, keep = keep2, cached = cached2, commit = commit2, undo = undo2, queueSave = queueSave2, span = span2, clashWith = clashWith2, clashes = clashes2, demoRejouer = demoRejouer2, goTo = goTo2, flashGo = flashGo2, renderHead = renderHead2, tkey = tkey2, catStats = catStats2, renderLanding = renderLanding2, renderCat = renderCat2, catDialog = catDialog2, delCatsDlg = delCatsDlg2, sauvDlg = sauvDlg2, restDlg = restDlg2, restSubmit = restSubmit2, evtsDlg = evtsDlg2, chargerEvt = chargerEvt2, voirArch = voirArch2, quitArch = quitArch2, nouvDlg = nouvDlg2, nouvSubmit = nouvSubmit2, delEvtDlg = delEvtDlg2, delEvtSubmit = delEvtSubmit2, takeTask = takeTask2, eqSel = eqSel2, renderTeam = renderTeam2, ficheHTML = ficheHTML2, ficheImprimer = ficheImprimer2, reglagesDlg = reglagesDlg2, render = render2, taskDialog = taskDialog2, oneP = oneP2, dualPaint = dualPaint2, tableHTML = tableHTML2, apercu = apercu2, lignes = lignes2, crc32 = crc322, zip = zip2, xlsx = xlsx2, charge = charge2, telecharger = telecharger2, imprimer = imprimer2, wheel = wheel2, initWheels = initWheels2, wheelSet = wheelSet2, parseWhen = parseWhen2, joinWhen = joinWhen2, resetDlg = resetDlg2, lockDlg = lockDlg2, confirmDlg = confirmDlg2, closeDlg = closeDlg2, fillAll = fillAll2, toggle = toggle2, moveItem = moveItem2, stepItem = stepItem2, sameOrder = sameOrder2, bar = bar2, lpCancel = lpCancel2, mvStart = mvStart2, mvMove = mvMove2, mvEnd = mvEnd2, endDrag = endDrag2, tourStart = tourStart2, tourShow = tourShow2, tourStop = tourStop2, connecte = connecte2, horsLigne = horsLigne2;
   const $ = (s) => document.querySelector(s), root = $("#root");
   let S = JSON.parse(document.getElementById("state").textContent);
   let mv = null;
@@ -1324,7 +1350,13 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     return '<span class="jeton '.concat(sel === id ? "sel" : "").concat(isB(id) ? " bureau" : "").concat(c.length ? " clash" : "", '" data-j="').concat(id, '" data-from="').concat(from || "", '" role="button" tabindex="0" aria-label="').concat(esc(mName(id))).concat(c.length ? " : " + esc(tt) : "", '"').concat(c.length ? ' title="'.concat(esc(tt), '"') : "", ">").concat(c.length ? "⚠ " : "").concat(esc(mName(id)), "</span>");
   };
   const over = (a, b) => a && b && a.day === b.day && a.s < b.e && b.s < a.e;
-  const goLnk = (t) => '<button type="button" class="golnk" data-goto="'.concat(t.id, '" title="Aller à la carte (').concat(esc(catN(t.cat)), ')">« ').concat(esc(t.name), " »</button>");
+  let demoVu = false;
+  const demoHTML = () => {
+    const p = !demoVu;
+    demoVu = true;
+    return '<div class="demo'.concat(p ? " play" : "", '" id="demo" role="img" aria-label="Démonstration : glisse un prénom sur une mission. Touche pour revoir." title="Touche pour revoir"><div class="dcard"><b></b><i></i><i></i></div><span class="djet">Léa</span><span class="dhand" aria-hidden="true">👆</span></div>');
+  };
+  const goLnk = (t) => "« ".concat(esc(t.name), ' »<button type="button" class="goarr" data-edit="').concat(t.id, '" title="Ouvrir la mission (').concat(esc(catN(t.cat)), ')" aria-label="Ouvrir la mission ').concat(esc(t.name), '">↗</button>');
   const clashLi = (x) => "<li><b>".concat(esc(x.m.name), "</b> : ").concat(goLnk(x.a), " (").concat(esc(x.a.when), ") et ").concat(goLnk(x.b), " (").concat(esc(x.b.when), ")</li>");
   let goT = null;
   const sortT = (a) => a.map((t, i) => [tkey2(t), i, t]).sort((x, y) => x[0][0] - y[0][0] || x[0][1] - y[0][1] || x[0][2] - y[0][2] || x[1] - y[1]).map((x) => x[2]);
@@ -1603,6 +1635,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     }
   });
   root.addEventListener("click", (e) => {
+    if (e.target.closest("#demo")) return demoRejouer2();
     if (e.target.closest(".bdel")) e.preventDefault();
     if (e.target.closest(".jeton")) return;
     const b = e.target.closest("button,a");
