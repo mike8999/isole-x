@@ -235,6 +235,12 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 .expacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .expacts button{min-height:52px}
 @media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* lien vers une carte en conflit */
+.golnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#ffe27a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.golnk:hover{color:#fff}
+.clashbox small{display:block;margin-top:4px;opacity:.8}
+@keyframes flashT{0%,100%{box-shadow:0 0 0 0 rgba(255,226,122,0)}20%,60%{box-shadow:0 0 0 5px #ffe27a}40%,80%{box-shadow:0 0 0 2px #ffe27a}}
+.task.flash{animation:flashT 2.4s ease-in-out;border-style:solid!important;border-color:#ffe27a!important}
 /* réglages, fiche bénévole */
 .regl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
 .regl button{min-height:84px;font:700 16px system-ui,sans-serif;border-radius:14px}
@@ -363,7 +369,12 @@ const over=(a,b)=>a&&b&&a.day===b.day&&a.s<b.e&&b.s<a.e;
 function clashWith(mid,tid){if(isB(mid))return[];const t=S.tasks.find(x=>x.id===tid),a=t&&span(t);if(!a)return[];return S.tasks.filter(o=>o.id!==tid&&o.who.includes(mid)&&over(a,span(o)))}
 function clashes(){const out=[];for(const m of sortM(S.members)){if(isB(m.id))continue;const ts=S.tasks.filter(t=>t.who.includes(m.id)&&span(t));
   for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++)if(over(span(ts[i]),span(ts[j])))out.push({m,a:ts[i],b:ts[j]})}return out}
-const clashLi=x=>`<li><b>${esc(x.m.name)}</b> : « ${esc(x.a.name)} » (${esc(x.a.when)}) et « ${esc(x.b.name)} » (${esc(x.b.when)})</li>`;
+const goLnk=t=>`<button type="button" class="golnk" data-goto="${t.id}" title="Aller à la carte (${esc(catN(t.cat))})">« ${esc(t.name)} »</button>`;
+const clashLi=x=>`<li><b>${esc(x.m.name)}</b> : ${goLnk(x.a)} (${esc(x.a.when)}) et ${goLnk(x.b)} (${esc(x.b.when)})</li>`;
+/* aller à une carte mission depuis un conflit : ouvre son poste, fait défiler et la fait clignoter */
+let goT=null;
+function goTo(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;goT=id;sel=null;if(view==='planning'&&cat===t.cat){render();flashGo()}else location.hash='cat-'+t.cat}
+function flashGo(){if(!goT)return;const el=document.querySelector(`.task[data-task="${goT}"]`);goT=null;if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)}
 
 function renderHead(){
   const T=S.tasks,withNeed=T.filter(t=>need(t)),ok=withNeed.filter(full).length;
@@ -481,7 +492,7 @@ function renderTeam(){const cur=eqSel();
   if(!cur)return h;
   const ts=sortT(S.tasks.filter(t=>t.who.includes(cur.id))),cl=clashes().filter(x=>x.m.id===cur.id);
   h+=`<section class="chap fiche" id="fiche"><div class="fhead"><input class="txt fname" data-rename="${cur.id}" value="${esc(cur.name)}" aria-label="Prénom (touche pour le corriger)" title="Touche pour corriger le prénom" spellcheck="false" ${S.locked?'disabled':''}><button class="ghostbtn" id="fprint">🖨 Imprimer cette fiche</button><button class="ghostbtn" id="fpdf">📄 PDF</button></div><p class="apmsg" id="fmsg" role="status"></p>`;
-  if(cl.length)h+=`<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>${cl.map(x=>`<li>« ${esc(x.a.name)} » (${esc(x.a.when)}) et « ${esc(x.b.name)} » (${esc(x.b.when)})</li>`).join('')}</ul></div>`;
+  if(cl.length)h+=`<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>${cl.map(x=>`<li>${goLnk(x.a)} (${esc(x.a.when)}) et ${goLnk(x.b)} (${esc(x.b.when)})</li>`).join('')}</ul><small>Touche une mission pour aller à sa carte.</small></div>`;
   h+=`<h2>Missions (${ts.length})</h2>${ts.length?`<ul class="lst melst">${ts.map(t=>`<li><span style="flex:1">${clashWith(cur.id,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b><br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant.</p>'}</section>`;
   return h}
 /* fiche d'un bénévole : impression et PDF sur une page A4 paysage, à la taille maximale */
@@ -705,6 +716,7 @@ root.addEventListener('click',e=>{
     if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task));return}
   if(b.id==='cancel'){e.preventDefault();return closeDlg()}
   if(b.dataset.pre){const [x,y]=b.dataset.pre.split('-');$('#f-s').value=x;$('#f-e').value=y;return dualPaint(true)}
+  if(b.dataset.goto)return goTo(b.dataset.goto);
   if(b.id==='aide')return tourStart();
   if(b.id==='reglages')return reglagesDlg();
   if(b.id==='fprint'){const m=eqSel();if(m)ficheImprimer(m);return}
@@ -830,7 +842,7 @@ function tourShow(scroll){if(!tour)return;const [q,txt]=tour.st[tour.i],el=vis(q
   const low=r.top+r.height/2<innerHeight/2;cap.style.top=low?'':'14px';cap.style.bottom=low?'calc(14px + env(safe-area-inset-bottom))':''}
 function tourStop(){tour=null;const c=document.getElementById('coach');if(c)c.style.display='none'}
 window.addEventListener('scroll',()=>{if(tour)tourShow(false)},true);window.addEventListener('resize',()=>{if(tour)tourShow(false)});
-window.addEventListener('hashchange',()=>{tourStop();readHash();scrollTo(0,0);render()});
+window.addEventListener('hashchange',()=>{tourStop();readHash();scrollTo(0,0);render();setTimeout(flashGo,60)});
 render();
 const getState=()=>Promise.race([fetch(window.API,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()),new Promise((_,no)=>setTimeout(no,15000))]);
 {const c=cached();if(c&&c.state){S=c.state;etag=c.etag;readHash();render();document.documentElement.classList.remove('loading')}}

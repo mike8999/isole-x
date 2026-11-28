@@ -235,6 +235,12 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 .expacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .expacts button{min-height:52px}
 @media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* lien vers une carte en conflit */
+.golnk{border:0;background:none;padding:0;font:inherit;font-weight:700;color:#ffe27a;text-decoration:underline;text-underline-offset:3px;cursor:pointer;text-align:left}
+.golnk:hover{color:#fff}
+.clashbox small{display:block;margin-top:4px;opacity:.8}
+@keyframes flashT{0%,100%{box-shadow:0 0 0 0 rgba(255,226,122,0)}20%,60%{box-shadow:0 0 0 5px #ffe27a}40%,80%{box-shadow:0 0 0 2px #ffe27a}}
+.task.flash{animation:flashT 2.4s ease-in-out;border-style:solid!important;border-color:#ffe27a!important}
 /* réglages, fiche bénévole */
 .regl{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:6px 0 4px}
 .regl button{min-height:84px;font:700 16px system-ui,sans-serif;border-radius:14px}
@@ -401,6 +407,25 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       for (let i = 0; i < ts.length; i++) for (let j = i + 1; j < ts.length; j++) if (over(span2(ts[i]), span2(ts[j]))) out.push({ m, a: ts[i], b: ts[j] });
     }
     return out;
+  }, goTo2 = function(id) {
+    const t = S.tasks.find((x) => x.id === id);
+    if (!t) return;
+    goT = id;
+    sel = null;
+    if (view === "planning" && cat === t.cat) {
+      render2();
+      flashGo2();
+    } else location.hash = "cat-" + t.cat;
+  }, flashGo2 = function() {
+    if (!goT) return;
+    const el = document.querySelector('.task[data-task="'.concat(goT, '"]'));
+    goT = null;
+    if (!el) return;
+    el.scrollIntoView({ block: "center", behavior: "smooth" });
+    el.classList.remove("flash");
+    void el.offsetWidth;
+    el.classList.add("flash");
+    setTimeout(() => el.classList.remove("flash"), 2600);
   }, renderHead2 = function() {
     const T = S.tasks, withNeed = T.filter((t) => need(t)), ok = withNeed.filter(full).length;
     const holes = withNeed.reduce((a, t) => a + miss(t), 0);
@@ -681,7 +706,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     if (!cur) return h;
     const ts = sortT(S.tasks.filter((t) => t.who.includes(cur.id))), cl = clashes2().filter((x) => x.m.id === cur.id);
     h += '<section class="chap fiche" id="fiche"><div class="fhead"><input class="txt fname" data-rename="'.concat(cur.id, '" value="').concat(esc(cur.name), '" aria-label="Prénom (touche pour le corriger)" title="Touche pour corriger le prénom" spellcheck="false" ').concat(S.locked ? "disabled" : "", '><button class="ghostbtn" id="fprint">🖨 Imprimer cette fiche</button><button class="ghostbtn" id="fpdf">📄 PDF</button></div><p class="apmsg" id="fmsg" role="status"></p>');
-    if (cl.length) h += '<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>'.concat(cl.map((x) => "<li>« ".concat(esc(x.a.name), " » (").concat(esc(x.a.when), ") et « ").concat(esc(x.b.name), " » (").concat(esc(x.b.when), ")</li>")).join(""), "</ul></div>");
+    if (cl.length) h += '<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>'.concat(cl.map((x) => "<li>".concat(goLnk(x.a), " (").concat(esc(x.a.when), ") et ").concat(goLnk(x.b), " (").concat(esc(x.b.when), ")</li>")).join(""), "</ul><small>Touche une mission pour aller à sa carte.</small></div>");
     h += "<h2>Missions (".concat(ts.length, ")</h2>").concat(ts.length ? '<ul class="lst melst">'.concat(ts.map((t) => '<li><span style="flex:1">'.concat(clashWith2(cur.id, t.id).length ? "⚠ " : "", "<b>").concat(esc(t.name), "</b><br><small>").concat(esc(catN(t.cat))).concat(t.when ? " · " + esc(t.when) : "").concat(t.done ? " · fait ✓" : "", "</small></span></li>")).join(""), "</ul>") : '<p class="empty">Aucune mission pour l’instant.</p>', "</section>");
     return h;
   }, ficheHTML2 = function(m) {
@@ -1196,7 +1221,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       status2("Hors ligne : version du ".concat(fdate(c.t), ", en consultation seule. Elle se mettra à jour dès le retour du réseau."), "warn");
     } else status2("Impossible de joindre le serveur : les modifications ne seront pas enregistrées.", "warn");
   };
-  var readHash = readHash2, status = status2, keep = keep2, cached = cached2, commit = commit2, undo = undo2, queueSave = queueSave2, span = span2, clashWith = clashWith2, clashes = clashes2, renderHead = renderHead2, tkey = tkey2, catStats = catStats2, renderLanding = renderLanding2, renderCat = renderCat2, catDialog = catDialog2, delCatsDlg = delCatsDlg2, sauvDlg = sauvDlg2, restDlg = restDlg2, restSubmit = restSubmit2, evtsDlg = evtsDlg2, chargerEvt = chargerEvt2, voirArch = voirArch2, quitArch = quitArch2, nouvDlg = nouvDlg2, nouvSubmit = nouvSubmit2, delEvtDlg = delEvtDlg2, delEvtSubmit = delEvtSubmit2, takeTask = takeTask2, eqSel = eqSel2, renderTeam = renderTeam2, ficheHTML = ficheHTML2, ficheImprimer = ficheImprimer2, reglagesDlg = reglagesDlg2, render = render2, taskDialog = taskDialog2, oneP = oneP2, dualPaint = dualPaint2, tableHTML = tableHTML2, apercu = apercu2, lignes = lignes2, crc32 = crc322, zip = zip2, xlsx = xlsx2, charge = charge2, telecharger = telecharger2, imprimer = imprimer2, wheel = wheel2, initWheels = initWheels2, wheelSet = wheelSet2, parseWhen = parseWhen2, joinWhen = joinWhen2, resetDlg = resetDlg2, lockDlg = lockDlg2, confirmDlg = confirmDlg2, closeDlg = closeDlg2, fillAll = fillAll2, toggle = toggle2, moveItem = moveItem2, stepItem = stepItem2, sameOrder = sameOrder2, bar = bar2, lpCancel = lpCancel2, mvStart = mvStart2, mvMove = mvMove2, mvEnd = mvEnd2, endDrag = endDrag2, tourStart = tourStart2, tourShow = tourShow2, tourStop = tourStop2, connecte = connecte2, horsLigne = horsLigne2;
+  var readHash = readHash2, status = status2, keep = keep2, cached = cached2, commit = commit2, undo = undo2, queueSave = queueSave2, span = span2, clashWith = clashWith2, clashes = clashes2, goTo = goTo2, flashGo = flashGo2, renderHead = renderHead2, tkey = tkey2, catStats = catStats2, renderLanding = renderLanding2, renderCat = renderCat2, catDialog = catDialog2, delCatsDlg = delCatsDlg2, sauvDlg = sauvDlg2, restDlg = restDlg2, restSubmit = restSubmit2, evtsDlg = evtsDlg2, chargerEvt = chargerEvt2, voirArch = voirArch2, quitArch = quitArch2, nouvDlg = nouvDlg2, nouvSubmit = nouvSubmit2, delEvtDlg = delEvtDlg2, delEvtSubmit = delEvtSubmit2, takeTask = takeTask2, eqSel = eqSel2, renderTeam = renderTeam2, ficheHTML = ficheHTML2, ficheImprimer = ficheImprimer2, reglagesDlg = reglagesDlg2, render = render2, taskDialog = taskDialog2, oneP = oneP2, dualPaint = dualPaint2, tableHTML = tableHTML2, apercu = apercu2, lignes = lignes2, crc32 = crc322, zip = zip2, xlsx = xlsx2, charge = charge2, telecharger = telecharger2, imprimer = imprimer2, wheel = wheel2, initWheels = initWheels2, wheelSet = wheelSet2, parseWhen = parseWhen2, joinWhen = joinWhen2, resetDlg = resetDlg2, lockDlg = lockDlg2, confirmDlg = confirmDlg2, closeDlg = closeDlg2, fillAll = fillAll2, toggle = toggle2, moveItem = moveItem2, stepItem = stepItem2, sameOrder = sameOrder2, bar = bar2, lpCancel = lpCancel2, mvStart = mvStart2, mvMove = mvMove2, mvEnd = mvEnd2, endDrag = endDrag2, tourStart = tourStart2, tourShow = tourShow2, tourStop = tourStop2, connecte = connecte2, horsLigne = horsLigne2;
   const $ = (s) => document.querySelector(s), root = $("#root");
   let S = JSON.parse(document.getElementById("state").textContent);
   let mv = null;
@@ -1299,7 +1324,9 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     return '<span class="jeton '.concat(sel === id ? "sel" : "").concat(isB(id) ? " bureau" : "").concat(c.length ? " clash" : "", '" data-j="').concat(id, '" data-from="').concat(from || "", '" role="button" tabindex="0" aria-label="').concat(esc(mName(id))).concat(c.length ? " : " + esc(tt) : "", '"').concat(c.length ? ' title="'.concat(esc(tt), '"') : "", ">").concat(c.length ? "⚠ " : "").concat(esc(mName(id)), "</span>");
   };
   const over = (a, b) => a && b && a.day === b.day && a.s < b.e && b.s < a.e;
-  const clashLi = (x) => "<li><b>".concat(esc(x.m.name), "</b> : « ").concat(esc(x.a.name), " » (").concat(esc(x.a.when), ") et « ").concat(esc(x.b.name), " » (").concat(esc(x.b.when), ")</li>");
+  const goLnk = (t) => '<button type="button" class="golnk" data-goto="'.concat(t.id, '" title="Aller à la carte (').concat(esc(catN(t.cat)), ')">« ').concat(esc(t.name), " »</button>");
+  const clashLi = (x) => "<li><b>".concat(esc(x.m.name), "</b> : ").concat(goLnk(x.a), " (").concat(esc(x.a.when), ") et ").concat(goLnk(x.b), " (").concat(esc(x.b.when), ")</li>");
+  let goT = null;
   const sortT = (a) => a.map((t, i) => [tkey2(t), i, t]).sort((x, y) => x[0][0] - y[0][0] || x[0][1] - y[0][1] || x[0][2] - y[0][2] || x[1] - y[1]).map((x) => x[2]);
   let sauvs = [];
   const fdate = (d) => new Date(d).toLocaleString("fr-FR", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
@@ -1599,6 +1626,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       $("#f-e").value = y;
       return dualPaint2(true);
     }
+    if (b.dataset.goto) return goTo2(b.dataset.goto);
     if (b.id === "aide") return tourStart2();
     if (b.id === "reglages") return reglagesDlg2();
     if (b.id === "fprint") {
@@ -1968,6 +1996,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     readHash2();
     scrollTo(0, 0);
     render2();
+    setTimeout(flashGo2, 60);
   });
   render2();
   const getState = () => Promise.race([fetch(window.API, { cache: "no-store" }).then((r) => r.ok ? r.json() : Promise.reject()), new Promise((_, no) => setTimeout(no, 15e3))]);
