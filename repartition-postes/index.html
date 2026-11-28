@@ -199,7 +199,7 @@ html.dragging,html.dragging body{overflow:hidden}
 .jeton.clash{border-color:#e8742a;background:#ffe2c7}.clashbox{border:2px solid #e8742a;background:rgba(232,116,42,.18);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}.clashbox ul{margin:6px 0 0;padding-left:20px}.clashbox li{margin:3px 0}
 .plist{display:flex;flex-wrap:wrap;gap:8px}.mebtn{cursor:pointer;font:600 17px system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 #b8ad8a,0 4px 8px rgba(0,0,0,.3)}.meacts{justify-content:flex-start;margin-top:4px}.melst li{gap:10px;padding:9px 0}.melst .bigbtn,.melst .ghostbtn{flex:none;padding:8px 12px;font-size:15px}.melst small{opacity:.85}
 body.locked .take,body.locked .quit,body.offline .take,body.offline .quit{display:none}
-.bdel{position:absolute;bottom:8px;right:8px;width:33px;height:33px;border-radius:8px;border:2px solid var(--line);background:rgba(0,0,0,.2);color:inherit;font-size:15.4px;display:grid;place-items:center;cursor:pointer;padding:0}.bdel:hover{background:rgba(120,30,15,.55)}.block .meta{min-height:30px;display:flex;align-items:center;padding-right:40px}
+.bdel{position:absolute;z-index:3;bottom:8px;right:8px;width:33px;height:33px;border-radius:8px;border:2px solid var(--line);background:rgba(0,0,0,.2);color:inherit;font-size:15.4px;display:grid;place-items:center;cursor:pointer;padding:0}.bdel:hover{background:rgba(120,30,15,.55)}.block .meta{min-height:30px;display:flex;align-items:center;padding-right:40px}
 .dropB{box-shadow:inset 4px 0 0 var(--gold1),0 0 0 2px var(--gold1)!important}.dropA{box-shadow:inset -4px 0 0 var(--gold1),0 0 0 2px var(--gold1)!important}
 .delcat{color:#ffd2c7}.delcat:hover{background:rgba(120,30,15,.55)}
 html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
@@ -236,6 +236,11 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 .expacts button{min-height:52px}
 @media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* bouton ↗ : ouvre la mission en conflit par-dessus la page */
+#tform .g-note.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px}#tform .g-note select.txt{padding:4px 6px;min-width:0;width:100%}
+.resp{background:#ffe27a;color:#3a2a00;border-radius:6px;padding:0 6px;font-weight:700}
+.ptag{background:rgba(0,0,0,.3);border-radius:6px;padding:0 6px}
+button.badge.trou{cursor:pointer;font:inherit}button.badge.trou.on{outline:3px solid #ffe27a}
+a.stat{text-decoration:none;color:inherit}a.stat.warn{cursor:pointer}a.stat.warn span{text-decoration:underline;text-underline-offset:3px}
 .goarr{display:inline-grid;place-items:center;width:26px;height:26px;margin:0 2px 0 5px;vertical-align:-6px;border-radius:50%;border:2px solid #ffe27a;background:rgba(255,226,122,.2);color:#ffe27a;font:900 14px/1 system-ui,sans-serif;padding:0;cursor:pointer}
 .goarr:hover{background:#ffe27a;color:#3a2a00}
 body.locked .goarr{display:none}
@@ -325,6 +330,12 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
 {
   let readHash2 = function() {
     const h = location.hash.slice(1);
+    if (h === "pourvoir") {
+      view = "planning";
+      cat = "__trou";
+      if (!trouIds) trouIds = new Set(S.tasks.filter((t) => need(t) && miss(t)).map((t) => t.id));
+      return;
+    }
     if (h.startsWith("moi-")) {
       setMe(h.slice(4));
       view = "equipe";
@@ -455,7 +466,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
   }, renderHead2 = function() {
     const T = S.tasks, withNeed = T.filter((t) => need(t)), ok = withNeed.filter(full).length;
     const holes = withNeed.reduce((a, t) => a + miss(t), 0);
-    return '<div class="title"><img class="logo" src="logo-socaval.png" alt="So Caval"><div class="tcol"><input class="ttl" id="ttl" value="'.concat(esc(S.title), '" aria-label="Nom de l’événement" ').concat(S.locked ? "disabled" : "", '><div class="drow"><input class="date" type="date" id="date" value="').concat(esc(S.date), '" aria-label="Date de l’événement" ').concat(S.locked ? "disabled" : "", '><span class="hbox"><button type="button" class="hbtn hsm ').concat(S.locked ? "on" : "", '" id="lock" aria-pressed="').concat(!!S.locked, '" title="').concat(S.locked ? "Verrouillée : touche pour déverrouiller (code)" : "Déverrouillée : touche pour verrouiller (code)", '" aria-label="').concat(S.locked ? "Répartition verrouillée : déverrouiller" : "Répartition déverrouillée : verrouiller", '">').concat(S.locked ? "🔒" : "🔓", '</button><button type="button" class="hbtn hsm" id="reglages" title="Réglages : sauvegardes et événements" aria-label="Réglages">⚙</button><button type="button" class="hbtn hsm" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></span></div></div></div>\n  <div class="stats"><div class="stat"><b>').concat(vol().length, '</b><span>bénévoles</span></div><div class="stat"><b>').concat(ok, "/").concat(withNeed.length, '</b><span>missions complètes</span></div><div class="stat ').concat(holes ? "warn" : "", '"><b>').concat(holes, '</b><span>places à pourvoir</span></div></div>\n  <nav class="tabs">').concat([["planning", "Postes"], ["equipe", "Équipe"]].map(([k, l]) => '<a class="chip" href="#'.concat(k, '" ').concat(view === k && !cat ? 'aria-current="page"' : "", ">").concat(l, "</a>")).join(""), '</nav>\n  <div class="tools"><button class="ghostbtn" id="undo" ').concat(hist.length ? "" : "disabled", '>↶ Annuler</button><button class="ghostbtn" id="imprimer">🖨 Imprimer / exporter</button><button type="button" class="ghostbtn" id="ideeOpen">💡 Boîte à idées</button></div>\n  <div class="status" id="status"></div>');
+    return '<div class="title"><img class="logo" src="logo-socaval.png" alt="So Caval"><div class="tcol"><input class="ttl" id="ttl" value="'.concat(esc(S.title), '" aria-label="Nom de l’événement" ').concat(S.locked ? "disabled" : "", '><div class="drow"><input class="date" type="date" id="date" value="').concat(esc(S.date), '" aria-label="Date de l’événement" ').concat(S.locked ? "disabled" : "", '><span class="hbox"><button type="button" class="hbtn hsm ').concat(S.locked ? "on" : "", '" id="lock" aria-pressed="').concat(!!S.locked, '" title="').concat(S.locked ? "Verrouillée : touche pour déverrouiller (code)" : "Déverrouillée : touche pour verrouiller (code)", '" aria-label="').concat(S.locked ? "Répartition verrouillée : déverrouiller" : "Répartition déverrouillée : verrouiller", '">').concat(S.locked ? "🔒" : "🔓", '</button><button type="button" class="hbtn hsm" id="reglages" title="Réglages : sauvegardes et événements" aria-label="Réglages">⚙</button><button type="button" class="hbtn hsm" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></span></div></div></div>\n  <div class="stats"><div class="stat"><b>').concat(vol().length, '</b><span>bénévoles</span></div><div class="stat"><b>').concat(ok, "/").concat(withNeed.length, '</b><span>missions complètes</span></div><a class="stat ').concat(holes ? "warn" : "", '" href="').concat(holes ? "#pourvoir" : "#planning", '" data-trou="1" title="Voir seulement les missions où il manque du monde"><b>').concat(holes, '</b><span>places à pourvoir</span></a></div>\n  <nav class="tabs">').concat([["planning", "Postes"], ["equipe", "Équipe"]].map(([k, l]) => '<a class="chip" href="#'.concat(k, '" ').concat(view === k && !cat ? 'aria-current="page"' : "", ">").concat(l, "</a>")).join(""), '</nav>\n  <div class="tools"><button class="ghostbtn" id="undo" ').concat(hist.length ? "" : "disabled", '>↶ Annuler</button><button class="ghostbtn" id="imprimer">🖨 Imprimer / exporter</button><button type="button" class="ghostbtn" id="ideeOpen">💡 Boîte à idées</button></div>\n  <div class="status" id="status"></div>');
   }, tkey2 = function(t) {
     const [d, c] = parseWhen2(t.when);
     if (d === "—") return [1, 0, 0];
@@ -470,17 +481,23 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       return '<a class="block '.concat(k.n && k.ok === k.n ? "ok" : "", '" href="#cat-').concat(c.id, '" data-cid="').concat(c.id, '" draggable="false" title="Maintenir appuyé pour déplacer"><button type="button" class="bdel" data-delc="').concat(c.id, '" aria-label="Supprimer le poste ').concat(esc(c.name), '" title="Supprimer le poste">🗑</button><div class="bh"><h2>').concat(esc(c.name), "</h2>").concat(k.holes ? '<span class="pill short">'.concat(k.holes, " à pourvoir</span>") : '<span class="pill ok">Complet ✓</span>', '</div><div class="pr"><div class="prog"><i style="width:').concat(pc, '%"></i></div><span>').concat(k.ok, "/").concat(k.n, '</span></div><div class="meta">').concat(k.ts.length, " mission").concat(k.ts.length > 1 ? "s" : "", "</div></a>");
     }).join("") + '<div class="catacts"><button class="block new" id="newcat"><h2>+ Ajouter un poste</h2></button>'.concat(S.cats.length ? '<button class="block new delcats" id="delcats"><h2>🗑 Supprimer un poste</h2></button>' : "", "</div></div>");
   }, renderCat2 = function() {
-    const c = S.cats.find((x) => x.id === cat), k = catStats2(c);
-    let h = '<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Postes</a><h1>'.concat(esc(c.name), "</h1>").concat(S.locked ? '<span class="badge lockbadge">🔒 Verrouillée</span>' : "", '\n  <span class="badge"><b>').concat(k.ok, "/").concat(k.n, '</b> complètes</span><span class="badge ').concat(k.holes ? "warn" : "", '"><b>').concat(k.holes, '</b> à pourvoir</span>\n  <button class="bigbtn" data-addtask="').concat(c.id, '">Ajouter une mission</button><button class="ghostbtn" id="undo" ').concat(hist.length ? "" : "disabled", '>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche une mission pour la modifier (sans prénom sélectionné).</p>');
-    {
+    const T = cat === "__trou", c = T ? { id: "__trou", name: "Missions à pourvoir" } : S.cats.find((x) => x.id === cat), k = T ? (() => {
+      const ts = sortT(S.tasks.filter((t) => trouIds && trouIds.has(t.id))), wn = ts.filter((t) => need(t));
+      return { ts, ok: wn.filter(full).length, n: wn.length, holes: wn.reduce((a, t) => a + miss(t), 0) };
+    })() : catStats2(c);
+    if (!T && trouIds) {
+      k.ts = k.ts.filter((t) => trouIds.has(t.id));
+    }
+    let h = '<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Postes</a><h1>'.concat(esc(c.name), "</h1>").concat(S.locked ? '<span class="badge lockbadge">🔒 Verrouillée</span>' : "", '\n  <span class="badge"><b>').concat(k.ok, "/").concat(k.n, "</b> complètes</span>").concat(T ? '<span class="badge '.concat(k.holes ? "warn" : "", '"><b>').concat(k.holes, "</b> à pourvoir</span>") : '<button type="button" class="badge trou '.concat(k.holes ? "warn" : "", " ").concat(trouIds ? "on" : "", '" id="trou" aria-pressed="').concat(!!trouIds, '" title="').concat(trouIds ? "Revoir toutes les missions" : "Voir seulement les missions à pourvoir", '"><b>').concat(k.holes, "</b> à pourvoir").concat(trouIds ? " ✕" : "", "</button>"), "\n  ").concat(T ? "" : '<button class="bigbtn" data-addtask="'.concat(c.id, '">Ajouter une mission</button>'), '<button class="ghostbtn" id="undo" ').concat(hist.length ? "" : "disabled", '>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche une mission pour la modifier (sans prénom sélectionné).</p>');
+    if (!T) {
       const ids = new Set(k.ts.map((t) => t.id)), cl = clashes2().filter((x) => ids.has(x.a.id) || ids.has(x.b.id));
       if (cl.length) h += '<div class="clashbox" role="status"><b>⚠ '.concat(cl.length > 1 ? cl.length + " doublons" : "Un doublon", " d’horaires</b><ul>").concat(cl.map(clashLi).join(""), "</ul></div>");
     }
     h += '<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2>'.concat(demoHTML(), '\n  <div class="jetons">').concat(S.members.length ? allJeton() : "").concat(sortM(S.members).map((m) => jeton(m.id, "", true)).join("") || '<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>', "</div></aside>");
     h += k.ts.length ? '<div class="tasks">'.concat(k.ts.map((t) => {
       const d = need(t), n = nb(t), ms = miss(t);
-      return '<div class="task '.concat(full(t) ? "ok" : "", " ").concat(t.done ? "fait" : "", " ").concat(sel && t.who.includes(sel) ? "mine" : "", '" data-task="').concat(t.id, '" tabindex="0" title="Touche pour modifier"><h3>').concat(esc(t.name), '</h3><button class="done" data-done="').concat(t.id, '" aria-pressed="').concat(!!t.done, '" aria-label="').concat(t.done ? "Mission faite, remettre à faire" : "Marquer la mission comme faite", '" title="').concat(t.done ? "Fait : touche pour remettre « à faire »" : "À faire : touche quand c’est fait", '"><span class="swt">').concat(t.done ? "Fait" : "À faire", "</span><i>").concat(t.done ? "✓" : "", '</i></button>\n      <div class="meta">').concat(t.when ? "<span>".concat(esc(t.when), "</span>") : "", '<span class="count ').concat(ms ? "short" : "", '">').concat(cnt(t), "</span></div>").concat(t.note ? '<div class="note">'.concat(esc(t.note), "</div>") : "", '\n      <div class="slots">').concat(sortIds(t.who).map((w) => jeton(w, t.id, false)).join("")).concat(t.need === 0 ? "" : Array.from({ length: Math.min(ms, 4) }, () => '<span class="slot">libre</span>').join("")).concat(ms > 4 && t.need !== 0 ? '<span class="slot">+'.concat(ms - 4, "</span>") : "").concat(t.who.length ? '<button class="clr" data-clear="'.concat(t.id, '" aria-label="Retirer tous les bénévoles de ').concat(esc(t.name), '">Vider</button>') : "", "</div></div>");
-    }).join(""), "</div>") : '<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
+      return '<div class="task '.concat(full(t) ? "ok" : "", " ").concat(t.done ? "fait" : "", " ").concat(sel && t.who.includes(sel) ? "mine" : "", '" data-task="').concat(t.id, '" tabindex="0" title="Touche pour modifier"><h3>').concat(esc(t.name), '</h3><button class="done" data-done="').concat(t.id, '" aria-pressed="').concat(!!t.done, '" aria-label="').concat(t.done ? "Mission faite, remettre à faire" : "Marquer la mission comme faite", '" title="').concat(t.done ? "Fait : touche pour remettre « à faire »" : "À faire : touche quand c’est fait", '"><span class="swt">').concat(t.done ? "Fait" : "À faire", "</span><i>").concat(t.done ? "✓" : "", '</i></button>\n      <div class="meta">').concat(cat === "__trou" ? '<span class="ptag">'.concat(esc(catN(t.cat)), "</span>") : "").concat(t.when ? "<span>".concat(esc(t.when), "</span>") : "", '<span class="count ').concat(ms ? "short" : "", '">').concat(cnt(t), "</span>").concat(t.resp && mName(t.resp) ? '<span class="resp" title="Responsable">★ '.concat(esc(mName(t.resp)), "</span>") : "", "</div>").concat(t.note ? '<div class="note">'.concat(esc(t.note), "</div>") : "", '\n      <div class="slots">').concat(sortIds(t.who).map((w) => jeton(w, t.id, false)).join("")).concat(t.need === 0 ? "" : Array.from({ length: Math.min(ms, 4) }, () => '<span class="slot">libre</span>').join("")).concat(ms > 4 && t.need !== 0 ? '<span class="slot">+'.concat(ms - 4, "</span>") : "").concat(t.who.length ? '<button class="clr" data-clear="'.concat(t.id, '" aria-label="Retirer tous les bénévoles de ').concat(esc(t.name), '">Vider</button>') : "", "</div></div>");
+    }).join(""), "</div>") : T ? '<div class="chap"><p class="empty">Toutes les missions sont pourvues. Merci !</p></div>' : '<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
     return h + "</div>";
   }, catDialog2 = function() {
     if (S.locked) return status2(LOCKMSG, "warn");
@@ -640,7 +657,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     }
     const team = $("#f-cteam").checked, posts = $("#f-cposts").checked, notes = posts && $("#f-cnotes").checked, aff = team && posts && $("#f-caff").checked, src = JSON.parse(JSON.stringify(nsrc));
     const st = { title, date: $("#f-edate").value, members: team ? src.members : [], cats: posts ? src.cats : [], tasks: posts ? src.tasks.map((t) => {
-      const n = Object.assign({}, t, { note: notes ? t.note : "", who: aff ? t.who : [] });
+      const n = Object.assign({}, t, { note: notes ? t.note : "", who: aff ? t.who : [], resp: team ? t.resp || "" : "" });
       delete n.done;
       return n;
     }) : [], locked: false };
@@ -733,11 +750,11 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     const ts = sortT(S.tasks.filter((t) => t.who.includes(cur.id))), cl = clashes2().filter((x) => x.m.id === cur.id);
     h += '<section class="chap fiche" id="fiche"><div class="fhead"><input class="txt fname" data-rename="'.concat(cur.id, '" value="').concat(esc(cur.name), '" aria-label="Prénom (touche pour le corriger)" title="Touche pour corriger le prénom" spellcheck="false" ').concat(S.locked ? "disabled" : "", '><button class="ghostbtn" id="fprint">🖨 Imprimer cette fiche</button><button class="ghostbtn" id="fpdf">📄 PDF</button></div><p class="apmsg" id="fmsg" role="status"></p>');
     if (cl.length) h += '<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>'.concat(cl.map((x) => "<li>".concat(goLnk(x.a), " (").concat(esc(x.a.when), ") et ").concat(goLnk(x.b), " (").concat(esc(x.b.when), ")</li>")).join(""), "</ul></div>");
-    h += "<h2>Missions (".concat(ts.length, ")</h2>").concat(ts.length ? '<ul class="lst melst">'.concat(ts.map((t) => '<li><span style="flex:1">'.concat(clashWith2(cur.id, t.id).length ? "⚠ " : "", "<b>").concat(esc(t.name), "</b><br><small>").concat(esc(catN(t.cat))).concat(t.when ? " · " + esc(t.when) : "").concat(t.done ? " · fait ✓" : "", "</small></span></li>")).join(""), "</ul>") : '<p class="empty">Aucune mission pour l’instant.</p>', "</section>");
+    h += "<h2>Missions (".concat(ts.length, ")</h2>").concat(ts.length ? '<ul class="lst melst">'.concat(ts.map((t) => '<li><span style="flex:1">'.concat(clashWith2(cur.id, t.id).length ? "⚠ " : "", "<b>").concat(esc(t.name), "</b>").concat(t.resp === cur.id ? ' <span class="resp">★ responsable</span>' : "", "<br><small>").concat(esc(catN(t.cat))).concat(t.when ? " · " + esc(t.when) : "").concat(t.done ? " · fait ✓" : "", "</small></span></li>")).join(""), "</ul>") : '<p class="empty">Aucune mission pour l’instant.</p>', "</section>");
     return h;
   }, ficheHTML2 = function(m) {
     const ts = sortT(S.tasks.filter((t) => t.who.includes(m.id)));
-    return '<div class="ptab"><h1>'.concat(esc(m.name), '</h1><p class="pdate">').concat(esc(S.title)).concat(S.date ? " · " + esc(dtLong()) : "", " · ").concat(pl(ts.length, "mission"), "</p><table><thead><tr><th>Mission</th><th>Poste</th><th>Quand</th><th>Remarque</th></tr></thead><tbody>").concat(ts.map((t) => "<tr><td>".concat(clashWith2(m.id, t.id).length ? "⚠ " : "").concat(esc(t.name)).concat(t.done ? " ✓" : "", "</td><td>").concat(esc(catN(t.cat)), "</td><td>").concat(esc(t.when), "</td><td>").concat(esc(t.note || ""), "</td></tr>")).join("") || '<tr><td colspan="4">Aucune mission pour l’instant.</td></tr>', "</tbody></table></div>");
+    return '<div class="ptab"><h1>'.concat(esc(m.name), '</h1><p class="pdate">').concat(esc(S.title)).concat(S.date ? " · " + esc(dtLong()) : "", " · ").concat(pl(ts.length, "mission"), "</p><table><thead><tr><th>Mission</th><th>Poste</th><th>Quand</th><th>Remarque</th></tr></thead><tbody>").concat(ts.map((t) => "<tr><td>".concat(clashWith2(m.id, t.id).length ? "⚠ " : "").concat(esc(t.name)).concat(t.done ? " ✓" : "").concat(t.resp === m.id ? " ★ responsable" : "", "</td><td>").concat(esc(catN(t.cat)), "</td><td>").concat(esc(t.when), "</td><td>").concat(esc(t.note || ""), "</td></tr>")).join("") || '<tr><td colspan="4">Aucune mission pour l’instant.</td></tr>', "</tbody></table></div>");
   }, ficheImprimer2 = function(m) {
     let z = document.getElementById("printzone");
     if (!z) {
@@ -779,7 +796,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     render2();
   }, render2 = function() {
     const e0 = $("#status"), st = (e0 == null ? void 0 : e0.textContent) || "", sc = (e0 == null ? void 0 : e0.className) || "status";
-    if (cat && !S.cats.some((c) => c.id === cat)) {
+    if (cat && cat !== "__trou" && !S.cats.some((c) => c.id === cat)) {
       cat = null;
       if (location.hash.startsWith("#cat-")) history.replaceState(null, "", "#planning");
     }
@@ -803,10 +820,10 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       var _a2;
       return v === "__new" ? "+ Ajouter un poste…" : ((_a2 = S.cats.find((c) => c.id === v)) == null ? void 0 : _a2.name) || "";
     }, "Poste", false, "wide"), '\n  <input class="txt" id="f-newcat" placeholder="Nom du nouveau poste" style="margin-top:8px;').concat(S.cats.length ? "display:none" : "", '"></div>\n  ').concat((() => {
-      const [d0, c] = parseWhen2(t.when), nod = d0 === "—" && c === "—" && !isNew, d = d0 === "—" ? "J" : d0, di = d === "J" ? 15 : Math.max(0, 15 - (+d.slice(2) || 0)), nd = t.need || 1;
+      const [d0, c] = parseWhen2(t.when), nod = d0 === "—" && c === "—" && !isNew, d = d0 === "—" ? "J" : d0, di = d === "J" ? 15 : Math.max(0, 15 - (+d.slice(2) || 0)), nd = Math.min(25, t.need || 1);
       const sp = span2(t), s0 = sp ? sp.s : 8, e0 = sp ? sp.e : 10;
-      return '<div class="g-jour"><div class="rowf"><span class="f">Jour : <b id="f-dlbl">'.concat(nod ? "sans date" : dayLbl(di), '</b></span><label class="chk"><input type="checkbox" id="f-nodate" ').concat(nod ? "checked" : "", '>Sans date</label></div><input type="range" class="one" id="f-dr" min="0" max="15" step="1" value="').concat(di, '" aria-label="Jour, de J-15 à J" ').concat(nod ? "disabled" : "", '><input type="hidden" id="f-day" value="').concat(nod ? "—" : esc(d), '"></div>\n  <div class="g-pers"><div class="rowf"><span class="f">Personnes : <b id="f-nlbl">').concat(t.need === 0 ? "tous" : nd, '</b></span><label class="chk"><input type="checkbox" id="f-all" ').concat(t.need === 0 ? "checked" : "", '>Tous les bénévoles</label></div><input type="range" class="one" id="f-nr" min="1" max="40" step="1" value="').concat(nd, '" aria-label="Nombre de personnes, de 1 à 40" ').concat(t.need === 0 ? "disabled" : "", '><input type="hidden" id="f-need" value="').concat(nd, '"></div>\n  <div class="g-slot"><div class="rowf"><span class="f">Créneau : <b id="f-slbl">').concat(c === "—" ? "non précisé" : esc(c), '</b></span><label class="chk"><input type="checkbox" id="f-noslot" ').concat(c === "—" ? "checked" : "", '>Sans horaire</label></div><input type="hidden" id="f-slot" value="').concat(esc(c), '">\n  <div class="dual ').concat(c === "—" ? "off" : "", '" id="f-dual"><div class="trk"><div class="fill" id="f-fill"></div></div><input type="range" id="f-s" min="').concat(HMIN, '" max="').concat(HMAX, '" step="0.5" value="').concat(s0, '" aria-label="Heure de début"><input type="range" id="f-e" min="').concat(HMIN, '" max="').concat(HMAX, '" step="0.5" value="').concat(e0, '" aria-label="Heure de fin"></div>\n  <div class="ticks"><span>').concat(HMIN, " h</span><span>10 h</span><span>14 h</span><span>18 h</span><span>").concat(HMAX, ' h</span></div>\n  <div class="slotrow"><button type="button" class="pre" data-pre="8-12">Matin</button><button type="button" class="pre" data-pre="13-18">Après-midi</button><button type="button" class="pre" data-pre="8-18">Journée</button></div></div>');
-    })(), '\n  <div class="g-note"><label class="f" for="f-note">Remarque</label><input class="txt" id="f-note" value="').concat(esc(t.note), '" placeholder="Matériel, lieu, responsable…"></div>\n  <div class="acts">').concat(isNew ? "" : '<button type="button" class="ghostbtn del" data-del="'.concat(t.id, '">Supprimer</button>'), '<button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Enregistrer</button></div></form></div>');
+      return '<div class="g-jour"><div class="rowf"><span class="f">Jour : <b id="f-dlbl">'.concat(nod ? "sans date" : dayLbl(di), '</b></span><label class="chk"><input type="checkbox" id="f-nodate" ').concat(nod ? "checked" : "", '>Sans date</label></div><input type="range" class="one" id="f-dr" min="0" max="15" step="1" value="').concat(di, '" aria-label="Jour, de J-15 à J" ').concat(nod ? "disabled" : "", '><input type="hidden" id="f-day" value="').concat(nod ? "—" : esc(d), '"></div>\n  <div class="g-pers"><div class="rowf"><span class="f">Personnes : <b id="f-nlbl">').concat(t.need === 0 ? "tous" : nd, '</b></span><label class="chk"><input type="checkbox" id="f-all" ').concat(t.need === 0 ? "checked" : "", '>Tous les bénévoles</label></div><input type="range" class="one" id="f-nr" min="1" max="25" step="1" value="').concat(nd, '" aria-label="Nombre de personnes, de 1 à 25" ').concat(t.need === 0 ? "disabled" : "", '><input type="hidden" id="f-need" value="').concat(nd, '"></div>\n  <div class="g-slot"><div class="rowf"><span class="f">Créneau : <b id="f-slbl">').concat(c === "—" ? "non précisé" : esc(c), '</b></span><label class="chk"><input type="checkbox" id="f-noslot" ').concat(c === "—" ? "checked" : "", '>Sans horaire</label></div><input type="hidden" id="f-slot" value="').concat(esc(c), '">\n  <div class="dual ').concat(c === "—" ? "off" : "", '" id="f-dual"><div class="trk"><div class="fill" id="f-fill"></div></div><input type="range" id="f-s" min="').concat(HMIN, '" max="').concat(HMAX, '" step="0.5" value="').concat(s0, '" aria-label="Heure de début"><input type="range" id="f-e" min="').concat(HMIN, '" max="').concat(HMAX, '" step="0.5" value="').concat(e0, '" aria-label="Heure de fin"></div>\n  <div class="ticks"><span>').concat(HMIN, " h</span><span>10 h</span><span>14 h</span><span>18 h</span><span>").concat(HMAX, ' h</span></div>\n  <div class="slotrow"><button type="button" class="pre" data-pre="8-12">Matin</button><button type="button" class="pre" data-pre="13-18">Après-midi</button><button type="button" class="pre" data-pre="8-18">Journée</button></div></div>');
+    })(), '\n  <div class="g-note two"><div><label class="f" for="f-resp">Responsable</label><select class="txt" id="f-resp"><option value="">— aucun —</option>').concat(sortM(S.members).map((m) => '<option value="'.concat(m.id, '" ').concat(t.resp === m.id ? "selected" : "", ">").concat(esc(m.name), "</option>")).join(""), '</select></div><div><label class="f" for="f-note">Remarque</label><input class="txt" id="f-note" value="').concat(esc(t.note), '" placeholder="Matériel, lieu…"></div></div>\n  <div class="acts">').concat(isNew ? "" : '<button type="button" class="ghostbtn del" data-del="'.concat(t.id, '">Supprimer</button>'), '<button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Enregistrer</button></div></form></div>');
     render2();
     initWheels2();
     dualPaint2(false);
@@ -861,7 +878,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     const out = [];
     for (const c of S.cats) for (const t of sortT(S.tasks.filter((t2) => t2.cat === c.id))) {
       const ms = miss(t);
-      out.push({ p: c.name, m: t.name, q: t.when || "", e: t.need === 0 ? "tous" : need(t), b: t.need === 0 && vol().length && nb(t) >= vol().length ? "Tous les bénévoles" : sortIds(t.who).map(mName).join(", "), a: ms, r: t.note || "", t });
+      out.push({ p: c.name, m: t.name, q: t.when || "", e: t.need === 0 ? "tous" : need(t), b: t.need === 0 && vol().length && nb(t) >= vol().length ? "Tous les bénévoles" : sortIds(t.who).map(mName).join(", "), a: ms, r: t.note || "", rs: t.resp ? mName(t.resp) || "" : "", t });
     }
     return out;
   }, crc322 = function(u) {
@@ -905,7 +922,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     const cell = (v, r, c, st) => typeof v === "number" ? '<c r="'.concat(col(c)).concat(r, '"').concat(st ? ' s="'.concat(st, '"') : "", "><v>").concat(v, "</v></c>") : v === "" ? "" : '<c r="'.concat(col(c)).concat(r, '" t="inlineStr"').concat(st ? ' s="'.concat(st, '"') : "", '><is><t xml:space="preserve">').concat(x(v), "</t></is></c>");
     const sheet = (rows, w, head) => '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="'.concat(head, '" topLeftCell="A').concat(head + 1, '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>').concat(w.map((v, i) => '<col min="'.concat(i + 1, '" max="').concat(i + 1, '" width="').concat(v, '" customWidth="1"/>')).join(""), "</cols><sheetData>").concat(rows.map((r, i) => '<row r="'.concat(i + 1, '">').concat(r.map((v, j) => cell(v, i + 1, j, i === 0 && head > 1 ? 3 : i === head - 1 ? 1 : j === 0 && i >= head ? 0 : 2)).join(""), "</row>")).join(""), "</sheetData></worksheet>");
     const L = lignes2(), M = sortM(S.members), titre = S.title + (S.date ? " – " + dtLong() : "");
-    const s1 = [[titre], ["Poste", "Mission", "Quand", "Effectif", "Bénévoles", "À trouver", "Remarque"], ...L.map((l) => [l.p, l.m, l.q, l.e, l.b, l.a || "", l.r])];
+    const s1 = [[titre], ["Poste", "Mission", "Quand", "Effectif", "Responsable", "Bénévoles", "À trouver", "Remarque"], ...L.map((l) => [l.p, l.m, l.q, l.e, l.rs, l.b, l.a || "", l.r])];
     const s2 = [[titre], ["Poste", "Mission", "Quand", ...M.map((m) => m.name)], ...L.map((l) => [l.p, l.m, l.q, ...M.map((m) => l.t.who.includes(m.id) ? "X" : "")])];
     const ws = ["Missions", "Bénévoles"];
     return zip2([
@@ -914,7 +931,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       ["xl/workbook.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>' + ws.map((n, i) => '<sheet name="'.concat(n, '" sheetId="').concat(i + 1, '" r:id="rId').concat(i + 1, '"/>')).join("") + "</sheets></workbook>"],
       ["xl/_rels/workbook.xml.rels", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
       ["xl/styles.xml", '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE27A"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf borderId="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="2" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
-      ["xl/worksheets/sheet1.xml", sheet(s1, [22, 40, 16, 9, 45, 10, 30], 2)],
+      ["xl/worksheets/sheet1.xml", sheet(s1, [22, 40, 16, 9, 16, 45, 10, 30], 2)],
       ["xl/worksheets/sheet2.xml", sheet(s2, [22, 40, 16, ...M.map((m) => Math.max(5, m.name.length + 2))], 2)]
     ]);
   }, charge2 = function(src) {
@@ -1269,6 +1286,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
   let view = "planning", cat = null;
   let arch = null, live = null;
   const ARCHMSG = "Ancien événement : consultation seule. Reviens à l’événement en cours pour modifier.";
+  let trouIds = null;
   readHash2();
   const esc = (s) => String(s != null ? s : "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const uid = (p) => p + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
@@ -1376,7 +1394,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     if (!window.jspdf) await charge2("lib/jspdf.umd.min.js");
     if (!window.jspdf.jsPDF.API.autoTable) await charge2("lib/jspdf.plugin.autotable.min.js");
     const ts = sortT(S.tasks.filter((t) => t.who.includes(m.id))), cl = (v) => String(v).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/[  ]/g, " ").replace(/[^\u0000-ÿ–—…€œŒ]/g, "");
-    const body = ts.length ? ts.map((t) => [cl(t.name + (t.done ? " (fait)" : "")), cl(catN(t.cat)), cl(t.when || ""), cl(t.note || "")]) : [["Aucune mission pour l’instant.".replace("’", "'"), "", "", ""]];
+    const body = ts.length ? ts.map((t) => [cl(t.name + (t.done ? " (fait)" : "") + (t.resp === m.id ? " - responsable" : "")), cl(catN(t.cat)), cl(t.when || ""), cl(t.note || "")]) : [["Aucune mission pour l’instant.".replace("’", "'"), "", "", ""]];
     let doc;
     for (let fs = 20; fs >= 5; fs -= 1) {
       doc = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "landscape" });
@@ -1425,7 +1443,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
         startY: y + 8,
         margin: { left: 14, right: 14 },
         head: [["Mission", "Quand", "Effectif", "Bénévoles"]],
-        body: ls.map((l) => [cl(l.m + (l.r ? "\n" + l.r : "")), cl(l.q), cl(cnt(l.t)), cl(l.b + (l.a ? " (" + l.a + " à trouver)" : ""))]),
+        body: ls.map((l) => [cl(l.m + (l.r ? "\n" + l.r : "")), cl(l.q), cl(cnt(l.t)), cl((l.rs ? "Resp. : " + l.rs + "\n" : "") + l.b + (l.a ? " (" + l.a + " à trouver)" : ""))]),
         styles: { fontSize: 9, cellPadding: 1.6, lineColor: [187, 187, 187], lineWidth: 0.2, valign: "top" },
         headStyles: { fillColor: [255, 226, 122], textColor: 20 },
         columnStyles: { 0: { cellWidth: 62 }, 1: { cellWidth: 28 }, 2: { cellWidth: 17 } },
@@ -1499,7 +1517,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
   });
   const h2 = (a, b) => a + " h – " + b + " h";
   const DAYS = ["—", ...Array.from({ length: 15 }, (_, i) => "J-" + (15 - i)), "J"], SLOTS = ["—", "Matin", "Après-midi", "Journée", h2(8, 10), h2(10, 12), h2(12, 14), h2(14, 16), h2(16, 18), h2(18, 20), h2(8, 18)];
-  const HVALS = Array.from({ length: 49 }, (_, i) => i / 2), NVALS = Array.from({ length: 40 }, (_, i) => i + 1);
+  const HVALS = Array.from({ length: 49 }, (_, i) => i / 2), NVALS = Array.from({ length: 25 }, (_, i) => i + 1);
   let okFn = null;
   const mvSel = ".block[data-cid]", cardOf = (k, id) => document.querySelector(k === "c" ? '.block[data-cid="'.concat(id, '"]') : '.task[data-task="'.concat(id, '"]'));
   let lp = null, noClick = false, lastTap = { id: null, t: 0 };
@@ -1660,6 +1678,14 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       return dualPaint2(true);
     }
     if (b.dataset.goto) return goTo2(b.dataset.goto);
+    if (b.dataset.trou) {
+      if (b.getAttribute("href") === "#pourvoir") trouIds = new Set(S.tasks.filter((t) => need(t) && miss(t)).map((t) => t.id));
+      return;
+    }
+    if (b.id === "trou") {
+      trouIds = trouIds ? null : new Set(S.tasks.filter((t) => t.cat === cat && need(t) && miss(t)).map((t) => t.id));
+      return render2();
+    }
     if (b.id === "aide") return tourStart2();
     if (b.id === "reglages") return reglagesDlg2();
     if (b.id === "fprint") {
@@ -1760,7 +1786,10 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
       const m = S.members.find((m2) => m2.id === b.dataset.delm);
       return confirmDlg2("Retirer ".concat(esc(m.name), " de l’équipe ? Ses ").concat(S.tasks.filter((t) => t.who.includes(m.id)).length, " affectation(s) seront effacées."), () => {
         S.members = S.members.filter((x) => x.id !== m.id);
-        S.tasks.forEach((t) => t.who = t.who.filter((w) => w !== m.id));
+        S.tasks.forEach((t) => {
+          t.who = t.who.filter((w) => w !== m.id);
+          if (t.resp === m.id) t.resp = "";
+        });
         if (sel === m.id) sel = null;
       });
     }
@@ -1955,7 +1984,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
         $("#f-newcat").style.display = "";
         return $("#f-newcat").focus();
       }
-      const all = $("#f-all").checked, data = { name, when: joinWhen2($("#f-day").value, $("#f-slot").value), need: all ? 0 : Math.max(1, parseInt($("#f-need").value) || 1), note: $("#f-note").value.trim() };
+      const all = $("#f-all").checked, data = { name, when: joinWhen2($("#f-day").value, $("#f-slot").value), need: all ? 0 : Math.max(1, parseInt($("#f-need").value) || 1), note: $("#f-note").value.trim(), resp: $("#f-resp").value };
       const id = f.dataset.id;
       modal = null;
       commit2(() => {
@@ -2026,6 +2055,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
   });
   window.addEventListener("hashchange", () => {
     tourStop2();
+    if (location.hash !== "#pourvoir") trouIds = null;
     readHash2();
     scrollTo(0, 0);
     render2();

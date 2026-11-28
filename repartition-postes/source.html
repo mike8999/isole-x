@@ -199,7 +199,7 @@ html.dragging,html.dragging body{overflow:hidden}
 .jeton.clash{border-color:#e8742a;background:#ffe2c7}.clashbox{border:2px solid #e8742a;background:rgba(232,116,42,.18);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-size:15px}.clashbox ul{margin:6px 0 0;padding-left:20px}.clashbox li{margin:3px 0}
 .plist{display:flex;flex-wrap:wrap;gap:8px}.mebtn{cursor:pointer;font:600 17px system-ui,sans-serif;min-height:44px;padding:6px 14px;border:0;border-radius:9px;background:var(--card);color:var(--ink);box-shadow:0 3px 0 #b8ad8a,0 4px 8px rgba(0,0,0,.3)}.meacts{justify-content:flex-start;margin-top:4px}.melst li{gap:10px;padding:9px 0}.melst .bigbtn,.melst .ghostbtn{flex:none;padding:8px 12px;font-size:15px}.melst small{opacity:.85}
 body.locked .take,body.locked .quit,body.offline .take,body.offline .quit{display:none}
-.bdel{position:absolute;bottom:8px;right:8px;width:33px;height:33px;border-radius:8px;border:2px solid var(--line);background:rgba(0,0,0,.2);color:inherit;font-size:15.4px;display:grid;place-items:center;cursor:pointer;padding:0}.bdel:hover{background:rgba(120,30,15,.55)}.block .meta{min-height:30px;display:flex;align-items:center;padding-right:40px}
+.bdel{position:absolute;z-index:3;bottom:8px;right:8px;width:33px;height:33px;border-radius:8px;border:2px solid var(--line);background:rgba(0,0,0,.2);color:inherit;font-size:15.4px;display:grid;place-items:center;cursor:pointer;padding:0}.bdel:hover{background:rgba(120,30,15,.55)}.block .meta{min-height:30px;display:flex;align-items:center;padding-right:40px}
 .dropB{box-shadow:inset 4px 0 0 var(--gold1),0 0 0 2px var(--gold1)!important}.dropA{box-shadow:inset -4px 0 0 var(--gold1),0 0 0 2px var(--gold1)!important}
 .delcat{color:#ffd2c7}.delcat:hover{background:rgba(120,30,15,.55)}
 html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
@@ -236,6 +236,11 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 .expacts button{min-height:52px}
 @media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* bouton ↗ : ouvre la mission en conflit par-dessus la page */
+#tform .g-note.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px}#tform .g-note select.txt{padding:4px 6px;min-width:0;width:100%}
+.resp{background:#ffe27a;color:#3a2a00;border-radius:6px;padding:0 6px;font-weight:700}
+.ptag{background:rgba(0,0,0,.3);border-radius:6px;padding:0 6px}
+button.badge.trou{cursor:pointer;font:inherit}button.badge.trou.on{outline:3px solid #ffe27a}
+a.stat{text-decoration:none;color:inherit}a.stat.warn{cursor:pointer}a.stat.warn span{text-decoration:underline;text-underline-offset:3px}
 .goarr{display:inline-grid;place-items:center;width:26px;height:26px;margin:0 2px 0 5px;vertical-align:-6px;border-radius:50%;border:2px solid #ffe27a;background:rgba(255,226,122,.2);color:#ffe27a;font:900 14px/1 system-ui,sans-serif;padding:0;cursor:pointer}
 .goarr:hover{background:#ffe27a;color:#3a2a00}
 body.locked .goarr{display:none}
@@ -332,7 +337,8 @@ const setMe=id=>{me=id;try{id?localStorage.setItem('rp-moi',id):localStorage.rem
 let view='planning',cat=null;
 let arch=null,live=null; // ancien événement consulté (lecture seule) ; live = événement en cours mis de côté
 const ARCHMSG='Ancien événement : consultation seule. Reviens à l’événement en cours pour modifier.';
-function readHash(){const h=location.hash.slice(1);if(h.startsWith('moi-')){setMe(h.slice(4));view='equipe';cat=null;return}if(h==='moi'||h==='benevoles'){view='equipe';cat=null;return}if(h.startsWith('cat-')&&S.cats.some(c=>c.id===h.slice(4))){view='planning';cat=h.slice(4)}else{view=VIEWS.includes(h)?h:'planning';cat=null}}
+function readHash(){const h=location.hash.slice(1);if(h==='pourvoir'){view='planning';cat='__trou';if(!trouIds)trouIds=new Set(S.tasks.filter(t=>need(t)&&miss(t)).map(t=>t.id));return}if(h.startsWith('moi-')){setMe(h.slice(4));view='equipe';cat=null;return}if(h==='moi'||h==='benevoles'){view='equipe';cat=null;return}if(h.startsWith('cat-')&&S.cats.some(c=>c.id===h.slice(4))){view='planning';cat=h.slice(4)}else{view=VIEWS.includes(h)?h:'planning';cat=null}}
+let trouIds=null; // missions affichées par le filtre « à pourvoir » (photo prise à l'ouverture)
 readHash();
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
@@ -403,7 +409,7 @@ function renderHead(){
   const T=S.tasks,withNeed=T.filter(t=>need(t)),ok=withNeed.filter(full).length;
   const holes=withNeed.reduce((a,t)=>a+miss(t),0);
   return `<div class="title"><img class="logo" src="logo-socaval.png" alt="So Caval"><div class="tcol"><input class="ttl" id="ttl" value="${esc(S.title)}" aria-label="Nom de l’événement" ${S.locked?'disabled':''}><div class="drow"><input class="date" type="date" id="date" value="${esc(S.date)}" aria-label="Date de l’événement" ${S.locked?'disabled':''}><span class="hbox"><button type="button" class="hbtn hsm ${S.locked?'on':''}" id="lock" aria-pressed="${!!S.locked}" title="${S.locked?'Verrouillée : touche pour déverrouiller (code)':'Déverrouillée : touche pour verrouiller (code)'}" aria-label="${S.locked?'Répartition verrouillée : déverrouiller':'Répartition déverrouillée : verrouiller'}">${S.locked?'🔒':'🔓'}</button><button type="button" class="hbtn hsm" id="reglages" title="Réglages : sauvegardes et événements" aria-label="Réglages">⚙</button><button type="button" class="hbtn hsm" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></span></div></div></div>
-  <div class="stats"><div class="stat"><b>${vol().length}</b><span>bénévoles</span></div><div class="stat"><b>${ok}/${withNeed.length}</b><span>missions complètes</span></div><div class="stat ${holes?'warn':''}"><b>${holes}</b><span>places à pourvoir</span></div></div>
+  <div class="stats"><div class="stat"><b>${vol().length}</b><span>bénévoles</span></div><div class="stat"><b>${ok}/${withNeed.length}</b><span>missions complètes</span></div><a class="stat ${holes?'warn':''}" href="${holes?'#pourvoir':'#planning'}" data-trou="1" title="Voir seulement les missions où il manque du monde"><b>${holes}</b><span>places à pourvoir</span></a></div>
   <nav class="tabs">${[['planning','Postes'],['equipe','Équipe']].map(([k,l])=>`<a class="chip" href="#${k}" ${view===k&&!cat?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
   <div class="tools"><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>↶ Annuler</button><button class="ghostbtn" id="imprimer">🖨 Imprimer / exporter</button><button type="button" class="ghostbtn" id="ideeOpen">💡 Boîte à idées</button></div>
   <div class="status" id="status"></div>`;
@@ -418,17 +424,18 @@ function renderLanding(){
   +`<div class="catacts"><button class="block new" id="newcat"><h2>+ Ajouter un poste</h2></button>${S.cats.length?`<button class="block new delcats" id="delcats"><h2>🗑 Supprimer un poste</h2></button>`:''}</div></div>`;
 }
 function renderCat(){
-  const c=S.cats.find(x=>x.id===cat),k=catStats(c);
+  const T=cat==='__trou',c=T?{id:'__trou',name:'Missions à pourvoir'}:S.cats.find(x=>x.id===cat),k=T?(()=>{const ts=sortT(S.tasks.filter(t=>trouIds&&trouIds.has(t.id))),wn=ts.filter(t=>need(t));return{ts,ok:wn.filter(full).length,n:wn.length,holes:wn.reduce((a,t)=>a+miss(t),0)}})():catStats(c);
+  if(!T&&trouIds){k.ts=k.ts.filter(t=>trouIds.has(t.id))}
   let h=`<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Postes</a><h1>${esc(c.name)}</h1>${S.locked?'<span class="badge lockbadge">🔒 Verrouillée</span>':''}
-  <span class="badge"><b>${k.ok}/${k.n}</b> complètes</span><span class="badge ${k.holes?'warn':''}"><b>${k.holes}</b> à pourvoir</span>
-  <button class="bigbtn" data-addtask="${c.id}">Ajouter une mission</button><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche une mission pour la modifier (sans prénom sélectionné).</p>`;
-  {const ids=new Set(k.ts.map(t=>t.id)),cl=clashes().filter(x=>ids.has(x.a.id)||ids.has(x.b.id));if(cl.length)h+=`<div class="clashbox" role="status"><b>⚠ ${cl.length>1?cl.length+' doublons':'Un doublon'} d’horaires</b><ul>${cl.map(clashLi).join('')}</ul></div>`}
+  <span class="badge"><b>${k.ok}/${k.n}</b> complètes</span>${T?`<span class="badge ${k.holes?'warn':''}"><b>${k.holes}</b> à pourvoir</span>`:`<button type="button" class="badge trou ${k.holes?'warn':''} ${trouIds?'on':''}" id="trou" aria-pressed="${!!trouIds}" title="${trouIds?'Revoir toutes les missions':'Voir seulement les missions à pourvoir'}"><b>${k.holes}</b> à pourvoir${trouIds?' ✕':''}</button>`}
+  ${T?'':`<button class="bigbtn" data-addtask="${c.id}">Ajouter une mission</button>`}<button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche une mission pour la modifier (sans prénom sélectionné).</p>`;
+  if(!T){const ids=new Set(k.ts.map(t=>t.id)),cl=clashes().filter(x=>ids.has(x.a.id)||ids.has(x.b.id));if(cl.length)h+=`<div class="clashbox" role="status"><b>⚠ ${cl.length>1?cl.length+' doublons':'Un doublon'} d’horaires</b><ul>${cl.map(clashLi).join('')}</ul></div>`}
   h+=`<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2>${demoHTML()}
   <div class="jetons">${S.members.length?allJeton():''}${sortM(S.members).map(m=>jeton(m.id,'',true)).join('')||'<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>'}</div></aside>`;
   h+=k.ts.length?`<div class="tasks">${k.ts.map(t=>{const d=need(t),n=nb(t),ms=miss(t);
       return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0" title="Touche pour modifier"><h3>${esc(t.name)}</h3><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Mission faite, remettre à faire':'Marquer la mission comme faite'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}"><span class="swt">${t.done?'Fait':'À faire'}</span><i>${t.done?'✓':''}</i></button>
-      <div class="meta">${t.when?`<span>${esc(t.when)}</span>`:''}<span class="count ${ms?'short':''}">${cnt(t)}</span></div>${t.note?`<div class="note">${esc(t.note)}</div>`:''}
-      <div class="slots">${sortIds(t.who).map(w=>jeton(w,t.id,false)).join('')}${t.need===0?'':Array.from({length:Math.min(ms,4)},()=>'<span class="slot">libre</span>').join('')}${ms>4&&t.need!==0?`<span class="slot">+${ms-4}</span>`:''}${t.who.length?`<button class="clr" data-clear="${t.id}" aria-label="Retirer tous les bénévoles de ${esc(t.name)}">Vider</button>`:''}</div></div>`}).join('')}</div>`:'<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
+      <div class="meta">${cat==='__trou'?`<span class="ptag">${esc(catN(t.cat))}</span>`:''}${t.when?`<span>${esc(t.when)}</span>`:''}<span class="count ${ms?'short':''}">${cnt(t)}</span>${t.resp&&mName(t.resp)?`<span class="resp" title="Responsable">★ ${esc(mName(t.resp))}</span>`:''}</div>${t.note?`<div class="note">${esc(t.note)}</div>`:''}
+      <div class="slots">${sortIds(t.who).map(w=>jeton(w,t.id,false)).join('')}${t.need===0?'':Array.from({length:Math.min(ms,4)},()=>'<span class="slot">libre</span>').join('')}${ms>4&&t.need!==0?`<span class="slot">+${ms-4}</span>`:''}${t.who.length?`<button class="clr" data-clear="${t.id}" aria-label="Retirer tous les bénévoles de ${esc(t.name)}">Vider</button>`:''}</div></div>`}).join('')}</div>`:T?'<div class="chap"><p class="empty">Toutes les missions sont pourvues. Merci !</p></div>':'<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
   return h+'</div>';
 }
 function catDialog(){if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><form class="dlg" id="cform"><h2>Ajouter un poste</h2><label class="f" for="f-cname">Nom</label><input class="txt" id="f-cname" required><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Créer</button></div></form></div>`;render();setTimeout(()=>$('#f-cname')?.focus(),0)}
@@ -488,7 +495,7 @@ function nouvDlg(src,o){if(offline)return status(OFFMSG,'warn');if(!ready)return
 function nouvSubmit(f){const lm=$('#nmsg'),code=$('#f-ecode').value.trim(),title=$('#f-ename').value.trim();if(!title||!nsrc)return;
   if(pending||saving){lm.textContent='Enregistrement en cours, réessaie dans 2 secondes.';return}
   const team=$('#f-cteam').checked,posts=$('#f-cposts').checked,notes=posts&&$('#f-cnotes').checked,aff=team&&posts&&$('#f-caff').checked,src=JSON.parse(JSON.stringify(nsrc));
-  const st={title,date:$('#f-edate').value,members:team?src.members:[],cats:posts?src.cats:[],tasks:posts?src.tasks.map(t=>{const n=Object.assign({},t,{note:notes?t.note:'',who:aff?t.who:[]});delete n.done;return n}):[],locked:false};
+  const st={title,date:$('#f-edate').value,members:team?src.members:[],cats:posts?src.cats:[],tasks:posts?src.tasks.map(t=>{const n=Object.assign({},t,{note:notes?t.note:'',who:aff?t.who:[],resp:team?(t.resp||''):''});delete n.done;return n}):[],locked:false};
   const bt=f.querySelector('.bigbtn');bt.disabled=true;lm.textContent='Vérification du code…';
   apiPost({action:'nouveau',code,state:st}).then(d=>{
     if(d.code||!d.state){bt.disabled=false;const c=$('#f-ecode');lm.textContent=d.error||OLDSRV;if(c){c.value='';c.focus()}return}
@@ -516,11 +523,11 @@ function renderTeam(){const cur=eqSel();
   const ts=sortT(S.tasks.filter(t=>t.who.includes(cur.id))),cl=clashes().filter(x=>x.m.id===cur.id);
   h+=`<section class="chap fiche" id="fiche"><div class="fhead"><input class="txt fname" data-rename="${cur.id}" value="${esc(cur.name)}" aria-label="Prénom (touche pour le corriger)" title="Touche pour corriger le prénom" spellcheck="false" ${S.locked?'disabled':''}><button class="ghostbtn" id="fprint">🖨 Imprimer cette fiche</button><button class="ghostbtn" id="fpdf">📄 PDF</button></div><p class="apmsg" id="fmsg" role="status"></p>`;
   if(cl.length)h+=`<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>${cl.map(x=>`<li>${goLnk(x.a)} (${esc(x.a.when)}) et ${goLnk(x.b)} (${esc(x.b.when)})</li>`).join('')}</ul></div>`;
-  h+=`<h2>Missions (${ts.length})</h2>${ts.length?`<ul class="lst melst">${ts.map(t=>`<li><span style="flex:1">${clashWith(cur.id,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b><br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant.</p>'}</section>`;
+  h+=`<h2>Missions (${ts.length})</h2>${ts.length?`<ul class="lst melst">${ts.map(t=>`<li><span style="flex:1">${clashWith(cur.id,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b>${t.resp===cur.id?' <span class="resp">★ responsable</span>':''}<br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant.</p>'}</section>`;
   return h}
 /* fiche d'un bénévole : impression et PDF sur une page A4 paysage, à la taille maximale */
 function ficheHTML(m){const ts=sortT(S.tasks.filter(t=>t.who.includes(m.id)));
-  return `<div class="ptab"><h1>${esc(m.name)}</h1><p class="pdate">${esc(S.title)}${S.date?' · '+esc(dtLong()):''} · ${pl(ts.length,'mission')}</p><table><thead><tr><th>Mission</th><th>Poste</th><th>Quand</th><th>Remarque</th></tr></thead><tbody>${ts.map(t=>`<tr><td>${clashWith(m.id,t.id).length?'⚠ ':''}${esc(t.name)}${t.done?' ✓':''}</td><td>${esc(catN(t.cat))}</td><td>${esc(t.when)}</td><td>${esc(t.note||'')}</td></tr>`).join('')||'<tr><td colspan="4">Aucune mission pour l’instant.</td></tr>'}</tbody></table></div>`}
+  return `<div class="ptab"><h1>${esc(m.name)}</h1><p class="pdate">${esc(S.title)}${S.date?' · '+esc(dtLong()):''} · ${pl(ts.length,'mission')}</p><table><thead><tr><th>Mission</th><th>Poste</th><th>Quand</th><th>Remarque</th></tr></thead><tbody>${ts.map(t=>`<tr><td>${clashWith(m.id,t.id).length?'⚠ ':''}${esc(t.name)}${t.done?' ✓':''}${t.resp===m.id?' ★ responsable':''}</td><td>${esc(catN(t.cat))}</td><td>${esc(t.when)}</td><td>${esc(t.note||'')}</td></tr>`).join('')||'<tr><td colspan="4">Aucune mission pour l’instant.</td></tr>'}</tbody></table></div>`}
 function ficheImprimer(m){let z=document.getElementById('printzone');if(!z){z=document.createElement('div');z.id='printzone';document.body.appendChild(z)}
   const probe=document.createElement('div');probe.style.cssText='position:absolute;left:-99999px;top:0;visibility:hidden';probe.innerHTML=ficheHTML(m);document.body.appendChild(probe);
   let sc=2.2;for(;sc>.35;sc-=.05){probe.style.width=1040/sc+'px';if(probe.scrollHeight*sc<=640)break}probe.remove();
@@ -531,7 +538,7 @@ function ficheImprimer(m){let z=document.getElementById('printzone');if(!z){z=do
   window.print();setTimeout(()=>{if(!matchMedia('print').matches)fin()},1500)}
 async function fichePDF(m){if(!window.jspdf)await charge('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await charge('lib/jspdf.plugin.autotable.min.js');
   const ts=sortT(S.tasks.filter(t=>t.who.includes(m.id))),cl=v=>String(v).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[  ]/g,' ').replace(/[^\u0000-ÿ–—…€œŒ]/g,'');
-  const body=ts.length?ts.map(t=>[cl(t.name+(t.done?' (fait)':'')),cl(catN(t.cat)),cl(t.when||''),cl(t.note||'')]):[['Aucune mission pour l’instant.'.replace('’',"'"),'','','']];
+  const body=ts.length?ts.map(t=>[cl(t.name+(t.done?' (fait)':'')+(t.resp===m.id?' - responsable':'')),cl(catN(t.cat)),cl(t.when||''),cl(t.note||'')]):[['Aucune mission pour l’instant.'.replace('’',"'"),'','','']];
   let doc;for(let fs=20;fs>=5;fs-=1){doc=new window.jspdf.jsPDF({unit:'mm',format:'a4',orientation:'landscape'});
     doc.setFont('helvetica','bold');doc.setFontSize(fs*1.7);doc.text(cl(m.name),12,12+fs*.6);
     doc.setFont('helvetica','normal');doc.setFontSize(fs*.9);const y=14+fs*.6+fs*.45;doc.text(cl(S.title+(S.date?' · '+dtLong():'')+' · '+ts.length+' mission'+(ts.length>1?'s':'')),12,y);
@@ -542,7 +549,7 @@ async function fichePDF(m){if(!window.jspdf)await charge('lib/jspdf.umd.min.js')
 function reglagesDlg(){modal=`<div class="modal"><div class="dlg"><h2>⚙ Réglages</h2><div class="regl"><button class="ghostbtn" id="sauv">🕘 Sauvegardes<small>Revenir à une version précédente</small></button><button class="ghostbtn" id="evts">📅 Événements<small>Nouvel événement, anciens événements</small></button></div>${S.locked&&!arch?'<p class="hint">Sauvegardes : déverrouille d’abord la répartition avec le cadenas.</p>':''}<div class="acts"><button class="ghostbtn" id="cancel">Fermer</button></div></div></div>`;render()}
 function render(){
   const e0=$('#status'),st=e0?.textContent||'',sc=e0?.className||'status';
-  if(cat&&!S.cats.some(c=>c.id===cat)){cat=null;if(location.hash.startsWith('#cat-'))history.replaceState(null,'','#planning')}
+  if(cat&&cat!=='__trou'&&!S.cats.some(c=>c.id===cat)){cat=null;if(location.hash.startsWith('#cat-'))history.replaceState(null,'','#planning')}
   const inCat=view==='planning'&&cat;document.body.classList.toggle('hasdock',!!inCat);document.body.classList.toggle('selecting',!!sel);document.body.classList.toggle('locked',!!S.locked);document.body.classList.toggle('offline',offline);document.body.classList.toggle('archive',!!arch);keep();
   root.innerHTML='<div class="wrap">'+(arch?`<div class="archbar" role="status"><span>📅 Ancien événement : <b>${esc(arch.ti||'Sans nom')}</b>${arch.da?' ('+esc(fjour(arch.da))+')':''} — consultation seule</span><button class="bigbtn" id="quitarch">Revenir à l’événement en cours</button></div>`:'')+(inCat?renderCat():renderHead()+(view==='planning'?renderLanding():renderTeam()))+'</div>'+(modal||'');
   const e=$('#status');e.textContent=st;e.className=sc;
@@ -554,15 +561,15 @@ function taskDialog(catId,t){if(S.locked)return status(LOCKMSG,'warn');
   <div class="g-nom"><label class="f" for="f-name">Nom de la mission</label><input class="txt" id="f-name" required value="${esc(t.name)}"></div>
   <div class="g-poste">${isNew?`<input type="hidden" id="f-cat" value="${esc(t.cat)}">`:'<span class="f">Poste</span>'+wheel('f-cat',[...S.cats.map(c=>c.id),'__new'],S.cats.some(c=>c.id===t.cat)?t.cat:(S.cats[0]?.id||'__new'),v=>v==='__new'?'+ Ajouter un poste…':(S.cats.find(c=>c.id===v)?.name||''),'Poste',false,'wide')}
   <input class="txt" id="f-newcat" placeholder="Nom du nouveau poste" style="margin-top:8px;${S.cats.length?'display:none':''}"></div>
-  ${(()=>{const [d0,c]=parseWhen(t.when),nod=d0==='—'&&c==='—'&&!isNew,d=d0==='—'?'J':d0,di=d==='J'?15:Math.max(0,15-(+d.slice(2)||0)),nd=t.need||1;
+  ${(()=>{const [d0,c]=parseWhen(t.when),nod=d0==='—'&&c==='—'&&!isNew,d=d0==='—'?'J':d0,di=d==='J'?15:Math.max(0,15-(+d.slice(2)||0)),nd=Math.min(25,t.need||1);
     const sp=span(t),s0=sp?sp.s:8,e0=sp?sp.e:10;
     return `<div class="g-jour"><div class="rowf"><span class="f">Jour : <b id="f-dlbl">${nod?'sans date':dayLbl(di)}</b></span><label class="chk"><input type="checkbox" id="f-nodate" ${nod?'checked':''}>Sans date</label></div><input type="range" class="one" id="f-dr" min="0" max="15" step="1" value="${di}" aria-label="Jour, de J-15 à J" ${nod?'disabled':''}><input type="hidden" id="f-day" value="${nod?'—':esc(d)}"></div>
-  <div class="g-pers"><div class="rowf"><span class="f">Personnes : <b id="f-nlbl">${t.need===0?'tous':nd}</b></span><label class="chk"><input type="checkbox" id="f-all" ${t.need===0?'checked':''}>Tous les bénévoles</label></div><input type="range" class="one" id="f-nr" min="1" max="40" step="1" value="${nd}" aria-label="Nombre de personnes, de 1 à 40" ${t.need===0?'disabled':''}><input type="hidden" id="f-need" value="${nd}"></div>
+  <div class="g-pers"><div class="rowf"><span class="f">Personnes : <b id="f-nlbl">${t.need===0?'tous':nd}</b></span><label class="chk"><input type="checkbox" id="f-all" ${t.need===0?'checked':''}>Tous les bénévoles</label></div><input type="range" class="one" id="f-nr" min="1" max="25" step="1" value="${nd}" aria-label="Nombre de personnes, de 1 à 25" ${t.need===0?'disabled':''}><input type="hidden" id="f-need" value="${nd}"></div>
   <div class="g-slot"><div class="rowf"><span class="f">Créneau : <b id="f-slbl">${c==='—'?'non précisé':esc(c)}</b></span><label class="chk"><input type="checkbox" id="f-noslot" ${c==='—'?'checked':''}>Sans horaire</label></div><input type="hidden" id="f-slot" value="${esc(c)}">
   <div class="dual ${c==='—'?'off':''}" id="f-dual"><div class="trk"><div class="fill" id="f-fill"></div></div><input type="range" id="f-s" min="${HMIN}" max="${HMAX}" step="0.5" value="${s0}" aria-label="Heure de début"><input type="range" id="f-e" min="${HMIN}" max="${HMAX}" step="0.5" value="${e0}" aria-label="Heure de fin"></div>
   <div class="ticks"><span>${HMIN} h</span><span>10 h</span><span>14 h</span><span>18 h</span><span>${HMAX} h</span></div>
   <div class="slotrow"><button type="button" class="pre" data-pre="8-12">Matin</button><button type="button" class="pre" data-pre="13-18">Après-midi</button><button type="button" class="pre" data-pre="8-18">Journée</button></div></div>`})()}
-  <div class="g-note"><label class="f" for="f-note">Remarque</label><input class="txt" id="f-note" value="${esc(t.note)}" placeholder="Matériel, lieu, responsable…"></div>
+  <div class="g-note two"><div><label class="f" for="f-resp">Responsable</label><select class="txt" id="f-resp"><option value="">— aucun —</option>${sortM(S.members).map(m=>`<option value="${m.id}" ${t.resp===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div><div><label class="f" for="f-note">Remarque</label><input class="txt" id="f-note" value="${esc(t.note)}" placeholder="Matériel, lieu…"></div></div>
   <div class="acts">${isNew?'':`<button type="button" class="ghostbtn del" data-del="${t.id}">Supprimer</button>`}<button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Enregistrer</button></div></form></div>`;
   render();initWheels();dualPaint(false);oneP();setTimeout(()=>{initWheels();if(isNew)$('#f-name')?.focus()},0);
 }
@@ -585,7 +592,7 @@ function tableHTML(){
 function apercu(){modal=`<div class="modal"><div class="dlg wide"><h2>Imprimer / exporter</h2><div class="apbox">${tableHTML()}</div><div class="expacts"><button class="bigbtn" id="doprint">🖨 Imprimer</button><button class="ghostbtn" id="xpdf">📄 PDF</button><button class="ghostbtn" id="xxlsx">📊 Excel</button><button class="ghostbtn" id="xmail">✉️ Par mail</button></div><p class="apmsg" id="apmsg" role="status"></p><div class="acts"><button class="ghostbtn" id="cancel">Fermer</button></div></div></div>`;render()}
 /* exports : lignes communes, Excel (.xlsx fait maison), PDF (jsPDF chargé à la demande) */
 function lignes(){const out=[];for(const c of S.cats)for(const t of sortT(S.tasks.filter(t=>t.cat===c.id))){const ms=miss(t);
-  out.push({p:c.name,m:t.name,q:t.when||'',e:t.need===0?'tous':need(t),b:t.need===0&&vol().length&&nb(t)>=vol().length?'Tous les bénévoles':sortIds(t.who).map(mName).join(', '),a:ms,r:t.note||'',t})}return out}
+  out.push({p:c.name,m:t.name,q:t.when||'',e:t.need===0?'tous':need(t),b:t.need===0&&vol().length&&nb(t)>=vol().length?'Tous les bénévoles':sortIds(t.who).map(mName).join(', '),a:ms,r:t.note||'',rs:t.resp?mName(t.resp)||'':'',t})}return out}
 const fname=x=>(S.title||'repartition').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+(S.date?'-'+S.date:'')+'.'+x;
 const dtLong=()=>S.date?new Date(S.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
 function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=-1;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0}
@@ -600,7 +607,7 @@ function xlsx(){const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').
   const cell=(v,r,c,st)=>typeof v==='number'?`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`:v===''?'':`<c r="${col(c)}${r}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
   const sheet=(rows,w,head)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${head}" topLeftCell="A${head+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v,i)=>`<col min="${i+1}" max="${i+1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell(v,i+1,j,i===0&&head>1?3:i===head-1?1:(j===0&&i>=head?0:2))).join('')}</row>`).join('')}</sheetData></worksheet>`;
   const L=lignes(),M=sortM(S.members),titre=S.title+(S.date?' – '+dtLong():'');
-  const s1=[[titre],['Poste','Mission','Quand','Effectif','Bénévoles','À trouver','Remarque'],...L.map(l=>[l.p,l.m,l.q,l.e,l.b,l.a||'',l.r])];
+  const s1=[[titre],['Poste','Mission','Quand','Effectif','Responsable','Bénévoles','À trouver','Remarque'],...L.map(l=>[l.p,l.m,l.q,l.e,l.rs,l.b,l.a||'',l.r])];
   const s2=[[titre],['Poste','Mission','Quand',...M.map(m=>m.name)],...L.map(l=>[l.p,l.m,l.q,...M.map(m=>l.t.who.includes(m.id)?'X':'')])];
   const ws=['Missions','Bénévoles'];
   return zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
@@ -608,7 +615,7 @@ function xlsx(){const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').
     ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+ws.map((n,i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
     ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
     ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE27A"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf borderId="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="2" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
-    ['xl/worksheets/sheet1.xml',sheet(s1,[22,40,16,9,45,10,30],2)],
+    ['xl/worksheets/sheet1.xml',sheet(s1,[22,40,16,9,16,45,10,30],2)],
     ['xl/worksheets/sheet2.xml',sheet(s2,[22,40,16,...M.map(m=>Math.max(5,m.name.length+2))],2)]])}
 function charge(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('Bibliothèque PDF indisponible (hors ligne ?).'));document.head.appendChild(e)})}
 async function pdf(){if(!window.jspdf)await charge('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await charge('lib/jspdf.plugin.autotable.min.js');
@@ -618,7 +625,7 @@ async function pdf(){if(!window.jspdf)await charge('lib/jspdf.umd.min.js');if(!w
   const L=lignes();
   for(const c of S.cats){const ls=L.filter(l=>l.t.cat===c.id);if(!ls.length)continue;
     if(y>265){doc.addPage();y=16}doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(cl(c.name),14,y+6);
-    doc.autoTable({startY:y+8,margin:{left:14,right:14},head:[['Mission','Quand','Effectif','Bénévoles']],body:ls.map(l=>[cl(l.m+(l.r?'\n'+l.r:'')),cl(l.q),cl(cnt(l.t)),cl(l.b+(l.a?' ('+l.a+' à trouver)':''))]),
+    doc.autoTable({startY:y+8,margin:{left:14,right:14},head:[['Mission','Quand','Effectif','Bénévoles']],body:ls.map(l=>[cl(l.m+(l.r?'\n'+l.r:'')),cl(l.q),cl(cnt(l.t)),cl((l.rs?'Resp. : '+l.rs+'\n':'')+l.b+(l.a?' ('+l.a+' à trouver)':''))]),
       styles:{fontSize:9,cellPadding:1.6,lineColor:[187,187,187],lineWidth:.2,valign:'top'},headStyles:{fillColor:[255,226,122],textColor:20},columnStyles:{0:{cellWidth:62},1:{cellWidth:28},2:{cellWidth:17}},
       didParseCell:d=>{if(d.section==='body'&&d.column.index===3&&/à trouver/.test(d.cell.raw))d.cell.styles.textColor=[163,39,27]}});
     y=doc.lastAutoTable.finalY+4}
@@ -652,7 +659,7 @@ const h2=(a,b)=>a+' h – '+b+' h';
 const DAYS=['—',...Array.from({length:15},(_,i)=>'J-'+(15-i)),'J'],SLOTS=['—','Matin','Après-midi','Journée',h2(8,10),h2(10,12),h2(12,14),h2(14,16),h2(16,18),h2(18,20),h2(8,18)];
 function parseWhen(w){w=(w||'').trim();if(!w)return['—','—'];let m=w.match(/^(J-\d+|J)(?: · (.+))?$/);if(m)return[m[1],m[2]||'—'];return['J',w]}
 function joinWhen(d,c){if(c==='—')return d==='—'?'':d;if(d==='—'||d==='J')return c;return d+' · '+c}
-const HVALS=Array.from({length:49},(_,i)=>i/2),NVALS=Array.from({length:40},(_,i)=>i+1);
+const HVALS=Array.from({length:49},(_,i)=>i/2),NVALS=Array.from({length:25},(_,i)=>i+1);
 
 /* remise à zéro de la liste des bénévoles */
 function resetDlg(){if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><form class="dlg" id="rform"><h2>Remise à zéro de la liste</h2><p>Un prénom par ligne. Les prénoms déjà présents gardent leurs missions, les prénoms retirés sont enlevés des missions.</p>
@@ -741,6 +748,8 @@ root.addEventListener('click',e=>{
   if(b.id==='cancel'){e.preventDefault();return closeDlg()}
   if(b.dataset.pre){const [x,y]=b.dataset.pre.split('-');$('#f-s').value=x;$('#f-e').value=y;return dualPaint(true)}
   if(b.dataset.goto)return goTo(b.dataset.goto);
+  if(b.dataset.trou){if(b.getAttribute('href')==='#pourvoir')trouIds=new Set(S.tasks.filter(t=>need(t)&&miss(t)).map(t=>t.id));return}
+  if(b.id==='trou'){trouIds=trouIds?null:new Set(S.tasks.filter(t=>t.cat===cat&&need(t)&&miss(t)).map(t=>t.id));return render()}
   if(b.id==='aide')return tourStart();
   if(b.id==='reglages')return reglagesDlg();
   if(b.id==='fprint'){const m=eqSel();if(m)ficheImprimer(m);return}
@@ -775,7 +784,7 @@ root.addEventListener('click',e=>{
   if(b.dataset.done){const t=S.tasks.find(x=>x.id===b.dataset.done);commit(()=>{t.done=!t.done});return status(t.done?'« '+t.name+' » : fait ✓':'« '+t.name+' » : à faire')}
   if(b.dataset.edit)return taskDialog(null,S.tasks.find(t=>t.id===b.dataset.edit));
   if(b.dataset.del){const t=S.tasks.find(t=>t.id===b.dataset.del);return confirmDlg(`Supprimer la mission « ${esc(t.name)} » ?`,()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id)})}
-  if(b.dataset.delm){const m=S.members.find(m=>m.id===b.dataset.delm);return confirmDlg(`Retirer ${esc(m.name)} de l’équipe ? Ses ${S.tasks.filter(t=>t.who.includes(m.id)).length} affectation(s) seront effacées.`,()=>{S.members=S.members.filter(x=>x.id!==m.id);S.tasks.forEach(t=>t.who=t.who.filter(w=>w!==m.id));if(sel===m.id)sel=null})}
+  if(b.dataset.delm){const m=S.members.find(m=>m.id===b.dataset.delm);return confirmDlg(`Retirer ${esc(m.name)} de l’équipe ? Ses ${S.tasks.filter(t=>t.who.includes(m.id)).length} affectation(s) seront effacées.`,()=>{S.members=S.members.filter(x=>x.id!==m.id);S.tasks.forEach(t=>{t.who=t.who.filter(w=>w!==m.id);if(t.resp===m.id)t.resp=''});if(sel===m.id)sel=null})}
   if(b.dataset.delc){const c=S.cats.find(c=>c.id===b.dataset.delc),n=S.tasks.filter(t=>t.cat===c.id).length;return confirmDlg(`Supprimer le poste « ${esc(c.name)} »${n?` et ses ${n} mission(s)`:''} ?`,()=>{S.cats=S.cats.filter(x=>x.id!==c.id);S.tasks=S.tasks.filter(t=>t.cat!==c.id)})}
 });
 root.addEventListener('input',e=>{if(e.target.id==='f-s'||e.target.id==='f-e')return dualPaint(true,e.target.id.slice(2));
@@ -820,7 +829,7 @@ root.addEventListener('submit',e=>{
     const name=$('#f-name').value.trim();if(!name)return;
     let cat=$('#f-cat').value;const nc=$('#f-newcat').value.trim(),mk=cat==='__new'||!S.cats.length;
     if(mk&&!nc){$('#f-newcat').style.display='';return $('#f-newcat').focus()}
-    const all=$('#f-all').checked,data={name,when:joinWhen($('#f-day').value,$('#f-slot').value),need:all?0:Math.max(1,parseInt($('#f-need').value)||1),note:$('#f-note').value.trim()};
+    const all=$('#f-all').checked,data={name,when:joinWhen($('#f-day').value,$('#f-slot').value),need:all?0:Math.max(1,parseInt($('#f-need').value)||1),note:$('#f-note').value.trim(),resp:$('#f-resp').value};
     const id=f.dataset.id;modal=null;
     commit(()=>{if(mk){cat=uid('c');S.cats.push({id:cat,name:nc})}
       if(id)Object.assign(S.tasks.find(t=>t.id===id),data,{cat});else S.tasks.push({id:uid('t'),cat,who:[],...data})});
@@ -866,7 +875,7 @@ function tourShow(scroll){if(!tour)return;const [q,txt]=tour.st[tour.i],el=vis(q
   const low=r.top+r.height/2<innerHeight/2;cap.style.top=low?'':'14px';cap.style.bottom=low?'calc(14px + env(safe-area-inset-bottom))':''}
 function tourStop(){tour=null;const c=document.getElementById('coach');if(c)c.style.display='none'}
 window.addEventListener('scroll',()=>{if(tour)tourShow(false)},true);window.addEventListener('resize',()=>{if(tour)tourShow(false)});
-window.addEventListener('hashchange',()=>{tourStop();readHash();scrollTo(0,0);render();setTimeout(flashGo,60)});
+window.addEventListener('hashchange',()=>{tourStop();if(location.hash!=='#pourvoir')trouIds=null;readHash();scrollTo(0,0);render();setTimeout(flashGo,60)});
 render();
 const getState=()=>Promise.race([fetch(window.API,{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()),new Promise((_,no)=>setTimeout(no,15000))]);
 {const c=cached();if(c&&c.state){S=c.state;etag=c.etag;readHash();render();document.documentElement.classList.remove('loading')}}
