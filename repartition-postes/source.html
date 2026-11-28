@@ -121,10 +121,10 @@ html.dragging,html.dragging body{overscroll-behavior:none;touch-action:none}
 .stat b{color:var(--gold1);font-size:20px}
 .stat.warn{background:rgba(120,30,15,.55)}.stat.warn b{color:#ffd2c7}
 nav.tabs{margin:0 0 8px}
-.tools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.tools{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:12px}
 .tools button{width:100%;min-height:44px;padding:8px 6px;font:600 15px system-ui,sans-serif;color:inherit}
 .tools .bigbtn{color:#3a2a00;font-weight:700}
-@media(max-width:699px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tools .bigbtn{grid-column:1/-1}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:699px){.tools{grid-template-columns:repeat(2,minmax(0,1fr))}.tools .bigbtn,.tools #evts{grid-column:1/-1}.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .blocks{grid-template-columns:repeat(auto-fill,minmax(min(calc(50% - 5px),250px),1fr))}
 @media(max-width:599px){.block{padding:8px 9px;min-height:118px}.block h2{font-size:16px}.block .bh{flex-direction:column;align-items:flex-start;gap:4px}.block .pill{font-size:12px}.block .meta{font-size:12px}.block.new{min-height:118px}}
 .jeton.tous{background:linear-gradient(var(--gold1),var(--gold2));color:#3a2a00;box-shadow:0 3px 0 #9b6f10,0 4px 8px rgba(0,0,0,.3)}
@@ -156,7 +156,7 @@ nav.tabs{margin:0 0 8px}
 .lockbadge{background:#7a2a1c!important}
 body.locked .edit,body.locked .clr,body.locked .bdel,body.locked [data-addtask],body.locked #undo,body.offline #newcat,body.offline #delcats,body.offline #sauv,body.offline #lock,body.offline [data-addtask],body.offline .bdel,body.offline .clr,body.offline #undo,body.locked #newcat,body.locked #sauv,body.locked #aide,body.locked .chap .hint,body.locked #delcats,body.locked .delcat,body.locked .pqdel,body.locked #addm,body.locked #reset,body.locked .slot,body.locked .mhint,body.locked .dock .hint,body.locked .task:not(.fait) .done{display:none!important}
 body.locked .done{pointer-events:none}body.locked .task,body.locked .jeton{cursor:default}body.locked .ttl:disabled,body.locked .date:disabled,body.locked .pq:disabled{opacity:1;color:inherit;-webkit-text-fill-color:currentColor}
-body.locked .tools{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:699px){body.locked .tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
+body.locked .tools{grid-template-columns:repeat(3,minmax(0,1fr))}@media(max-width:699px){body.locked .tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .archbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#5a4a1c;border:2px solid var(--gold1);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:600}
 .archbar span{flex:1;min-width:200px}.archbar .bigbtn{flex:none}
 body.archive #lock,body.archive #undo,body.archive #sauv,body.archive .bdel{display:none!important}
@@ -205,6 +205,25 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 #coachCap .cnum{display:inline-block;font:700 14px var(--hand);background:var(--gold2);color:#3a2a00;border-radius:8px;padding:1px 8px;margin-right:6px}
 #coachCap .acts{margin-top:12px}#coachCap .ghostbtn{background:#e8e0c4;border-color:#cfc6a6;color:var(--ink)}
 
+/* créneau libre : glisseur à deux curseurs */
+.dual{position:relative;height:40px;margin:0 2px}
+.dual .trk{position:absolute;left:14px;right:14px;top:17px;height:6px;border-radius:3px;background:#d9d0b2}
+.dual .fill{position:absolute;top:0;bottom:0;background:var(--gold2);border-radius:3px}
+.dual input{position:absolute;left:0;top:6px;width:100%;height:28px;margin:0;background:none;-webkit-appearance:none;appearance:none;pointer-events:none;outline:none}
+.dual input::-webkit-slider-runnable-track{background:none;border:0;height:28px}
+.dual input::-moz-range-track{background:none;border:0}
+.dual input::-webkit-slider-thumb{-webkit-appearance:none;pointer-events:auto;width:28px;height:28px;border-radius:50%;background:#fff;border:3px solid var(--gold2);box-shadow:0 1px 4px rgba(0,0,0,.35);cursor:pointer}
+.dual input::-moz-range-thumb{pointer-events:auto;width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--gold2);cursor:pointer}
+.dual input:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px var(--gold1)}
+.dual.off{opacity:.4}
+.ticks{display:flex;justify-content:space-between;font-size:11px;opacity:.65;margin:0 8px}
+.slotrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:4px}
+.slotrow .pre{border:1px solid #cfc6a6;background:#e8e0c4;color:var(--ink);border-radius:999px;padding:4px 10px;min-height:32px;font:600 13px system-ui,sans-serif;cursor:pointer}
+.slotrow .chk{margin:0 0 0 auto}
+.dlg span.f b{color:#6b4d00}
+.expacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.expacts button{min-height:52px}
+@media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
 /* fiche d’un poste sur téléphone : tout tient à l’écran (boîte à idées) */
 @media (max-width:600px),(max-height:760px){
  .modal{padding:6px}
@@ -219,6 +238,8 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
  .wheel{height:84px}.wheel::before{top:28px;height:28px}
  .wl{height:84px;padding:28px 0}
  .wi{height:28px;line-height:28px;font-size:15px}.wi.on{font-size:16px}
+ .dual{height:36px}.dual input{top:4px}.dual .trk{top:15px}
+ .apbox{max-height:44vh}
 }
 </style><script src="api.js"></script></head><body><div id="root"></div><script type="application/json" id="state">{"title": "Répartition des postes", "date": "", "members": [{"id": "m1", "name": "Alexia"}, {"id": "m2", "name": "Michael"}, {"id": "m3", "name": "Hanène"}, {"id": "m4", "name": "Romaric"}, {"id": "m5", "name": "Hélène"}, {"id": "m6", "name": "Isabelle"}, {"id": "m7", "name": "Arnaud"}, {"id": "m8", "name": "Charlotte"}, {"id": "m9", "name": "Célia"}, {"id": "m10", "name": "Eva"}, {"id": "m11", "name": "Laura"}, {"id": "m12", "name": "Quentin"}], "cats": [{"id": "c1", "name": "Sécurité & Accueil"}, {"id": "c2", "name": "Buvette et restauration"}, {"id": "c3", "name": "Logistique générale"}], "tasks": [{"id": "t1", "cat": "c1", "name": "Vérifier les barrières et le parking (capacité 160)", "when": "J-7", "hours": 1, "need": 1, "note": "", "who": ["m12"]}, {"id": "t2", "cat": "c1", "name": "Signaler les zones de sécurité et les parkings", "when": "J-1", "hours": 2, "need": 1, "note": "", "who": ["m12"]}, {"id": "t3", "cat": "c1", "name": "Guider au parking et accueillir les visiteurs", "when": "8 h – 18 h", "hours": 10, "need": 2, "note": "", "who": ["m12"]}, {"id": "t4", "cat": "c1", "name": "Surveiller les abords de la carrière et la sécurité des enfants", "when": "8 h – 18 h", "hours": 10, "need": 2, "note": "", "who": ["m11", "m12"]}, {"id": "t5", "cat": "c1", "name": "Contrôler le dernier départ et fermer les accès", "when": "18 h – 20 h", "hours": 2, "need": 1, "note": "", "who": ["m12"]}, {"id": "t6", "cat": "c2", "name": "Acheter les boissons et l’approvisionnement", "when": "J-7", "hours": 1, "need": 2, "note": "", "who": ["m1", "m3"]}, {"id": "t7", "cat": "c2", "name": "Aller chercher l’approvisionnement (2 voyages ?)", "when": "J-1", "hours": 4, "need": 2, "note": "", "who": ["m1", "m3"]}, {"id": "t8", "cat": "c2", "name": "Préparer et installer la buvette (tables propres, réchauds, friteuse)", "when": "8 h – 10 h", "hours": 2, "need": 2, "note": "", "who": ["m5", "m6", "m7", "m8", "m9"]}, {"id": "t9", "cat": "c2", "name": "Tenir la buvette et encaisser", "when": "10 h – 17 h", "hours": 7, "need": 3, "note": "", "who": ["m3", "m6"]}, {"id": "t10", "cat": "c2", "name": "Faire l’inventaire de la caisse, ranger et congeler les restes", "when": "17 h – 20 h", "hours": 3, "need": 2, "note": "", "who": ["m1", "m4", "m6"]}, {"id": "t11", "cat": "c2", "name": "Préparer la carte et les prix de vente", "when": "", "hours": 0, "need": 1, "note": "", "who": ["m1", "m6"]}, {"id": "t12", "cat": "c2", "name": "Préparer les crêpes", "when": "", "hours": 0, "need": 1, "note": "", "who": ["m2"]}, {"id": "t13", "cat": "c2", "name": "Préparer le fond de caisse", "when": "", "hours": 0, "need": 1, "note": "", "who": ["m1"]}, {"id": "t14", "cat": "c2", "name": "Préparer le vin chaud", "when": "10 h – 14 h", "hours": 4, "need": 2, "note": "", "who": ["m4"]}, {"id": "t15", "cat": "c2", "name": "Préparer le chocolat chaud", "when": "14 h – 17 h", "hours": 3, "need": 2, "note": "", "who": ["m5"]}, {"id": "t16", "cat": "c3", "name": "Nettoyer le site et les sanitaires", "when": "J-7", "hours": 2, "need": 0, "note": "", "who": ["m7", "m8", "m9", "m10", "m11", "m12"]}, {"id": "t17", "cat": "c3", "name": "Coordination globale (remplacements, problèmes)", "when": "8 h – 18 h", "hours": 10, "need": 1, "note": "Responsable : Président / Alexia", "who": ["m1", "m6"]}, {"id": "t18", "cat": "c3", "name": "Grand ménage du site (déchets, balayage, vérification des boxes)", "when": "18 h – 20 h", "hours": 2, "need": 0, "note": "", "who": ["m1", "m2", "m3", "m4", "m5"]}]}</script><script>
 {
@@ -294,35 +315,38 @@ function renderHead(){
   const T=S.tasks,withNeed=T.filter(t=>need(t)),ok=withNeed.filter(full).length;
   const holes=withNeed.reduce((a,t)=>a+miss(t),0);
   return `<div class="title"><img class="logo" src="logo-socaval.png" alt="So Caval"><div class="tcol"><input class="ttl" id="ttl" value="${esc(S.title)}" aria-label="Nom de l’événement" ${S.locked?'disabled':''}><div class="drow"><input class="date" type="date" id="date" value="${esc(S.date)}" aria-label="Date de l’événement" ${S.locked?'disabled':''}><button type="button" class="lockbtn ${S.locked?'on':''}" id="lock" aria-pressed="${!!S.locked}" title="${S.locked?'Verrouillée : code pour déverrouiller':'Déverrouillée : code pour verrouiller'}">${S.locked?'🔒 Verrouillée':'🔓 Déverrouillée'}</button><button type="button" class="hbtn hsm" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div></div></div>
-  <div class="stats"><div class="stat"><b>${vol().length}</b><span>bénévoles</span></div><div class="stat"><b>${ok}/${withNeed.length}</b><span>postes complets</span></div><div class="stat ${holes?'warn':''}"><b>${holes}</b><span>places à pourvoir</span></div></div>
-  <nav class="tabs">${[['planning','Catégories'],['moi','Mes postes'],['benevoles','Fiche bénévole'],['equipe','Équipe']].map(([k,l])=>`<a class="chip" href="#${k}" ${view===k&&!cat?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
-  <div class="tools"><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>↶ Annuler</button><button class="ghostbtn" id="apercu">Export Excel</button><button class="ghostbtn" id="imprimer">🖨 Imprimer</button><button type="button" class="ghostbtn" id="ideeOpen">💡 Boîte à idées</button><button type="button" class="ghostbtn" id="sauv">🕘 Sauvegardes</button><button type="button" class="ghostbtn" id="evts">📅 Événements</button></div>
+  <div class="stats"><div class="stat"><b>${vol().length}</b><span>bénévoles</span></div><div class="stat"><b>${ok}/${withNeed.length}</b><span>missions complètes</span></div><div class="stat ${holes?'warn':''}"><b>${holes}</b><span>places à pourvoir</span></div></div>
+  <nav class="tabs">${[['planning','Postes'],['moi','Mes missions'],['benevoles','Fiche bénévole'],['equipe','Équipe']].map(([k,l])=>`<a class="chip" href="#${k}" ${view===k&&!cat?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
+  <div class="tools"><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>↶ Annuler</button><button class="ghostbtn" id="imprimer">🖨 Imprimer / exporter</button><button type="button" class="ghostbtn" id="ideeOpen">💡 Boîte à idées</button><button type="button" class="ghostbtn" id="sauv">🕘 Sauvegardes</button><button type="button" class="ghostbtn" id="evts">📅 Événements</button></div>
   <div class="status" id="status"></div>`;
 }
-function catStats(c){const ts=S.tasks.filter(t=>t.cat===c.id),wn=ts.filter(t=>need(t));return{ts,ok:wn.filter(full).length,n:wn.length,holes:wn.reduce((a,t)=>a+miss(t),0)}}
+/* ordre chronologique : J-15 … J, puis heure de début ; sans date à la fin (ordre de saisie) */
+function tkey(t){const [d,c]=parseWhen(t.when);if(d==='—')return[1,0,0];const dn=d==='J'?0:-(+d.slice(2)||0),sp=span(t);return[0,dn,sp?sp.s:(c==='—'?-1:99)]}
+const sortT=a=>a.map((t,i)=>[tkey(t),i,t]).sort((x,y)=>x[0][0]-y[0][0]||x[0][1]-y[0][1]||x[0][2]-y[0][2]||x[1]-y[1]).map(x=>x[2]);
+function catStats(c){const ts=sortT(S.tasks.filter(t=>t.cat===c.id)),wn=ts.filter(t=>need(t));return{ts,ok:wn.filter(full).length,n:wn.length,holes:wn.reduce((a,t)=>a+miss(t),0)}}
 function renderLanding(){
   return '<div class="blocks">'+S.cats.map(c=>{const k=catStats(c),pc=k.n?Math.round(k.ok/k.n*100):0;
-    return `<a class="block ${k.n&&k.ok===k.n?'ok':''}" href="#cat-${c.id}" data-cid="${c.id}" draggable="false" title="Maintenir appuyé pour déplacer"><button type="button" class="bdel" data-delc="${c.id}" aria-label="Supprimer la catégorie ${esc(c.name)}" title="Supprimer la catégorie">🗑</button><div class="bh"><h2>${esc(c.name)}</h2>${k.holes?`<span class="pill short">${k.holes} à pourvoir</span>`:`<span class="pill ok">Complet ✓</span>`}</div><div class="pr"><div class="prog"><i style="width:${pc}%"></i></div><span>${k.ok}/${k.n}</span></div><div class="meta">${k.ts.length} poste${k.ts.length>1?'s':''}</div></a>`}).join('')
-  +`<div class="catacts"><button class="block new" id="newcat"><h2>+ Ajouter une catégorie</h2></button>${S.cats.length?`<button class="block new delcats" id="delcats"><h2>🗑 Supprimer une catégorie</h2></button>`:''}</div></div>`;
+    return `<a class="block ${k.n&&k.ok===k.n?'ok':''}" href="#cat-${c.id}" data-cid="${c.id}" draggable="false" title="Maintenir appuyé pour déplacer"><button type="button" class="bdel" data-delc="${c.id}" aria-label="Supprimer le poste ${esc(c.name)}" title="Supprimer le poste">🗑</button><div class="bh"><h2>${esc(c.name)}</h2>${k.holes?`<span class="pill short">${k.holes} à pourvoir</span>`:`<span class="pill ok">Complet ✓</span>`}</div><div class="pr"><div class="prog"><i style="width:${pc}%"></i></div><span>${k.ok}/${k.n}</span></div><div class="meta">${k.ts.length} mission${k.ts.length>1?'s':''}</div></a>`}).join('')
+  +`<div class="catacts"><button class="block new" id="newcat"><h2>+ Ajouter un poste</h2></button>${S.cats.length?`<button class="block new delcats" id="delcats"><h2>🗑 Supprimer un poste</h2></button>`:''}</div></div>`;
 }
 function renderCat(){
   const c=S.cats.find(x=>x.id===cat),k=catStats(c);
-  let h=`<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Catégories</a><h1>${esc(c.name)}</h1>${S.locked?'<span class="badge lockbadge">🔒 Verrouillée</span>':''}
+  let h=`<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Postes</a><h1>${esc(c.name)}</h1>${S.locked?'<span class="badge lockbadge">🔒 Verrouillée</span>':''}
   <span class="badge"><b>${k.ok}/${k.n}</b> complètes</span><span class="badge ${k.holes?'warn':''}"><b>${k.holes}</b> à pourvoir</span>
-  <button class="bigbtn" data-addtask="${c.id}">Ajouter un poste</button><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les postes où l’affecter. Touche deux fois un poste pour le modifier. Pour le déplacer, garde le doigt appuyé dessus une demi-seconde.</p>`;
+  <button class="bigbtn" data-addtask="${c.id}">Ajouter une mission</button><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche deux fois une mission pour la modifier.</p>`;
   {const ids=new Set(k.ts.map(t=>t.id)),cl=clashes().filter(x=>ids.has(x.a.id)||ids.has(x.b.id));if(cl.length)h+=`<div class="clashbox" role="status"><b>⚠ ${cl.length>1?cl.length+' doublons':'Un doublon'} d’horaires</b><ul>${cl.map(clashLi).join('')}</ul></div>`}
-  h+=`<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2><p class="hint">Glisse un jeton vers un poste à gauche, ou touche un jeton puis les postes. Le jeton « Tous » remplit les postes cochés « Tous les bénévoles ». Pour retirer quelqu’un, ramène son jeton ici. Double-clic sur un poste pour le modifier.</p>
-  ${sel?`<div class="tip"><span>${sel==='__all'?'<b>Tous</b> : touche un poste coché « Tous les bénévoles » pour le remplir ou le vider.':`<b>${esc(mName(sel))}</b> : touche un poste pour l’ajouter ou la retirer.`}</span><button class="ghostbtn" id="unsel">Terminé</button></div>`:''}
+  h+=`<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2><p class="hint">Glisse un jeton vers une mission à gauche, ou touche un jeton puis les missions. Le jeton « Tous » remplit les missions cochées « Tous les bénévoles ». Pour retirer quelqu’un, ramène son jeton ici. Double-clic sur une mission pour la modifier.</p>
+  ${sel?`<div class="tip"><span>${sel==='__all'?'<b>Tous</b> : touche une mission cochée « Tous les bénévoles » pour la remplir ou la vider.':`<b>${esc(mName(sel))}</b> : touche une mission pour l’ajouter ou la retirer.`}</span><button class="ghostbtn" id="unsel">Terminé</button></div>`:''}
   <div class="jetons">${S.members.length?allJeton():''}${sortM(S.members).map(m=>jeton(m.id,'',true)).join('')||'<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>'}</div></aside>`;
   h+=k.ts.length?`<div class="tasks">${k.ts.map(t=>{const d=need(t),n=nb(t),ms=miss(t);
-      return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0" title="Double-clic pour modifier · maintenir appuyé pour déplacer"><h3>${esc(t.name)}</h3><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Poste fait, remettre à faire':'Marquer le poste comme fait'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}">✓</button>
+      return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0" title="Double-clic pour modifier"><h3>${esc(t.name)}</h3><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Mission faite, remettre à faire':'Marquer la mission comme faite'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}">✓</button>
       <div class="meta">${t.when?`<span>${esc(t.when)}</span>`:''}<span class="count ${ms?'short':''}">${cnt(t)}</span></div>${t.note?`<div class="note">${esc(t.note)}</div>`:''}
-      <div class="slots">${sortIds(t.who).map(w=>jeton(w,t.id,false)).join('')}${t.need===0?'':Array.from({length:Math.min(ms,4)},()=>'<span class="slot">libre</span>').join('')}${ms>4&&t.need!==0?`<span class="slot">+${ms-4}</span>`:''}${t.who.length?`<button class="clr" data-clear="${t.id}" aria-label="Retirer tous les bénévoles de ${esc(t.name)}">Vider</button>`:''}</div></div>`}).join('')}</div>`:'<div class="chap"><p class="empty">Aucun poste dans cette catégorie. Ajoute-en un avec « Ajouter un poste ».</p></div>';
+      <div class="slots">${sortIds(t.who).map(w=>jeton(w,t.id,false)).join('')}${t.need===0?'':Array.from({length:Math.min(ms,4)},()=>'<span class="slot">libre</span>').join('')}${ms>4&&t.need!==0?`<span class="slot">+${ms-4}</span>`:''}${t.who.length?`<button class="clr" data-clear="${t.id}" aria-label="Retirer tous les bénévoles de ${esc(t.name)}">Vider</button>`:''}</div></div>`}).join('')}</div>`:'<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
   return h+'</div>';
 }
-function catDialog(){if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><form class="dlg" id="cform"><h2>Ajouter une catégorie</h2><label class="f" for="f-cname">Nom</label><input class="txt" id="f-cname" required><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Créer</button></div></form></div>`;render();setTimeout(()=>$('#f-cname')?.focus(),0)}
-function delCatsDlg(){if(S.locked)return status(LOCKMSG,'warn');if(!S.cats.length)return;modal=`<div class="modal"><form class="dlg" id="dform"><h2>Supprimer une catégorie</h2><span class="f">Catégorie à supprimer</span>${wheel('f-delc',S.cats.map(c=>c.id),S.cats[0].id,v=>S.cats.find(c=>c.id===v)?.name||'','Catégorie à supprimer',false,'wide')}
-  <label class="chk"><input type="checkbox" id="f-delall">Supprimer toutes les catégories (${S.cats.length})</label><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Supprimer…</button></div></form></div>`;render();initWheels();setTimeout(initWheels,0)}
+function catDialog(){if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><form class="dlg" id="cform"><h2>Ajouter un poste</h2><label class="f" for="f-cname">Nom</label><input class="txt" id="f-cname" required><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Créer</button></div></form></div>`;render();setTimeout(()=>$('#f-cname')?.focus(),0)}
+function delCatsDlg(){if(S.locked)return status(LOCKMSG,'warn');if(!S.cats.length)return;modal=`<div class="modal"><form class="dlg" id="dform"><h2>Supprimer un poste</h2><span class="f">Poste à supprimer</span>${wheel('f-delc',S.cats.map(c=>c.id),S.cats[0].id,v=>S.cats.find(c=>c.id===v)?.name||'','Poste à supprimer',false,'wide')}
+  <label class="chk"><input type="checkbox" id="f-delall">Supprimer tous les postes (${S.cats.length})</label><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Supprimer…</button></div></form></div>`;render();initWheels();setTimeout(initWheels,0)}
 /* sauvegardes automatiques (serveur v3) */
 let sauvs=[];
 const fdate=d=>new Date(d).toLocaleString('fr-FR',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
@@ -330,11 +354,11 @@ const pl=(n,m)=>n+' '+m+(n>1?'s':'');
 function sauvDlg(){if(arch)return;if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><div class="dlg wide"><h2>🕘 Sauvegardes</h2><p>Le serveur garde une copie automatique toutes les 15 minutes d’activité et avant chaque suppression (40 copies au plus).</p><div id="slist"><p>Chargement…</p></div><div class="acts"><button class="ghostbtn" id="cancel">Fermer</button></div></div></div>`;render();
   fetch(window.API+(window.API.includes('?')?'&':'?')+'action=sauvegardes',{cache:'no-store'}).then(r=>r.json()).then(d=>{const el=$('#slist');if(!el)return;
     if(!d.sauvegardes){el.innerHTML='<p>Le serveur n’est pas à jour : redéploie le script Apps Script (version 3).</p>';return}
-    sauvs=d.sauvegardes;el.innerHTML=sauvs.length?'<ul class="slist">'+sauvs.map(o=>`<li><div><b>${fdate(o.d)}</b> <em>${esc(o.w||'')}</em><br><small>${pl(o.c,'catégorie')} · ${pl(o.t,'poste')} · ${pl(o.m,'bénévole')} · ${pl(o.a,'affectation')}</small></div><button class="ghostbtn" data-rest="${o.k}">Restaurer</button></li>`).join('')+'</ul>':'<p>Aucune sauvegarde pour l’instant : la première sera faite à la prochaine modification.</p>'
+    sauvs=d.sauvegardes;el.innerHTML=sauvs.length?'<ul class="slist">'+sauvs.map(o=>`<li><div><b>${fdate(o.d)}</b> <em>${esc(o.w||'')}</em><br><small>${pl(o.c,'poste')} · ${pl(o.t,'mission')} · ${pl(o.m,'bénévole')} · ${pl(o.a,'affectation')}</small></div><button class="ghostbtn" data-rest="${o.k}">Restaurer</button></li>`).join('')+'</ul>':'<p>Aucune sauvegarde pour l’instant : la première sera faite à la prochaine modification.</p>'
   }).catch(()=>{const el=$('#slist');if(el)el.innerHTML='<p>Pas de connexion : réessaie.</p>'})}
 function restDlg(k){const o=sauvs.find(x=>x.k===k);if(!o)return;if(pending||saving)return status('Enregistrement en cours, réessaie dans 2 secondes.','warn');
   /* restauration réservée à l’administrateur : même code que le cadenas, vérifié par le serveur */
-  modal=`<div class="modal"><form class="dlg" id="restform" data-k="${esc(k)}"><h2>Restaurer une sauvegarde</h2><p>Revenir à la version du <b>${fdate(o.d)}</b> (${pl(o.c,'catégorie')}, ${pl(o.t,'poste')}, ${pl(o.a,'affectation')}) ? L’état actuel sera sauvegardé avant.</p><label class="f" for="r-code">Code administrateur (celui du cadenas)</label><input class="txt" id="r-code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" required><p class="apmsg" id="rmsg" role="status"></p><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Restaurer</button></div></form></div>`;
+  modal=`<div class="modal"><form class="dlg" id="restform" data-k="${esc(k)}"><h2>Restaurer une sauvegarde</h2><p>Revenir à la version du <b>${fdate(o.d)}</b> (${pl(o.c,'poste')}, ${pl(o.t,'mission')}, ${pl(o.a,'affectation')}) ? L’état actuel sera sauvegardé avant.</p><label class="f" for="r-code">Code administrateur (celui du cadenas)</label><input class="txt" id="r-code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" required><p class="apmsg" id="rmsg" role="status"></p><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Restaurer</button></div></form></div>`;
   render();$('#r-code').focus()}
 function restSubmit(f){const k=f.dataset.k,o=sauvs.find(x=>x.k===k),rm=$('#rmsg'),code=$('#r-code').value.trim(),bt=f.querySelector('.bigbtn');if(!o)return;
   if(pending||saving){rm.textContent='Enregistrement en cours, réessaie dans 2 secondes.';return}
@@ -351,12 +375,12 @@ const apiGet=q=>fetch(window.API+(window.API.includes('?')?'&':'?')+q,{cache:'no
 const apiPost=o=>fetch(window.API,{method:'POST',headers:{'content-type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).then(r=>r.json());
 const OLDSRV='Le serveur n’est pas à jour : redéploie le script Apps Script (version 4).';
 function evtsDlg(){const cur=arch?live:S;
-  modal=`<div class="modal"><div class="dlg wide"><h2>📅 Événements</h2><div class="evcur"><small>Événement en cours</small><br><b>${esc(cur.title)}</b>${cur.date?' · '+esc(fjour(cur.date)):''}<br><small>${pl(cur.cats.length,'catégorie')} · ${pl(cur.tasks.length,'poste')} · ${pl(cur.members.length,'bénévole')}</small></div>
+  modal=`<div class="modal"><div class="dlg wide"><h2>📅 Événements</h2><div class="evcur"><small>Événement en cours</small><br><b>${esc(cur.title)}</b>${cur.date?' · '+esc(fjour(cur.date)):''}<br><small>${pl(cur.cats.length,'poste')} · ${pl(cur.tasks.length,'mission')} · ${pl(cur.members.length,'bénévole')}</small></div>
   <div class="acts" style="justify-content:flex-start;margin:0 0 14px">${arch?'<button class="ghostbtn" id="quitarch">Revenir à l’événement en cours</button>':''}<button class="bigbtn" id="nouvev">+ Nouvel événement${arch?' (copie de celui-ci)':''}</button></div>
   <h3 style="margin:0 0 6px">Anciens événements</h3><div id="elist"><p>Chargement…</p></div><div class="acts"><button class="ghostbtn" id="cancel">Fermer</button></div></div></div>`;render();
   if(offline){$('#elist').innerHTML='<p>Hors ligne : la liste sera disponible au retour du réseau.</p>';return}
   apiGet('action=evenements').then(d=>{const el=$('#elist');if(!el)return;if(!d.evenements){el.innerHTML='<p>'+OLDSRV+'</p>';return}
-    evts=d.evenements;el.innerHTML=evts.length?'<ul class="slist">'+evts.map(o=>`<li><div><b>${esc(o.ti||'Sans nom')}</b>${o.da?' · '+esc(fjour(o.da)):''}${arch&&arch.k===o.k?' <em>(affiché)</em>':''}<br><small>rangé le ${fdate(o.d)} · ${pl(o.t,'poste')} · ${pl(o.m,'bénévole')} · ${pl(o.a,'affectation')}</small></div><div class="evb"><button class="ghostbtn" data-voir="${o.k}">Voir</button><button class="ghostbtn" data-dupl="${o.k}">Dupliquer</button><button class="ghostbtn" data-delev="${o.k}" aria-label="Supprimer ${esc(o.ti)}">🗑</button></div></li>`).join('')+'</ul>':'<p>Aucun ancien événement : ils apparaîtront ici quand tu créeras le suivant.</p>'
+    evts=d.evenements;el.innerHTML=evts.length?'<ul class="slist">'+evts.map(o=>`<li><div><b>${esc(o.ti||'Sans nom')}</b>${o.da?' · '+esc(fjour(o.da)):''}${arch&&arch.k===o.k?' <em>(affiché)</em>':''}<br><small>rangé le ${fdate(o.d)} · ${pl(o.t,'mission')} · ${pl(o.m,'bénévole')} · ${pl(o.a,'affectation')}</small></div><div class="evb"><button class="ghostbtn" data-voir="${o.k}">Voir</button><button class="ghostbtn" data-dupl="${o.k}">Dupliquer</button><button class="ghostbtn" data-delev="${o.k}" aria-label="Supprimer ${esc(o.ti)}">🗑</button></div></li>`).join('')+'</ul>':'<p>Aucun ancien événement : ils apparaîtront ici quand tu créeras le suivant.</p>'
   }).catch(()=>{const el=$('#elist');if(el)el.innerHTML='<p>Pas de connexion : réessaie.</p>'})}
 function chargerEvt(k){status('Chargement de l’événement…');return apiGet('action=evenement&k='+encodeURIComponent(k)).then(d=>{if(!d.state)throw new Error(d.error||OLDSRV);return d.state},e=>{throw new Error(e.message&&e.message!=='Failed to fetch'?e.message:'Pas de connexion : réessaie.')})}
 function voirArch(k){if(pending||saving)return status('Enregistrement en cours, réessaie dans 2 secondes.','warn');const o=evts.find(x=>x.k===k);
@@ -369,8 +393,8 @@ function nouvDlg(src,o){if(offline)return status(OFFMSG,'warn');if(!ready)return
   <label class="f" for="f-edate">Date</label><input class="txt" id="f-edate" type="date">
   <span class="f">Recopier</span>
   <label class="chk"><input type="checkbox" id="f-cteam" checked>L’équipe (${pl(nsrc.members.length,'bénévole')})</label>
-  <label class="chk"><input type="checkbox" id="f-cposts" checked>Les catégories et les postes (${pl(nsrc.tasks.length,'poste')})</label>
-  <label class="chk"><input type="checkbox" id="f-cnotes">Les remarques des postes</label>
+  <label class="chk"><input type="checkbox" id="f-cposts" checked>Les postes et les missions (${pl(nsrc.tasks.length,'mission')})</label>
+  <label class="chk"><input type="checkbox" id="f-cnotes">Les remarques des missions</label>
   <label class="chk"><input type="checkbox" id="f-caff">Les affectations (qui fait quoi)</label>
   <label class="f" for="f-ecode">Code du cadenas</label><input class="txt" id="f-ecode" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" required>
   <p class="apmsg" id="nmsg" role="status"></p><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Créer l’événement</button></div></form></div>`;render();setTimeout(()=>$('#f-ename')?.select(),0)}
@@ -399,19 +423,19 @@ function takeTask(tid){const t=S.tasks.find(x=>x.id===tid);if(!t||!me)return;con
   commit(go);status(`C’est noté : tu es sur « ${t.name} ».`)}
 function renderMoi(){
   const m=me&&S.members.find(x=>x.id===me);
-  if(!m||isB(me)){const L=sortM(vol());return `<section class="chap"><h2>Qui es-tu ?</h2><p class="hint">Touche ton prénom pour voir tes postes et t’inscrire.</p><div class="plist">${L.map(x=>`<button class="mebtn" data-me="${x.id}">${esc(x.name)}</button>`).join('')||'<p class="empty">Aucun bénévole dans l’équipe.</p>'}</div></section>`}
-  const mine=S.tasks.filter(t=>t.who.includes(me)),cl=clashes().filter(x=>x.m.id===me);
-  const libres=S.tasks.filter(t=>t.need>0&&miss(t)>0&&!t.who.includes(me));
+  if(!m||isB(me)){const L=sortM(vol());return `<section class="chap"><h2>Qui es-tu ?</h2><p class="hint">Touche ton prénom pour voir tes missions et t’inscrire.</p><div class="plist">${L.map(x=>`<button class="mebtn" data-me="${x.id}">${esc(x.name)}</button>`).join('')||'<p class="empty">Aucun bénévole dans l’équipe.</p>'}</div></section>`}
+  const mine=sortT(S.tasks.filter(t=>t.who.includes(me))),cl=clashes().filter(x=>x.m.id===me);
+  const libres=sortT(S.tasks.filter(t=>t.need>0&&miss(t)>0&&!t.who.includes(me)));
   let h=`<section class="chap"><h2>Bonjour ${esc(m.name)}</h2><div class="acts meacts"><button class="ghostbtn" id="notme">Ce n’est pas moi</button><button class="ghostbtn" id="melink">📋 Copier mon lien</button></div></section>`;
-  if(cl.length)h+=`<section class="chap clashbox"><h2>⚠ Tu es sur deux postes en même temps</h2><ul>${cl.map(x=>`<li>« ${esc(x.a.name)} » (${esc(x.a.when)}) et « ${esc(x.b.name)} » (${esc(x.b.when)})</li>`).join('')}</ul></section>`;
-  h+=`<section class="chap"><h2>Mes postes (${mine.length})</h2>${mine.length?`<ul class="lst melst">${mine.map(t=>`<li><span style="flex:1">${clashWith(me,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b><br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span><button class="ghostbtn quit" data-quit="${t.id}">Me retirer</button></li>`).join('')}</ul>`:'<p class="empty">Aucun poste pour l’instant : choisis-en un juste en dessous.</p>'}</section>`;
-  h+=`<section class="chap"><h2>Postes à pourvoir (${libres.length})</h2>${libres.length?`<ul class="lst melst">${libres.map(t=>{const c=mine.filter(o=>over(span(t),span(o)));return `<li><span style="flex:1"><b>${esc(t.name)}</b><br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''} · <b class="count short">${miss(t)} à trouver</b>${c.length?` · ⚠ en même temps que « ${esc(c[0].name)} »`:''}</small></span><button class="bigbtn take" data-take="${t.id}">Je prends</button></li>`}).join('')}</ul>`:'<p class="empty">Tous les postes sont pourvus. Merci !</p>'}</section>`;
+  if(cl.length)h+=`<section class="chap clashbox"><h2>⚠ Tu es sur deux missions en même temps</h2><ul>${cl.map(x=>`<li>« ${esc(x.a.name)} » (${esc(x.a.when)}) et « ${esc(x.b.name)} » (${esc(x.b.when)})</li>`).join('')}</ul></section>`;
+  h+=`<section class="chap"><h2>Mes missions (${mine.length})</h2>${mine.length?`<ul class="lst melst">${mine.map(t=>`<li><span style="flex:1">${clashWith(me,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b><br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span><button class="ghostbtn quit" data-quit="${t.id}">Me retirer</button></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant : choisis-en une juste en dessous.</p>'}</section>`;
+  h+=`<section class="chap"><h2>Missions à pourvoir (${libres.length})</h2>${libres.length?`<ul class="lst melst">${libres.map(t=>{const c=mine.filter(o=>over(span(t),span(o)));return `<li><span style="flex:1"><b>${esc(t.name)}</b><br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''} · <b class="count short">${miss(t)} à trouver</b>${c.length?` · ⚠ en même temps que « ${esc(c[0].name)} »`:''}</small></span><button class="bigbtn take" data-take="${t.id}">Je prends</button></li>`}).join('')}</ul>`:'<p class="empty">Toutes les missions sont pourvues. Merci !</p>'}</section>`;
   return h}
 function renderPeople(){
-  const holes=S.tasks.filter(t=>need(t)&&miss(t));
+  const holes=sortT(S.tasks.filter(t=>need(t)&&miss(t)));
   const cl=clashes();let h=cl.length?`<section class="chap clashbox"><h2>⚠ Doublons d’horaires</h2><ul>${cl.map(clashLi).join('')}</ul></section>`:'';
-  h+=`<section class="chap"><h2>${holes.length?'Il manque du monde':'Tous les postes sont pourvus'}</h2>${holes.length?`<ul class="lst">${holes.map(t=>`<li><span style="flex:1">${esc(t.name)}${t.when?' · '+esc(t.when):''}</span><b class="count short">${miss(t)} à trouver</b></li>`).join('')}</ul>`:''}</section>`;
-  return h+'<div class="people">'+sortM(S.members).map(m=>{const ts=S.tasks.filter(t=>t.who.includes(m.id));return `<section class="chap"><h2>${jeton(m.id,'',false)}</h2>${ts.length?`<ul>${ts.map(t=>`<li><span>${clashWith(m.id,t.id).length?'⚠ ':''}${esc(t.name)}</span><em>${esc(t.when)}</em></li>`).join('')}</ul>`:'<p class="empty">Aucun poste pour l’instant</p>'}</section>`}).join('')+'</div>';
+  h+=`<section class="chap"><h2>${holes.length?'Il manque du monde':'Toutes les missions sont pourvues'}</h2>${holes.length?`<ul class="lst">${holes.map(t=>`<li><span style="flex:1">${esc(t.name)}${t.when?' · '+esc(t.when):''}</span><b class="count short">${miss(t)} à trouver</b></li>`).join('')}</ul>`:''}</section>`;
+  return h+'<div class="people">'+sortM(S.members).map(m=>{const ts=sortT(S.tasks.filter(t=>t.who.includes(m.id)));return `<section class="chap"><h2>${jeton(m.id,'',false)}</h2>${ts.length?`<ul>${ts.map(t=>`<li><span>${clashWith(m.id,t.id).length?'⚠ ':''}${esc(t.name)}</span><em>${esc(t.when)}</em></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant</p>'}</section>`}).join('')+'</div>';
 }
 function renderTeam(){
   return `<section class="chap"><h2>Bénévoles <button class="ghostbtn" id="reset">Remise à zéro de la liste</button></h2><p class="hint">Touche un nom pour le corriger, 🗑 pour retirer la personne.</p><div class="plaques">${sortM(S.members).map(m=>`<span class="plaque${bm(m)?' bureau':''}"><input class="txt pq" ${S.locked?'disabled':''} data-rename="${m.id}" value="${esc(m.name)}" style="width:${Math.max(3,m.name.length+1)}ch" aria-label="Nom du bénévole" spellcheck="false"><button class="pqdel" data-delm="${m.id}" aria-label="Retirer ${esc(m.name)}" title="Retirer">🗑</button></span>`).join('')}</div>
@@ -427,26 +451,89 @@ function render(){
 
 function taskDialog(catId,t){if(S.locked)return status(LOCKMSG,'warn');
   const isNew=!t;t=t||{name:'',cat:catId||(S.cats[0]&&S.cats[0].id)||'',when:'',hours:'',need:1,note:''};
-  modal=`<div class="modal"><form class="dlg" id="tform" data-id="${isNew?'':t.id}"><h2>${isNew?'Nouveau poste':'Modifier le poste'}</h2>
-  <label class="f" for="f-name">Nom du poste</label><input class="txt" id="f-name" required value="${esc(t.name)}">
-  ${isNew?`<input type="hidden" id="f-cat" value="${esc(t.cat)}">`:'<span class="f">Catégorie</span>'+wheel('f-cat',[...S.cats.map(c=>c.id),'__new'],S.cats.some(c=>c.id===t.cat)?t.cat:(S.cats[0]?.id||'__new'),v=>v==='__new'?'+ Ajouter une catégorie…':(S.cats.find(c=>c.id===v)?.name||''),'Catégorie',false,'wide')}
-  <input class="txt" id="f-newcat" placeholder="Nom de la nouvelle catégorie" style="margin-top:8px;${S.cats.length?'display:none':''}">
+  modal=`<div class="modal"><form class="dlg" id="tform" data-id="${isNew?'':t.id}"><h2>${isNew?'Nouvelle mission':'Modifier la mission'}</h2>
+  <label class="f" for="f-name">Nom de la mission</label><input class="txt" id="f-name" required value="${esc(t.name)}">
+  ${isNew?`<input type="hidden" id="f-cat" value="${esc(t.cat)}">`:'<span class="f">Poste</span>'+wheel('f-cat',[...S.cats.map(c=>c.id),'__new'],S.cats.some(c=>c.id===t.cat)?t.cat:(S.cats[0]?.id||'__new'),v=>v==='__new'?'+ Ajouter un poste…':(S.cats.find(c=>c.id===v)?.name||''),'Poste',false,'wide')}
+  <input class="txt" id="f-newcat" placeholder="Nom du nouveau poste" style="margin-top:8px;${S.cats.length?'display:none':''}">
   ${(()=>{const [d,c]=parseWhen(t.when),days=DAYS.includes(d)?DAYS:[...DAYS,d],slots=SLOTS.includes(c)?SLOTS:['—',c,...SLOTS.slice(1)];const nx=v=>v==='—'?'Non précisé':v;
-    return `<div class="two wheels"><div><span class="f">Jour</span>${wheel('f-day',days,d,v=>v==='J'?'J (jour même)':nx(v),'Jour')}</div><div><span class="f">Créneau</span>${wheel('f-slot',slots,c,nx,'Créneau')}</div></div>`})()}
-  <div><span class="f">Nombre de personnes</span>${wheel('f-need',NVALS,t.need||1,v=>v+(v>1?' personnes':' personne'),'Nombre de personnes',t.need===0)}</div>
-  <label class="chk"><input type="checkbox" id="f-all" ${t.need===0?'checked':''}>Tous les bénévoles (le jeton « Tous » remplit ce poste)</label>
+    const sp=span(t),s0=sp?sp.s:8,e0=sp?sp.e:10;
+    return `<div class="two wheels"><div><span class="f">Jour</span>${wheel('f-day',days,d,v=>v==='J'?'J (jour même)':nx(v),'Jour')}</div><div><span class="f">Nombre de personnes</span>${wheel('f-need',NVALS,t.need||1,v=>v+(v>1?' personnes':' personne'),'Nombre de personnes',t.need===0)}</div></div>
+  <span class="f">Créneau : <b id="f-slbl">${c==='—'?'non précisé':esc(c)}</b></span><input type="hidden" id="f-slot" value="${esc(c)}">
+  <div class="dual ${c==='—'?'off':''}" id="f-dual"><div class="trk"><div class="fill" id="f-fill"></div></div><input type="range" id="f-s" min="${HMIN}" max="${HMAX}" step="0.5" value="${s0}" aria-label="Heure de début"><input type="range" id="f-e" min="${HMIN}" max="${HMAX}" step="0.5" value="${e0}" aria-label="Heure de fin"></div>
+  <div class="ticks"><span>${HMIN} h</span><span>10 h</span><span>14 h</span><span>18 h</span><span>${HMAX} h</span></div>
+  <div class="slotrow"><button type="button" class="pre" data-pre="8-12">Matin</button><button type="button" class="pre" data-pre="13-18">Après-midi</button><button type="button" class="pre" data-pre="8-18">Journée</button><label class="chk"><input type="checkbox" id="f-noslot" ${c==='—'?'checked':''}>Sans horaire</label></div>`})()}
+  <label class="chk"><input type="checkbox" id="f-all" ${t.need===0?'checked':''}>Tous les bénévoles (le jeton « Tous » remplit cette mission)</label>
   <label class="f" for="f-note">Remarque</label><input class="txt" id="f-note" value="${esc(t.note)}" placeholder="Matériel, lieu, responsable…">
   <div class="acts">${isNew?'':`<button type="button" class="ghostbtn del" data-del="${t.id}">Supprimer</button>`}<button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Enregistrer</button></div></form></div>`;
-  render();initWheels();setTimeout(()=>{initWheels();$('#f-name')?.focus()},0);
+  render();initWheels();dualPaint(false);setTimeout(()=>{initWheels();if(isNew)$('#f-name')?.focus()},0);
 }
+/* glisseur de créneau : deux curseurs (début, fin) par demi-heure */
+const HMIN=6,HMAX=24,fmtT=h=>Math.floor(h)+' h'+(h%1?' 30':''),slotTxt=(a,b)=>fmtT(a)+' – '+fmtT(b);
+function dualPaint(user,moved){const a=$('#f-s'),b=$('#f-e');if(!a||!b)return;let s=+a.value,e=+b.value;
+  if(e-s<.5){if(moved==='e'){s=Math.max(HMIN,e-.5);e=s+.5}else{e=Math.min(HMAX,s+.5);s=e-.5}a.value=s;b.value=e}
+  const W=HMAX-HMIN,f=$('#f-fill');f.style.left=(s-HMIN)/W*100+'%';f.style.width=(e-s)/W*100+'%';
+  a.style.zIndex=s>HMAX-2?3:1;b.style.zIndex=2;
+  if(user){$('#f-noslot').checked=false;$('#f-dual').classList.remove('off');$('#f-slot').value=slotTxt(s,e);$('#f-slbl').textContent=slotTxt(s,e)}}
 
 function tableHTML(){
   const dt=S.date?new Date(S.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
-  return `<div class="ptab"><h1>${esc(S.title)}</h1>${dt?`<p class="pdate">${dt}</p>`:''}`+S.cats.map(c=>{const ts=S.tasks.filter(t=>t.cat===c.id);if(!ts.length)return'';
-    return `<h2>${esc(c.name)}</h2><table><thead><tr><th>Poste</th><th>Quand</th><th>Effectif</th><th>Bénévoles</th></tr></thead><tbody>${ts.map(t=>{const ms=miss(t);
+  return `<div class="ptab"><h1>${esc(S.title)}</h1>${dt?`<p class="pdate">${dt}</p>`:''}`+S.cats.map(c=>{const ts=sortT(S.tasks.filter(t=>t.cat===c.id));if(!ts.length)return'';
+    return `<h2>${esc(c.name)}</h2><table><thead><tr><th>Mission</th><th>Quand</th><th>Effectif</th><th>Bénévoles</th></tr></thead><tbody>${ts.map(t=>{const ms=miss(t);
       return `<tr><td>${esc(t.name)}${t.note?`<small>${esc(t.note)}</small>`:''}</td><td>${esc(t.when)}</td><td>${cnt(t)}</td><td>${t.need===0&&vol().length&&nb(t)>=vol().length?'Tous les bénévoles':sortIds(t.who).map(mName).map(esc).join(', ')}${ms?` <em>(${ms} à trouver)</em>`:''}</td></tr>`}).join('')}</tbody></table>`}).join('')+'</div>';
 }
-function apercu(){modal=`<div class="modal"><div class="dlg wide"><h2>Export Excel</h2><div class="apbox">${tableHTML()}</div><p class="apmsg" id="apmsg" role="status"></p><div class="acts"><button class="ghostbtn" id="cancel">Fermer</button><button class="ghostbtn" id="csv">Copier pour Excel</button><button class="bigbtn" id="imprimer">🖨 Imprimer</button></div></div></div>`;render()}
+function apercu(){modal=`<div class="modal"><div class="dlg wide"><h2>Imprimer / exporter</h2><div class="apbox">${tableHTML()}</div><div class="expacts"><button class="bigbtn" id="doprint">🖨 Imprimer</button><button class="ghostbtn" id="xpdf">📄 PDF</button><button class="ghostbtn" id="xxlsx">📊 Excel</button><button class="ghostbtn" id="xmail">✉️ Par mail</button></div><p class="apmsg" id="apmsg" role="status"></p><div class="acts"><button class="ghostbtn" id="cancel">Fermer</button></div></div></div>`;render()}
+/* exports : lignes communes, Excel (.xlsx fait maison), PDF (jsPDF chargé à la demande) */
+function lignes(){const out=[];for(const c of S.cats)for(const t of sortT(S.tasks.filter(t=>t.cat===c.id))){const ms=miss(t);
+  out.push({p:c.name,m:t.name,q:t.when||'',e:t.need===0?'tous':need(t),b:t.need===0&&vol().length&&nb(t)>=vol().length?'Tous les bénévoles':sortIds(t.who).map(mName).join(', '),a:ms,r:t.note||'',t})}return out}
+const fname=x=>(S.title||'repartition').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^\w-]+/g,'-').replace(/^-|-$/g,'').toLowerCase()+(S.date?'-'+S.date:'')+'.'+x;
+const dtLong=()=>S.date?new Date(S.date+'T12:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}):'';
+function crc32(u){let c,t=crc32.t;if(!t){t=crc32.t=[];for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=-1;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return(c^-1)>>>0}
+function zip(files){const enc=new TextEncoder(),parts=[],cent=[];let off=0;const h=(n,b)=>{const a=[];for(let i=0;i<b;i++)a.push(n>>>(8*i)&255);return a};
+  for(const [name,txt] of files){const nm=enc.encode(name),d=enc.encode(txt),c=crc32(d);
+    const loc=[0x50,0x4b,3,4,20,0,0,8,0,0,0,0,0,0,...h(c,4),...h(d.length,4),...h(d.length,4),...h(nm.length,2),0,0];
+    parts.push(new Uint8Array(loc),nm,d);cent.push([0x50,0x4b,1,2,20,0,20,0,0,8,0,0,0,0,0,0,...h(c,4),...h(d.length,4),...h(d.length,4),...h(nm.length,2),0,0,0,0,0,0,0,0,0,0,0,0,...h(off,4)],nm);off+=loc.length+nm.length+d.length}
+  let cs=0;const cp=[];for(let i=0;i<cent.length;i+=2){cp.push(new Uint8Array(cent[i]),cent[i+1]);cs+=cent[i].length+cent[i+1].length}
+  return new Blob([...parts,...cp,new Uint8Array([0x50,0x4b,5,6,0,0,0,0,...h(files.length,2),...h(files.length,2),...h(cs,4),...h(off,4),0,0])],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})}
+function xlsx(){const x=v=>String(v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'');
+  const col=i=>(i>=26?String.fromCharCode(64+Math.floor(i/26)):'')+String.fromCharCode(65+i%26);
+  const cell=(v,r,c,st)=>typeof v==='number'?`<c r="${col(c)}${r}"${st?` s="${st}"`:''}><v>${v}</v></c>`:v===''?'':`<c r="${col(c)}${r}" t="inlineStr"${st?` s="${st}"`:''}><is><t xml:space="preserve">${x(v)}</t></is></c>`;
+  const sheet=(rows,w,head)=>`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetViews><sheetView workbookViewId="0"><pane ySplit="${head}" topLeftCell="A${head+1}" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v,i)=>`<col min="${i+1}" max="${i+1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData>${rows.map((r,i)=>`<row r="${i+1}">${r.map((v,j)=>cell(v,i+1,j,i===0&&head>1?3:i===head-1?1:(j===0&&i>=head?0:2))).join('')}</row>`).join('')}</sheetData></worksheet>`;
+  const L=lignes(),M=sortM(S.members),titre=S.title+(S.date?' – '+dtLong():'');
+  const s1=[[titre],['Poste','Mission','Quand','Effectif','Bénévoles','À trouver','Remarque'],...L.map(l=>[l.p,l.m,l.q,l.e,l.b,l.a||'',l.r])];
+  const s2=[[titre],['Poste','Mission','Quand',...M.map(m=>m.name)],...L.map(l=>[l.p,l.m,l.q,...M.map(m=>l.t.who.includes(m.id)?'X':'')])];
+  const ws=['Missions','Bénévoles'];
+  return zip([['[Content_Types].xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/></Types>'],
+    ['_rels/.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'],
+    ['xl/workbook.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets>'+ws.map((n,i)=>`<sheet name="${n}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join('')+'</sheets></workbook>'],
+    ['xl/_rels/workbook.xml.rels','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet2.xml"/><Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'],
+    ['xl/styles.xml','<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFFFE27A"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"><color rgb="FFBBBBBB"/></left><right style="thin"><color rgb="FFBBBBBB"/></right><top style="thin"><color rgb="FFBBBBBB"/></top><bottom style="thin"><color rgb="FFBBBBBB"/></bottom></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf borderId="1" applyBorder="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1"/><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf><xf fontId="2" applyFont="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'],
+    ['xl/worksheets/sheet1.xml',sheet(s1,[22,40,16,9,45,10,30],2)],
+    ['xl/worksheets/sheet2.xml',sheet(s2,[22,40,16,...M.map(m=>Math.max(5,m.name.length+2))],2)]])}
+function charge(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('Bibliothèque PDF indisponible (hors ligne ?).'));document.head.appendChild(e)})}
+async function pdf(){if(!window.jspdf)await charge('lib/jspdf.umd.min.js');if(!window.jspdf.jsPDF.API.autoTable)await charge('lib/jspdf.plugin.autotable.min.js');
+  const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'}),cl=v=>String(v).replace(/[’‘]/g,"'").replace(/[“”]/g,'"').replace(/[  ]/g,' ').replace(/[^\u0000-ÿ–—…€œŒ]/g,'');
+  doc.setFont('helvetica','bold');doc.setFontSize(18);doc.text(cl(S.title),14,18);let y=24;
+  if(S.date){doc.setFont('helvetica','normal');doc.setFontSize(11);doc.text(cl(dtLong()),14,y);y+=4}
+  const L=lignes();
+  for(const c of S.cats){const ls=L.filter(l=>l.t.cat===c.id);if(!ls.length)continue;
+    if(y>265){doc.addPage();y=16}doc.setFont('helvetica','bold');doc.setFontSize(13);doc.text(cl(c.name),14,y+6);
+    doc.autoTable({startY:y+8,margin:{left:14,right:14},head:[['Mission','Quand','Effectif','Bénévoles']],body:ls.map(l=>[cl(l.m+(l.r?'\n'+l.r:'')),cl(l.q),cl(cnt(l.t)),cl(l.b+(l.a?' ('+l.a+' à trouver)':''))]),
+      styles:{fontSize:9,cellPadding:1.6,lineColor:[187,187,187],lineWidth:.2,valign:'top'},headStyles:{fillColor:[255,226,122],textColor:20},columnStyles:{0:{cellWidth:62},1:{cellWidth:28},2:{cellWidth:17}},
+      didParseCell:d=>{if(d.section==='body'&&d.column.index===3&&/à trouver/.test(d.cell.raw))d.cell.styles.textColor=[163,39,27]}});
+    y=doc.lastAutoTable.finalY+4}
+  if(!L.length){doc.setFontSize(11);doc.text('Aucune mission.',14,y+8)}
+  return doc.output('blob')}
+function telecharger(blob,name){const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},5000)}
+async function exporter(k){const m=$('#apmsg');const say=t=>{if(m)m.textContent=t};
+  try{if(k==='xlsx'){telecharger(xlsx(),fname('xlsx'));return say('Fichier Excel téléchargé : '+fname('xlsx'))}
+    say('Préparation du PDF…');const b=await pdf();
+    if(k==='pdf'){telecharger(b,fname('pdf'));return say('PDF téléchargé : '+fname('pdf'))}
+    const f=new File([b],fname('pdf'),{type:'application/pdf'}),titre=S.title+(S.date?' – '+dtLong():'');
+    if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:titre,text:'Répartition des postes : '+titre})}catch(e){if(e.name!=='AbortError')throw e}return say('')}
+    telecharger(b,fname('pdf'));
+    const corps=titre+'\n\n'+lignes().map(l=>'• '+l.p+' — '+l.m+(l.q?' ('+l.q+')':'')+' : '+(l.b||'personne')+(l.a?' ['+l.a+' à trouver]':'')).join('\n')+'\n\nLe PDF vient d’être téléchargé : ajoute-le en pièce jointe.\n'+location.href.split('#')[0];
+    location.href='mailto:?subject='+encodeURIComponent(titre)+'&body='+encodeURIComponent(corps.slice(0,1800));say('PDF téléchargé : joins-le au mail qui s’ouvre.')
+  }catch(e){say(e.message||'L’export a échoué.')}}
 function imprimer(){let z=document.getElementById('printzone');if(!z){z=document.createElement('div');z.id='printzone';document.body.appendChild(z)}z.innerHTML=tableHTML();window.print()}
 
 /* roue de sélection (heures, nombre de personnes) */
@@ -461,13 +548,13 @@ document.addEventListener('click',e=>{const it=e.target.closest&&e.target.closes
 document.addEventListener('keydown',e=>{const w=e.target.closest&&e.target.closest('.wl');if(!w)return;const cur=w.querySelector('.wi.on');const i=cur?+cur.dataset.i:0;
   if(e.key==='ArrowDown'){e.preventDefault();wheelSet(w,i+1,true)}else if(e.key==='ArrowUp'){e.preventDefault();wheelSet(w,i-1,true)}});
 const h2=(a,b)=>a+' h – '+b+' h';
-const DAYS=['—','J-7','J-1','J'],SLOTS=['—','Matin','Après-midi','Journée',h2(8,10),h2(10,12),h2(12,14),h2(14,16),h2(16,18),h2(18,20),h2(8,18)];
+const DAYS=['—',...Array.from({length:15},(_,i)=>'J-'+(15-i)),'J'],SLOTS=['—','Matin','Après-midi','Journée',h2(8,10),h2(10,12),h2(12,14),h2(14,16),h2(16,18),h2(18,20),h2(8,18)];
 function parseWhen(w){w=(w||'').trim();if(!w)return['—','—'];let m=w.match(/^(J-\d+|J)(?: · (.+))?$/);if(m)return[m[1],m[2]||'—'];return['J',w]}
 function joinWhen(d,c){if(c==='—')return d==='—'?'':d;if(d==='—'||d==='J')return c;return d+' · '+c}
 const HVALS=Array.from({length:49},(_,i)=>i/2),NVALS=Array.from({length:40},(_,i)=>i+1);
 
 /* remise à zéro de la liste des bénévoles */
-function resetDlg(){if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><form class="dlg" id="rform"><h2>Remise à zéro de la liste</h2><p>Un prénom par ligne. Les prénoms déjà présents gardent leurs postes, les prénoms retirés sont enlevés des postes.</p>
+function resetDlg(){if(S.locked)return status(LOCKMSG,'warn');modal=`<div class="modal"><form class="dlg" id="rform"><h2>Remise à zéro de la liste</h2><p>Un prénom par ligne. Les prénoms déjà présents gardent leurs missions, les prénoms retirés sont enlevés des missions.</p>
   <textarea class="txt" id="f-list" rows="10" aria-label="Liste des bénévoles">${esc(sortM(S.members).map(m=>m.name).join('\n'))}</textarea>
   <label class="chk"><input type="checkbox" id="f-wipe">Vider aussi toutes les affectations</label>
   <div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">Remplacer la liste</button></div></form></div>`;render();setTimeout(()=>$('#f-list')?.focus(),0)}
@@ -475,13 +562,13 @@ let okFn=null;
 function lockDlg(){if(arch)return;const on=!!S.locked;modal=`<div class="modal"><form class="dlg" id="lform"><h2>${on?'Déverrouiller':'Verrouiller'} la répartition</h2><p>${on?'Entre le code pour pouvoir de nouveau modifier.':'Une fois verrouillée, tout le monde peut consulter, imprimer et utiliser la boîte à idées, mais personne ne peut rien modifier.'}</p><label class="f" for="f-code">Code</label><input class="txt" id="f-code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" required><p class="apmsg" id="lmsg" role="status"></p><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">${on?'🔓 Déverrouiller':'🔒 Verrouiller'}</button></div></form></div>`;render();setTimeout(()=>$('#f-code')&&$('#f-code').focus(),0)}
 function confirmDlg(msg,fn,ok){okFn=fn;modal=`<div class="modal"><div class="dlg"><h2>Confirmer</h2><p>${msg}</p><div class="acts"><button class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn" id="okc">${ok||'Supprimer'}</button></div></div></div>`;render();$('#okc').focus()}
 function closeDlg(){modal=null;okFn=null;render()}
-function fillAll(tid){const t=S.tasks.find(x=>x.id===tid);if(!t)return;if(t.need!==0){status('Pour affecter tout le monde, coche « Tous les bénévoles » dans le poste (bouton ✎).','warn');return}
-  const ids=vol().map(m=>m.id),done=ids.every(i=>t.who.includes(i));commit(()=>{t.who=done?[]:ids});status(done?'Poste vidé.':'Tous les bénévoles sont affectés à «'+NB+t.name+NB+'».')}
+function fillAll(tid){const t=S.tasks.find(x=>x.id===tid);if(!t)return;if(t.need!==0){status('Pour affecter tout le monde, coche « Tous les bénévoles » dans la mission (double-clic).','warn');return}
+  const ids=vol().map(m=>m.id),done=ids.every(i=>t.who.includes(i));commit(()=>{t.who=done?[]:ids});status(done?'Mission vidée.':'Tous les bénévoles sont affectés à «'+NB+t.name+NB+'».')}
 function toggle(tid,mid){if(mid==='__all')return fillAll(tid);commit(()=>{const t=S.tasks.find(x=>x.id===tid);t.who=t.who.includes(mid)?t.who.filter(w=>w!==mid):[...t.who,mid]})}
 
-/* déplacer catégories et postes */
+/* déplacer les postes (cartes) ; les missions sont rangées par ordre chronologique */
 function moveItem(kind,id,tid,after){if(id===tid)return;commit(()=>{const A=kind==='c'?S.cats:S.tasks,i=A.findIndex(x=>x.id===id);if(i<0)return;const [it]=A.splice(i,1);let j=A.findIndex(x=>x.id===tid);if(j<0){A.splice(i,0,it);return}A.splice(after?j+1:j,0,it)})}
-const mvSel='.block[data-cid],.task',cardOf=(k,id)=>document.querySelector(k==='c'?`.block[data-cid="${id}"]`:`.task[data-task="${id}"]`);
+const mvSel='.block[data-cid]',cardOf=(k,id)=>document.querySelector(k==='c'?`.block[data-cid="${id}"]`:`.task[data-task="${id}"]`);
 function stepItem(kind,id,dir){const A=kind==='c'?S.cats:S.tasks.filter(t=>t.cat===S.tasks.find(x=>x.id===id)?.cat),i=A.findIndex(x=>x.id===id),o=A[i+dir];if(!o)return;moveItem(kind,id,o.id,dir>0);setTimeout(()=>cardOf(kind,id)?.focus(),0)}
 function sameOrder(kind,id,tid,after){const A=(kind==='c'?S.cats:S.tasks).map(x=>x.id),B=A.filter(x=>x!==id),j=B.indexOf(tid);B.splice(after?j+1:j,0,id);return A.join()===B.join()}
 /* appui maintenu sur une carte (catégorie ou poste) pour la déplacer, dépôt entre deux cartes */
@@ -550,6 +637,7 @@ root.addEventListener('click',e=>{
   if(!b){const t=e.target.closest('.task');if(!t)return;if(sel){toggle(t.dataset.task,sel);return}
     const now=Date.now();if(lastTap.id===t.dataset.task&&now-lastTap.t<450){lastTap={id:null,t:0};if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task));return}lastTap={id:t.dataset.task,t:now};return}
   if(b.id==='cancel'){e.preventDefault();return closeDlg()}
+  if(b.dataset.pre){const [x,y]=b.dataset.pre.split('-');$('#f-s').value=x;$('#f-e').value=y;return dualPaint(true)}
   if(b.id==='aide')return tourStart();
   if(b.id==='lock')return lockDlg();
   if(b.id==='okc'){const f=okFn;modal=null;okFn=null;if(f&&f.direct)return f();return commit(f)}
@@ -569,22 +657,22 @@ root.addEventListener('click',e=>{
   if(b.id==='notme'){setMe(null);return render()}
   if(b.id==='melink'){const u=location.href.split('#')[0]+'#moi-'+me;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>status('Lien copié : envoie-le à '+mName(me)+'.')).catch(()=>prompt('Copie ce lien :',u));return}
   if(b.dataset.take)return takeTask(b.dataset.take);
-  if(b.dataset.quit){const t=S.tasks.find(x=>x.id===b.dataset.quit);if(t)confirmDlg(`Te retirer du poste « ${esc(t.name)} » ?`,()=>{t.who=t.who.filter(w=>w!==me)},'Me retirer');return}
+  if(b.dataset.quit){const t=S.tasks.find(x=>x.id===b.dataset.quit);if(t)confirmDlg(`Te retirer de la mission « ${esc(t.name)} » ?`,()=>{t.who=t.who.filter(w=>w!==me)},'Me retirer');return}
   if(b.id==='reset')return resetDlg();
-  if(b.id==='apercu')return apercu();
-  if(b.id==='imprimer')return imprimer();
-  if(b.id==='csv'){const M=sortM(S.members),rows=[['Catégorie','Poste','Quand','Effectif',...M.map(m=>m.name)]];
-    for(const c of S.cats)for(const t of S.tasks.filter(t=>t.cat===c.id))rows.push([c.name,t.name,t.when,t.need===0?'tous':t.need,...M.map(m=>t.who.includes(m.id)?'X':'')]);
-    navigator.clipboard.writeText(rows.map(r=>r.join('\t')).join('\n')).then(()=>status('Tableau copié : colle-le dans Excel ou Sheets.'),()=>status('La copie a été refusée par le navigateur.','warn'));return}
+  if(b.id==='imprimer')return apercu();
+  if(b.id==='doprint')return imprimer();
+  if(b.id==='xpdf')return exporter('pdf');
+  if(b.id==='xxlsx')return exporter('xlsx');
+  if(b.id==='xmail')return exporter('mail');
   if(b.dataset.addtask!==undefined)return taskDialog(b.dataset.addtask);
-  if(b.dataset.clear){const t=S.tasks.find(x=>x.id===b.dataset.clear);commit(()=>{t.who=[]});return status('Poste « '+t.name+' » vidé. « Annuler » le remet comme avant.')}
+  if(b.dataset.clear){const t=S.tasks.find(x=>x.id===b.dataset.clear);commit(()=>{t.who=[]});return status('Mission « '+t.name+' » vidée. « Annuler » le remet comme avant.')}
   if(b.dataset.done){const t=S.tasks.find(x=>x.id===b.dataset.done);commit(()=>{t.done=!t.done});return status(t.done?'« '+t.name+' » : fait ✓':'« '+t.name+' » : à faire')}
   if(b.dataset.edit)return taskDialog(null,S.tasks.find(t=>t.id===b.dataset.edit));
-  if(b.dataset.del){const t=S.tasks.find(t=>t.id===b.dataset.del);return confirmDlg(`Supprimer le poste « ${esc(t.name)} » ?`,()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id)})}
+  if(b.dataset.del){const t=S.tasks.find(t=>t.id===b.dataset.del);return confirmDlg(`Supprimer la mission « ${esc(t.name)} » ?`,()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id)})}
   if(b.dataset.delm){const m=S.members.find(m=>m.id===b.dataset.delm);return confirmDlg(`Retirer ${esc(m.name)} de l’équipe ? Ses ${S.tasks.filter(t=>t.who.includes(m.id)).length} affectation(s) seront effacées.`,()=>{S.members=S.members.filter(x=>x.id!==m.id);S.tasks.forEach(t=>t.who=t.who.filter(w=>w!==m.id));if(sel===m.id)sel=null})}
-  if(b.dataset.delc){const c=S.cats.find(c=>c.id===b.dataset.delc),n=S.tasks.filter(t=>t.cat===c.id).length;return confirmDlg(`Supprimer la catégorie « ${esc(c.name)} »${n?` et ses ${n} poste(s)`:''} ?`,()=>{S.cats=S.cats.filter(x=>x.id!==c.id);S.tasks=S.tasks.filter(t=>t.cat!==c.id)})}
+  if(b.dataset.delc){const c=S.cats.find(c=>c.id===b.dataset.delc),n=S.tasks.filter(t=>t.cat===c.id).length;return confirmDlg(`Supprimer le poste « ${esc(c.name)} »${n?` et ses ${n} mission(s)`:''} ?`,()=>{S.cats=S.cats.filter(x=>x.id!==c.id);S.tasks=S.tasks.filter(t=>t.cat!==c.id)})}
 });
-root.addEventListener('input',e=>{if(e.target.classList.contains('pq'))e.target.style.width=Math.max(3,e.target.value.length+1)+'ch'});
+root.addEventListener('input',e=>{if(e.target.id==='f-s'||e.target.id==='f-e')return dualPaint(true,e.target.id.slice(2));if(e.target.classList.contains('pq'))e.target.style.width=Math.max(3,e.target.value.length+1)+'ch'});
 root.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.classList?.contains('pq')){e.preventDefault();e.target.blur()}});
 root.addEventListener('change',e=>{
   const i=e.target;
@@ -595,6 +683,7 @@ root.addEventListener('change',e=>{
   if(i.id==='f-cat'){$('#f-newcat').style.display=i.value==='__new'?'':'none';if(i.value==='__new')$('#f-newcat').focus()}
   if(i.id==='f-cteam'||i.id==='f-cposts'){const ok=$('#f-cteam').checked&&$('#f-cposts').checked,a=$('#f-caff');a.disabled=!ok;if(!ok)a.checked=false;a.closest('.chk').classList.toggle('off',!ok);$('#f-cnotes').disabled=!$('#f-cposts').checked;$('#f-cnotes').closest('.chk').classList.toggle('off',!$('#f-cposts').checked)}
   if(i.id==='f-delall')document.querySelector('.wheel[data-for="f-delc"]').classList.toggle('off',i.checked);
+  if(i.id==='f-noslot'){$('#f-dual').classList.toggle('off',i.checked);const v=i.checked?'—':slotTxt(+$('#f-s').value,+$('#f-e').value);$('#f-slot').value=v;$('#f-slbl').textContent=i.checked?'non précisé':v}
   if(i.id==='f-all')document.querySelector('.wheel[data-for="f-need"]').classList.toggle('off',i.checked);
 });
 root.addEventListener('submit',e=>{
@@ -603,8 +692,8 @@ root.addEventListener('submit',e=>{
   if(f.id==='rform'){const seen=new Set(),names=$('#f-list').value.split(/[\n,;]+/).map(x=>x.trim()).filter(x=>x&&!seen.has(x.toLowerCase())&&seen.add(x.toLowerCase()));
     const wipe=$('#f-wipe').checked;modal=null;sel=null;
     return commit(()=>{const old=S.members;S.members=names.map(n=>old.find(m=>m.name.toLowerCase()===n.toLowerCase())||{id:uid('m'),name:n});const keep=new Set(S.members.map(m=>m.id));S.tasks.forEach(t=>t.who=wipe?[]:t.who.filter(w=>keep.has(w)))})}
-  if(f.id==='dform'){if($('#f-delall').checked){const n=S.tasks.length;return confirmDlg(`Supprimer les ${S.cats.length} catégories et leurs ${n} poste(s) ? « Annuler » permet de revenir en arrière.`,()=>{S.cats=[];S.tasks=[]})}
-    const c=S.cats.find(x=>x.id===$('#f-delc').value);if(!c)return;const n=S.tasks.filter(t=>t.cat===c.id).length;return confirmDlg(`Supprimer la catégorie « ${esc(c.name)} »${n?` et ses ${n} poste(s)`:''} ?`,()=>{S.cats=S.cats.filter(x=>x.id!==c.id);S.tasks=S.tasks.filter(t=>t.cat!==c.id)})}
+  if(f.id==='dform'){if($('#f-delall').checked){const n=S.tasks.length;return confirmDlg(`Supprimer les ${S.cats.length} postes et leurs ${n} mission(s) ? « Annuler » permet de revenir en arrière.`,()=>{S.cats=[];S.tasks=[]})}
+    const c=S.cats.find(x=>x.id===$('#f-delc').value);if(!c)return;const n=S.tasks.filter(t=>t.cat===c.id).length;return confirmDlg(`Supprimer le poste « ${esc(c.name)} »${n?` et ses ${n} mission(s)`:''} ?`,()=>{S.cats=S.cats.filter(x=>x.id!==c.id);S.tasks=S.tasks.filter(t=>t.cat!==c.id)})}
   if(f.id==='cform'){const v=$('#f-cname').value.trim();if(!v)return;const id=uid('c');modal=null;commit(()=>S.cats.push({id,name:v}));location.hash='cat-'+id;return}
   if(f.id==='addc'){const v=$('#newc').value.trim();if(v)commit(()=>S.cats.push({id:uid('c'),name:v}));return}
   if(f.id==='nform')return nouvSubmit(f);
@@ -633,30 +722,30 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tour)tourStop();
 /* aide : visite guidée de l'écran affiché (main animée et étapes numérotées, comme dans Isole x !) */
 let tour=null;
 const TOURS={
-  planning:[['.block[data-cid]','Chaque carte est une catégorie de postes. Touche-la pour l’ouvrir et répartir les bénévoles.'],
-    ['.block[data-cid]','Pour ranger les catégories, maintiens le doigt (ou le clic) sur une carte puis dépose-la entre deux autres cartes.'],
-    ['.bdel','La poubelle supprime la catégorie et ses postes, après confirmation.'],
-    ['#newcat','« Ajouter une catégorie » crée un nouveau groupe de postes.'],
-    ['#delcats','« Supprimer une catégorie » : choisis-la avec la roulette, ou coche « toutes » pour tout effacer.'],
-    ['nav.tabs','« Mes postes » : chaque bénévole choisit son prénom et voit ou prend ses postes. « Fiche bénévole » montre les postes de chacun ; « Équipe » sert à gérer la liste des prénoms.'],
-    ['#apercu','« Export Excel » affiche le tableau complet, à copier dans Excel.'],
-    ['#imprimer','« Imprimer » prépare une version papier de la répartition.'],
+  planning:[['.block[data-cid]','Chaque carte est un poste et regroupe ses missions. Touche-la pour l’ouvrir et répartir les bénévoles.'],
+    ['.block[data-cid]','Pour ranger les postes, maintiens le doigt (ou le clic) sur une carte puis dépose-la entre deux autres cartes.'],
+    ['.bdel','La poubelle supprime le poste et ses missions, après confirmation.'],
+    ['#newcat','« Ajouter un poste » crée un nouveau groupe de missions.'],
+    ['#delcats','« Supprimer un poste » : choisis-le avec la roulette, ou coche « tous » pour tout effacer.'],
+    ['nav.tabs','« Mes missions » : chaque bénévole choisit son prénom et voit ou prend ses missions. « Fiche bénévole » montre les missions de chacun ; « Équipe » sert à gérer la liste des prénoms.'],
+    ['#imprimer','« Imprimer / exporter » montre le tableau complet : impression, fichier PDF, vrai fichier Excel ou envoi par mail.'],
     ['#lock','Le cadenas verrouille la répartition avec un code : tout le monde consulte, personne ne modifie.'],
     ['#evts','« Événements » crée l’événement suivant à partir de celui-ci (avec le code) et garde les anciens, à consulter ou dupliquer.'],
     ['#sauv','« Sauvegardes » permet de revenir à une version précédente, enregistrée automatiquement par le serveur. Restaurer demande le code administrateur (celui du cadenas).'],
     ['#ideeOpen','Une idée, un bug ? La boîte à idées est anonyme.']],
-  cat:[['#bench','Voici les jetons des bénévoles. Glisse un jeton sur un poste, ou touche un jeton puis les postes où l’affecter.'],
-    ['.jeton.tous','Le jeton « Tous » remplit d’un coup les postes cochés « Tous les bénévoles ».'],
-    ['.jeton.bureau','Le jeton du bureau est toujours en tête : un poste où le bureau est inscrit compte comme couvert.'],
-    ['.jeton.clash','Un ⚠ sur un jeton : ce bénévole a deux postes en même temps.'],
+  cat:[['#bench','Voici les jetons des bénévoles. Glisse un jeton sur une mission, ou touche un jeton puis les missions où l’affecter.'],
+    ['.jeton.tous','Le jeton « Tous » remplit d’un coup les missions cochées « Tous les bénévoles ».'],
+    ['.jeton.bureau','Le jeton du bureau est toujours en tête : une mission où le bureau est inscrit compte comme couverte.'],
+    ['.jeton.clash','Un ⚠ sur un jeton : ce bénévole a deux missions en même temps.'],
     ['.clashbox','L’encadré « Doublons d’horaires » liste ces chevauchements pour les corriger.'],
-    ['.task','Double-clic (ou deux touchers) sur un poste pour le modifier. Maintiens appuyé pour le déplacer.'],
-    ['.task .done','La coche verte indique que le poste est fait. Touche-la de nouveau pour le remettre « à faire ».'],
-    ['.task .clr','« Vider » retire tous les bénévoles du poste.'],
-    ['[data-addtask]','« Ajouter un poste » crée un poste : jour, créneau et nombre de personnes se choisissent avec les roulettes.'],
+    ['.task','Double-clic (ou deux touchers) sur une mission pour la modifier.'],
+    ['.tasks','Les missions se rangent toutes seules dans l’ordre chronologique : de J-15 au jour J, puis par heure.'],
+    ['.task .done','La coche verte indique que la mission est faite. Touche-la de nouveau pour la remettre « à faire ».'],
+    ['.task .clr','« Vider » retire tous les bénévoles de la mission.'],
+    ['[data-addtask]','« Ajouter une mission » crée une mission : jour, créneau et nombre de personnes se choisissent avec les roulettes.'],
     ['#undo','« Annuler » défait la dernière modification.']],
-  moi:[['.mebtn','Touche ton prénom : l’appli s’en souviendra sur ce téléphone.'],['.melst','Tes postes, avec « Me retirer » si tu ne peux plus venir.'],['.take','« Je prends » t’inscrit tout de suite sur un poste où il manque du monde.'],['#melink','« Copier mon lien » donne une adresse qui ouvre directement ta page.']],
-  benevoles:[['.chap','En haut, les postes où il manque encore du monde.'],['.people','Puis la fiche de chaque bénévole avec ses postes.']],
+  moi:[['.mebtn','Touche ton prénom : l’appli s’en souviendra sur ce téléphone.'],['.melst','Tes missions, avec « Me retirer » si tu ne peux plus venir.'],['.take','« Je prends » t’inscrit tout de suite sur une mission où il manque du monde.'],['#melink','« Copier mon lien » donne une adresse qui ouvre directement ta page.']],
+  benevoles:[['.chap','En haut, les missions où il manque encore du monde.'],['.people','Puis la fiche de chaque bénévole avec ses missions.']],
   equipe:[['.plaque','Touche un prénom pour le corriger directement dans sa plaque. La poubelle retire la personne.'],
     ['#addm','Ajoute un nouveau bénévole ici.'],['#reset','« Remise à zéro » remplace toute la liste d’un coup.']]};
 const vis=q=>[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null&&e.getClientRects().length);
@@ -702,7 +791,7 @@ setInterval(refresh,15000);document.addEventListener('visibilitychange',()=>{if(
   const URL_F='https://isole-x.netlify.app/.netlify/functions/idees';
   const TYPES=[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Bug'],['Autre','Autre']];
   let type='Fonctionnalité',brouillon='',box=null,last=null;
-  const ecran=()=>{const h=document.querySelector('.cathead h1');return h?'catégorie · '+h.textContent.trim():(location.hash.slice(1)||'planning')};
+  const ecran=()=>{const h=document.querySelector('.cathead h1');return h?'poste · '+h.textContent.trim():(location.hash.slice(1)||'planning')};
   function fermer(){if(box){box.remove();box=null;last&&last.focus&&last.focus()}}
   function ouvrir(){
     last=document.activeElement;const from=ecran().slice(0,120);
