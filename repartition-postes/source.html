@@ -179,7 +179,15 @@ body.archive #lock,body.archive #undo,body.archive #sauv,body.archive .bdel{disp
 .grip:hover{background:rgba(255,255,255,.18)}
 .task h3{margin-right:44px}.task{touch-action:manipulation}
 .done{position:absolute;top:4px;right:4px;width:36px;height:36px;font:800 18px system-ui,sans-serif;border-radius:50%;border:2px solid #1f9e2c;background:rgba(0,0,0,.2);color:#3ddc4a;opacity:.9;cursor:pointer;display:grid;place-items:center;padding:0}.done:hover{opacity:1;background:rgba(255,255,255,.18)}
-.task.fait{border-style:dotted;border-color:rgba(255,255,240,.3);background:rgba(0,0,0,.12)}.task.fait>*:not(.done){filter:grayscale(1);opacity:.6}.task.fait h3{text-decoration:line-through}.task.fait .done{opacity:1;background:#14a823;border-color:#b6f5a8;color:#fff;filter:none}
+.task.fait{border-style:dotted;border-color:rgba(255,255,240,.3);background:rgba(0,0,0,.12)}.task.fait>*:not(.done){filter:grayscale(1);opacity:.6}.task.fait h3{text-decoration:line-through}.task.fait .done{opacity:1;filter:none}
+/* interrupteur Fait / À faire */
+.task .done{width:auto;height:30px;min-width:82px;border-radius:999px;border:2px solid rgba(255,255,240,.45);background:rgba(0,0,0,.28);color:#fffbea;display:flex;align-items:center;gap:6px;padding:0 3px 0 9px;font:700 12px system-ui,sans-serif;opacity:1;transition:background .18s,border-color .18s}
+.task .done i{order:2;width:22px;height:22px;border-radius:50%;background:#e9e2c8;box-shadow:0 1px 3px rgba(0,0,0,.4);font:900 13px/22px system-ui,sans-serif;font-style:normal;color:#14a823;text-align:center;flex:none;margin-left:auto}
+.task .done .swt{order:1;white-space:nowrap}
+.task.fait .done{background:#14a823;border-color:#b6f5a8;color:#fff;flex-direction:row-reverse;padding:0 9px 0 3px}
+.task.fait .done i{margin-left:0;margin-right:auto;background:#fff}
+.task .done:hover{background:rgba(255,255,255,.18)}.task.fait .done:hover{background:#18b829}
+.task h3{margin-right:92px!important}
 .task.hold,.block.hold{transform:scale(.97);transition:transform .3s}
 html.dragging,html.dragging body{overflow:hidden}
 .block,.task{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -379,13 +387,12 @@ function renderCat(){
   const c=S.cats.find(x=>x.id===cat),k=catStats(c);
   let h=`<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Postes</a><h1>${esc(c.name)}</h1>${S.locked?'<span class="badge lockbadge">🔒 Verrouillée</span>':''}
   <span class="badge"><b>${k.ok}/${k.n}</b> complètes</span><span class="badge ${k.holes?'warn':''}"><b>${k.holes}</b> à pourvoir</span>
-  <button class="bigbtn" data-addtask="${c.id}">Ajouter une mission</button><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche deux fois une mission pour la modifier.</p>`;
+  <button class="bigbtn" data-addtask="${c.id}">Ajouter une mission</button><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche une mission pour la modifier (sans prénom sélectionné).</p>`;
   {const ids=new Set(k.ts.map(t=>t.id)),cl=clashes().filter(x=>ids.has(x.a.id)||ids.has(x.b.id));if(cl.length)h+=`<div class="clashbox" role="status"><b>⚠ ${cl.length>1?cl.length+' doublons':'Un doublon'} d’horaires</b><ul>${cl.map(clashLi).join('')}</ul></div>`}
-  h+=`<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2><p class="hint">Glisse un jeton vers une mission à gauche, ou touche un jeton puis les missions. Le jeton « Tous » remplit les missions cochées « Tous les bénévoles ». Pour retirer quelqu’un, ramène son jeton ici. Double-clic sur une mission pour la modifier.</p>
-  ${sel?`<div class="tip"><span>${sel==='__all'?'<b>Tous</b> : touche une mission cochée « Tous les bénévoles » pour la remplir ou la vider.':`<b>${esc(mName(sel))}</b> : touche une mission pour l’ajouter ou la retirer.`}</span><button class="ghostbtn" id="unsel">Terminé</button></div>`:''}
+  h+=`<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2><p class="hint">Glisse un jeton vers une mission à gauche, ou touche un jeton puis les missions. Le jeton « Tous » remplit les missions cochées « Tous les bénévoles ». Pour retirer quelqu’un, ramène son jeton ici. Touche de nouveau un prénom pour le désélectionner, puis touche une mission pour la modifier.</p>
   <div class="jetons">${S.members.length?allJeton():''}${sortM(S.members).map(m=>jeton(m.id,'',true)).join('')||'<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>'}</div></aside>`;
   h+=k.ts.length?`<div class="tasks">${k.ts.map(t=>{const d=need(t),n=nb(t),ms=miss(t);
-      return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0" title="Double-clic pour modifier"><h3>${esc(t.name)}</h3><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Mission faite, remettre à faire':'Marquer la mission comme faite'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}">✓</button>
+      return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0" title="Touche pour modifier"><h3>${esc(t.name)}</h3><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Mission faite, remettre à faire':'Marquer la mission comme faite'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}"><span class="swt">${t.done?'Fait':'À faire'}</span><i>${t.done?'✓':''}</i></button>
       <div class="meta">${t.when?`<span>${esc(t.when)}</span>`:''}<span class="count ${ms?'short':''}">${cnt(t)}</span></div>${t.note?`<div class="note">${esc(t.note)}</div>`:''}
       <div class="slots">${sortIds(t.who).map(w=>jeton(w,t.id,false)).join('')}${t.need===0?'':Array.from({length:Math.min(ms,4)},()=>'<span class="slot">libre</span>').join('')}${ms>4&&t.need!==0?`<span class="slot">+${ms-4}</span>`:''}${t.who.length?`<button class="clr" data-clear="${t.id}" aria-label="Retirer tous les bénévoles de ${esc(t.name)}">Vider</button>`:''}</div></div>`}).join('')}</div>`:'<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
   return h+'</div>';
@@ -622,7 +629,7 @@ let okFn=null;
 function lockDlg(){if(arch)return;const on=!!S.locked;modal=`<div class="modal"><form class="dlg" id="lform"><h2>${on?'Déverrouiller':'Verrouiller'} la répartition</h2><p>${on?'Entre le code pour pouvoir de nouveau modifier.':'Une fois verrouillée, tout le monde peut consulter, imprimer et utiliser la boîte à idées, mais personne ne peut rien modifier.'}</p><label class="f" for="f-code">Code</label><input class="txt" id="f-code" type="password" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="8" required><p class="apmsg" id="lmsg" role="status"></p><div class="acts"><button type="button" class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn">${on?'🔓 Déverrouiller':'🔒 Verrouiller'}</button></div></form></div>`;render();setTimeout(()=>$('#f-code')&&$('#f-code').focus(),0)}
 function confirmDlg(msg,fn,ok){okFn=fn;modal=`<div class="modal"><div class="dlg"><h2>Confirmer</h2><p>${msg}</p><div class="acts"><button class="ghostbtn" id="cancel">Annuler</button><button class="bigbtn" id="okc">${ok||'Supprimer'}</button></div></div></div>`;render();$('#okc').focus()}
 function closeDlg(){modal=null;okFn=null;render()}
-function fillAll(tid){const t=S.tasks.find(x=>x.id===tid);if(!t)return;if(t.need!==0){status('Pour affecter tout le monde, coche « Tous les bénévoles » dans la mission (double-clic).','warn');return}
+function fillAll(tid){const t=S.tasks.find(x=>x.id===tid);if(!t)return;if(t.need!==0){status('Pour affecter tout le monde, coche « Tous les bénévoles » dans la mission (touche-la pour la modifier).','warn');return}
   const ids=vol().map(m=>m.id),done=ids.every(i=>t.who.includes(i));commit(()=>{t.who=done?[]:ids});status(done?'Mission vidée.':'Tous les bénévoles sont affectés à «'+NB+t.name+NB+'».')}
 function toggle(tid,mid){if(mid==='__all')return fillAll(tid);commit(()=>{const t=S.tasks.find(x=>x.id===tid);t.who=t.who.includes(mid)?t.who.filter(w=>w!==mid):[...t.who,mid]})}
 
@@ -695,7 +702,7 @@ root.addEventListener('click',e=>{
   if(e.target.closest('.jeton'))return;
   const b=e.target.closest('button,a');
   if(!b){const t=e.target.closest('.task');if(!t)return;if(sel){toggle(t.dataset.task,sel);return}
-    const now=Date.now();if(lastTap.id===t.dataset.task&&now-lastTap.t<450){lastTap={id:null,t:0};if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task));return}lastTap={id:t.dataset.task,t:now};return}
+    if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task));return}
   if(b.id==='cancel'){e.preventDefault();return closeDlg()}
   if(b.dataset.pre){const [x,y]=b.dataset.pre.split('-');$('#f-s').value=x;$('#f-e').value=y;return dualPaint(true)}
   if(b.id==='aide')return tourStart();
@@ -803,9 +810,9 @@ const TOURS={
     ['.jeton.bureau','Le jeton du bureau est toujours en tête : une mission où le bureau est inscrit compte comme couverte.'],
     ['.jeton.clash','Un ⚠ sur un jeton : ce bénévole a deux missions en même temps.'],
     ['.clashbox','L’encadré « Doublons d’horaires » liste ces chevauchements pour les corriger.'],
-    ['.task','Double-clic (ou deux touchers) sur une mission pour la modifier.'],
+    ['.task','Touche une mission pour la modifier. Si un prénom est sélectionné, toucher une mission l’y ajoute ou l’en retire : touche de nouveau le prénom pour le désélectionner.'],
     ['.tasks','Les missions se rangent toutes seules dans l’ordre chronologique : de J-15 au jour J, puis par heure.'],
-    ['.task .done','La coche verte indique que la mission est faite. Touche-la de nouveau pour la remettre « à faire ».'],
+    ['.task .done','L’interrupteur passe la mission de « À faire » à « Fait » (vert), et inversement.'],
     ['.task .clr','« Vider » retire tous les bénévoles de la mission.'],
     ['[data-addtask]','« Ajouter une mission » crée une mission : jour, créneau et nombre de personnes se règlent avec des curseurs.'],
     ['#undo','« Annuler » défait la dernière modification.']],
