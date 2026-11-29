@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>Répartition des postes</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Répartition des postes</title>
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#2f5a24"><link rel="apple-touch-icon" href="logo-socaval.png"><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: ludique et clair, dans la famille d'Isole x ! (plateau vert).
@@ -154,7 +154,7 @@ nav.tabs{margin:0 0 8px}
 .drow{display:flex;align-items:center;flex-wrap:wrap}.drow>*{margin-right:8px}
 .lockbtn{min-height:34px;padding:4px 12px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.2);color:inherit;font:700 14px system-ui,sans-serif;cursor:pointer;white-space:nowrap}.lockbtn:hover{background:rgba(255,255,255,.15)}.lockbtn.on{background:#7a2a1c;border-color:#e7a08f}
 .lockbadge{background:#7a2a1c!important}
-body.locked .edit,body.locked .clr,body.locked .bdel,body.locked [data-addtask],body.locked #undo,body.offline #newcat,body.offline #delcats,body.offline #sauv,body.offline #lock,body.offline [data-addtask],body.offline .bdel,body.offline .clr,body.offline #undo,body.locked #newcat,body.locked #sauv,body.locked #aide,body.locked .chap .hint,body.locked #delcats,body.locked .delcat,body.locked .pqdel,body.locked #addm,body.locked #reset,body.locked .slot,body.locked .mhint,body.locked .dock .hint,body.locked .task:not(.fait) .done{display:none!important}
+body.locked .edit,body.locked .clr,body.locked .bdel,body.locked [data-addtask],body.locked #undo,body.offline #newcat,body.offline #delcats,body.offline #sauv,body.offline #lock,body.offline [data-addtask],body.offline .bdel,body.offline .clr,body.offline #undo,body.locked #newcat,body.locked #sauv,body.locked .chap .hint,body.locked #delcats,body.locked .delcat,body.locked .pqdel,body.locked .tedit,body.locked .fdel,body.locked #addm,body.locked #reset,body.locked .slot,body.locked .mhint,body.locked .dock .hint,body.locked .task:not(.fait) .done{display:none!important}
 body.locked .done{pointer-events:none}body.locked .task,body.locked .jeton{cursor:default}body.locked .ttl:disabled,body.locked .date:disabled,body.locked .pq:disabled{opacity:1;color:inherit;-webkit-text-fill-color:currentColor}
 body.locked .tools{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 .archbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;background:#5a4a1c;border:2px solid var(--gold1);border-radius:14px;padding:10px 14px;margin-bottom:12px;font-weight:600}
@@ -235,6 +235,68 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
 .expacts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
 .expacts button{min-height:52px}
 @media(max-width:599px){.expacts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* ===== refonte ergonomique : barre fixe, barre des bénévoles, cartes pleine largeur ===== */
+.topbar{position:sticky;top:0;z-index:100;background:var(--felt3);padding-top:max(12px,env(safe-area-inset-top));padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);box-shadow:0 3px 12px rgba(0,0,0,.4);border-bottom:1px solid var(--line)}
+.tbin{width:min(1120px,100%);margin:auto;padding:0 12px 8px}
+.tbrow{display:flex;align-items:center;gap:6px}
+.tbt{flex:1;min-width:0;font:700 19px/1.15 var(--hand);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-left:2px}
+.tb{width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.1);color:#fffbea;font:800 19px/1 system-ui,sans-serif;cursor:pointer;padding:0;text-decoration:none}
+.tb:hover{background:rgba(255,255,255,.2)}.tb:disabled{opacity:.35;cursor:default}
+.tb:focus-visible,.tedit:focus-visible,.menu button:focus-visible{outline:3px solid var(--gold1);outline-offset:2px}
+#menu{letter-spacing:-1px;font-size:15px}
+.tb#lock.on{background:radial-gradient(circle at 35% 30%,#ffd2c6,#c5503f 70%);border-color:#ffd2c6}
+.mwrap{position:relative;flex:none}
+.menu{position:absolute;right:0;top:50px;z-index:120;min-width:250px;background:var(--card);color:var(--ink);border-radius:14px;padding:6px;box-shadow:0 12px 30px rgba(0,0,0,.45)}
+.menu button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:0;background:none;color:inherit;font:600 16px system-ui,sans-serif;text-align:left;padding:0 12px;border-radius:10px;cursor:pointer}
+.menu button:hover{background:#e8e0c4}
+.topbar .tabs{margin:8px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+.topbar .tabs .chip{min-height:44px;justify-content:center}
+.benchbar{position:static!important;display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;background:none!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:8px 2px 2px!important;margin:0!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;overscroll-behavior-x:contain}
+.benchbar::-webkit-scrollbar{display:none}
+.benchbar .jeton{flex:none;min-height:44px;padding:4px 14px;margin:0;touch-action:pan-x;white-space:nowrap;font-size:16px}
+.benchbar .jeton small{font-size:12px;opacity:.7}
+.benchbar.nudge{animation:nudge .6s ease-in-out}
+@keyframes nudge{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.benchbar .empty{white-space:nowrap;align-self:center}
+.board1{display:block}
+.board1 .tasks{grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+@media(max-width:699px){.board1 .tasks{grid-template-columns:minmax(0,1fr)}}
+.cathead{margin-bottom:8px}
+.cathead .badge,.cathead .bigbtn{min-height:44px}
+.cathead .bigbtn{margin-left:auto}
+.task h3{margin-right:150px!important}
+.task .tact{position:absolute;top:7px;right:7px;display:flex;align-items:center;gap:6px}
+.task .tact .done{position:relative;top:auto;right:auto;height:34px}
+.task .tact .done::after{content:"";position:absolute;inset:-6px -2px}
+.tedit{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid var(--line);background:rgba(255,255,255,.14);font-size:18px;display:grid;place-items:center;cursor:pointer;padding:0}
+.tedit:hover{background:rgba(255,255,255,.28)}
+.task .slots .jeton{min-height:44px}
+.task .clr{min-height:44px;min-width:56px}
+.plaques{gap:8px}
+.plaque{padding:0 6px;min-height:44px}
+.plaque .pqname{min-height:44px;padding:6px 10px}
+.fdel{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);display:flex;justify-content:flex-end}
+.dangerbtn{min-height:44px;padding:0 16px;border-radius:10px;border:1.5px solid rgba(255,154,138,.7);background:transparent;color:var(--red);font:600 15px system-ui,sans-serif;cursor:pointer}
+.dangerbtn:hover{background:rgba(197,80,63,.25);color:#fff}
+.dlg.aide .aidelst{list-style:none;padding:0;margin:8px 0 4px;display:grid;gap:8px}
+.dlg.aide .aidelst li{display:flex;gap:12px;align-items:center;font-size:15px}
+.dlg.aide .ai{width:36px;height:36px;flex:none;border-radius:50%;background:#e8e0c4;display:grid;place-items:center;font-size:17px;font-weight:800}
+.dlg.aide .demo{background:#2f5224;height:64px}
+.blocks .block{min-height:44px}
+.title{margin-top:6px}
+.wrap{padding-top:12px}
+body.locked .fdel{display:none}
+details.clashbox>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}
+details.clashbox>summary::-webkit-details-marker{display:none}
+details.clashbox>summary .sumhint{margin-left:auto;font-size:13px;text-decoration:underline;opacity:.85}
+details.clashbox>summary::after{content:"▾";font-size:16px;transition:transform .15s}
+details.clashbox[open]>summary::after{transform:rotate(180deg)}
+.title .ttl,.title .date{min-height:44px}
+.plaque .pqname{min-width:44px}
+.task .tact .done{height:44px;min-width:92px}
+.task .tact .done i{width:30px;height:30px;font-size:15px;line-height:30px}
+.task h3{margin-right:160px!important}
+.goarr{width:44px!important;height:44px!important;margin:-10px 2px -10px 6px!important;font-size:17px!important}
 /* bouton ↗ : ouvre la mission en conflit par-dessus la page */
 #tform .g-note.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:8px}#tform .g-note select.txt{padding:4px 6px;min-width:0;width:100%}
 .resp{background:#ffe27a;color:#3a2a00;border-radius:6px;padding:0 6px;font-weight:700}
@@ -396,8 +458,13 @@ function clashWith(mid,tid){if(isB(mid))return[];const t=S.tasks.find(x=>x.id===
 function clashes(){const out=[];for(const m of sortM(S.members)){if(isB(m.id))continue;const ts=S.tasks.filter(t=>t.who.includes(m.id)&&span(t));
   for(let i=0;i<ts.length;i++)for(let j=i+1;j<ts.length;j++)if(over(span(ts[i]),span(ts[j])))out.push({m,a:ts[i],b:ts[j]})}return out}
 let demoVu=false;
-const demoHTML=()=>{const p=!demoVu;demoVu=true;return `<div class="demo${p?' play':''}" id="demo" role="img" aria-label="Démonstration : glisse un prénom sur une mission. Touche pour revoir." title="Touche pour revoir"><div class="dcard"><b></b><i></i><i></i></div><span class="djet">Léa</span><span class="dhand" aria-hidden="true">👆</span></div>`};
+const demoHTML=f=>{const p=f||!demoVu;demoVu=true;return `<div class="demo${p?' play':''}" id="demo" role="img" aria-label="Démonstration : glisse un prénom sur une mission. Touche pour revoir." title="Touche pour revoir"><div class="dcard"><b></b><i></i><i></i></div><span class="djet">Léa</span><span class="dhand" aria-hidden="true">👆</span></div>`};
 function demoRejouer(){const d=$('#demo');if(!d)return;d.classList.remove('play');void d.offsetWidth;d.classList.add('play')}
+function aideDlg(){const k=view==='planning'?(cat?'cat':'planning'):view;
+  const L={planning:[['🗂','Touche une carte pour ouvrir le poste.'],['✋','Maintiens une carte pour la déplacer entre deux autres.'],['🟠','« places à pourvoir » : seulement les missions incomplètes.'],['🔒','Le cadenas verrouille la répartition (code).'],['⚙','Sauvegardes et événements.'],['•••','Imprimer / exporter, boîte à idées.']],
+    cat:[['👆','Touche un prénom dans la barre, puis les missions où l’affecter. Touche encore pour retirer.'],['↓','Ou glisse le prénom vers le bas, sur la mission.'],['✏️','Le crayon modifie la mission.'],['✓','L’interrupteur passe « À faire » / « Fait ».'],['⭐','« Tous » remplit les missions « Tous les bénévoles ».'],['↶','Annule la dernière modification.']],
+    equipe:[['👆','Touche un nom pour voir sa fiche.'],['✎','Corrige le prénom dans le titre de la fiche.'],['🖨','Imprime la fiche ou sors-la en PDF.'],['🗑','« Supprimer ce bénévole » est en bas de sa fiche.'],['🧹','Remise à zéro de la liste : menu •••.']]}[k]||[];
+  modal=`<div class="modal"><div class="dlg aide"><h2>Mode d’emploi</h2>${k==='cat'?demoHTML(true):''}<ul class="aidelst">${L.map(([i,t])=>`<li><span class="ai">${i}</span><span>${t}</span></li>`).join('')}</ul><div class="acts">${S.locked?'':'<button class="ghostbtn" id="tourgo">▶ Visite guidée</button>'}<button class="bigbtn" id="cancel">Compris</button></div></div></div>`;render()}
 const goLnk=t=>`« ${esc(t.name)} »<button type="button" class="goarr" data-edit="${t.id}" title="Ouvrir la mission (${esc(catN(t.cat))})" aria-label="Ouvrir la mission ${esc(t.name)}">↗</button>`;
 const clashLi=x=>`<li><b>${esc(x.m.name)}</b> : ${goLnk(x.a)} (${esc(x.a.when)}) et ${goLnk(x.b)} (${esc(x.b.when)})</li>`;
 /* aller à une carte mission depuis un conflit : ouvre son poste, fait défiler et la fait clignoter */
@@ -405,13 +472,21 @@ let goT=null;
 function goTo(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;goT=id;sel=null;if(view==='planning'&&cat===t.cat){render();flashGo()}else location.hash='cat-'+t.cat}
 function flashGo(){if(!goT)return;const el=document.querySelector(`.task[data-task="${goT}"]`);goT=null;if(!el)return;el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),2600)}
 
+/* barre fixe : titre, annuler, cadenas, réglages, aide, menu ••• ; onglets ou barre des bénévoles */
+let menuOpen=false,clashOpen=false;
+function topbar(){const inCat=view==='planning'&&cat,ttl=inCat?(cat==='__trou'?'Missions à pourvoir':catN(cat)):S.title;
+  return `<header class="topbar"><div class="tbin"><div class="tbrow">${inCat?'<a class="tb" href="#planning" aria-label="Retour aux postes" title="Retour aux postes">◀</a>':''}<span class="tbt">${esc(ttl)}</span>
+  <button type="button" class="tb" id="undo" ${hist.length?'':'disabled'} aria-label="Annuler la dernière modification" title="Annuler">↶</button>
+  ${inCat?'':`<button type="button" class="tb ${S.locked?'on':''}" id="lock" aria-pressed="${!!S.locked}" title="${S.locked?'Verrouillée : touche pour déverrouiller (code)':'Déverrouillée : touche pour verrouiller (code)'}" aria-label="${S.locked?'Répartition verrouillée : déverrouiller':'Répartition déverrouillée : verrouiller'}">${S.locked?'🔒':'🔓'}</button><button type="button" class="tb" id="reglages" title="Réglages : sauvegardes et événements" aria-label="Réglages">⚙</button>`}
+  <button type="button" class="tb" id="aide" title="Mode d’emploi" aria-label="Mode d’emploi">?</button>
+  <span class="mwrap"><button type="button" class="tb" id="menu" aria-haspopup="true" aria-expanded="${menuOpen}" aria-label="Plus d’actions" title="Plus d’actions">•••</button>${menuOpen?`<div class="menu" role="menu"><button type="button" role="menuitem" id="imprimer">🖨 Imprimer / exporter</button><button type="button" role="menuitem" id="ideeOpen">💡 Boîte à idées</button>${S.locked?'':'<button type="button" role="menuitem" id="reset">🧹 Remise à zéro de la liste</button>'}</div>`:''}</span></div>
+  ${inCat?`<div class="benchbar bench" id="bench" role="toolbar" aria-label="Bénévoles">${S.members.length?allJeton():''}${sortM(S.members).map(m=>jeton(m.id,'',true)).join('')||'<span class="empty">Ajoute des bénévoles dans l’onglet Équipe.</span>'}</div>`
+   :`<nav class="tabs">${[['planning','Postes'],['equipe','Équipe']].map(([k,l])=>`<a class="chip" href="#${k}" ${view===k&&!cat?'aria-current="page"':''}>${l}</a>`).join('')}</nav>`}</div></header>`}
 function renderHead(){
   const T=S.tasks,withNeed=T.filter(t=>need(t)),ok=withNeed.filter(full).length;
   const holes=withNeed.reduce((a,t)=>a+miss(t),0);
-  return `<div class="title"><img class="logo" src="logo-socaval.png" alt="So Caval"><div class="tcol"><input class="ttl" id="ttl" value="${esc(S.title)}" aria-label="Nom de l’événement" ${S.locked?'disabled':''}><div class="drow"><input class="date" type="date" id="date" value="${esc(S.date)}" aria-label="Date de l’événement" ${S.locked?'disabled':''}><span class="hbox"><button type="button" class="hbtn hsm ${S.locked?'on':''}" id="lock" aria-pressed="${!!S.locked}" title="${S.locked?'Verrouillée : touche pour déverrouiller (code)':'Déverrouillée : touche pour verrouiller (code)'}" aria-label="${S.locked?'Répartition verrouillée : déverrouiller':'Répartition déverrouillée : verrouiller'}">${S.locked?'🔒':'🔓'}</button><button type="button" class="hbtn hsm" id="reglages" title="Réglages : sauvegardes et événements" aria-label="Réglages">⚙</button><button type="button" class="hbtn hsm" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></span></div></div></div>
+  return `<div class="title"><img class="logo" src="logo-socaval.png" alt="So Caval"><div class="tcol"><input class="ttl" id="ttl" value="${esc(S.title)}" aria-label="Nom de l’événement" ${S.locked?'disabled':''}><div class="drow"><input class="date" type="date" id="date" value="${esc(S.date)}" aria-label="Date de l’événement" ${S.locked?'disabled':''}></div></div></div>
   <div class="stats"><div class="stat"><b>${vol().length}</b><span>bénévoles</span></div><div class="stat"><b>${ok}/${withNeed.length}</b><span>missions complètes</span></div><a class="stat ${holes?'warn':''}" href="${holes?'#pourvoir':'#planning'}" data-trou="1" title="Voir seulement les missions où il manque du monde"><b>${holes}</b><span>places à pourvoir</span></a></div>
-  <nav class="tabs">${[['planning','Postes'],['equipe','Équipe']].map(([k,l])=>`<a class="chip" href="#${k}" ${view===k&&!cat?'aria-current="page"':''}>${l}</a>`).join('')}</nav>
-  <div class="tools"><button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>↶ Annuler</button><button class="ghostbtn" id="imprimer">🖨 Imprimer / exporter</button><button type="button" class="ghostbtn" id="ideeOpen">💡 Boîte à idées</button></div>
   <div class="status" id="status"></div>`;
 }
 /* ordre chronologique : J-15 … J, puis heure de début ; sans date à la fin (ordre de saisie) */
@@ -420,20 +495,17 @@ const sortT=a=>a.map((t,i)=>[tkey(t),i,t]).sort((x,y)=>x[0][0]-y[0][0]||x[0][1]-
 function catStats(c){const ts=sortT(S.tasks.filter(t=>t.cat===c.id)),wn=ts.filter(t=>need(t));return{ts,ok:wn.filter(full).length,n:wn.length,holes:wn.reduce((a,t)=>a+miss(t),0)}}
 function renderLanding(){
   return '<div class="blocks">'+S.cats.map(c=>{const k=catStats(c),pc=k.n?Math.round(k.ok/k.n*100):0;
-    return `<a class="block ${k.n&&k.ok===k.n?'ok':''}" href="#cat-${c.id}" data-cid="${c.id}" draggable="false" title="Maintenir appuyé pour déplacer"><button type="button" class="bdel" data-delc="${c.id}" aria-label="Supprimer le poste ${esc(c.name)}" title="Supprimer le poste">🗑</button><div class="bh"><h2>${esc(c.name)}</h2>${k.holes?`<span class="pill short">${k.holes} à pourvoir</span>`:`<span class="pill ok">Complet ✓</span>`}</div><div class="pr"><div class="prog"><i style="width:${pc}%"></i></div><span>${k.ok}/${k.n}</span></div><div class="meta">${k.ts.length} mission${k.ts.length>1?'s':''}</div></a>`}).join('')
+    return `<a class="block ${k.n&&k.ok===k.n?'ok':''}" href="#cat-${c.id}" data-cid="${c.id}" draggable="false" title="Maintenir appuyé pour déplacer"><div class="bh"><h2>${esc(c.name)}</h2>${k.holes?`<span class="pill short">${k.holes} à pourvoir</span>`:`<span class="pill ok">Complet ✓</span>`}</div><div class="pr"><div class="prog"><i style="width:${pc}%"></i></div><span>${k.ok}/${k.n}</span></div><div class="meta">${k.ts.length} mission${k.ts.length>1?'s':''}</div></a>`}).join('')
   +`<div class="catacts"><button class="block new" id="newcat"><h2>+ Ajouter un poste</h2></button>${S.cats.length?`<button class="block new delcats" id="delcats"><h2>🗑 Supprimer un poste</h2></button>`:''}</div></div>`;
 }
 function renderCat(){
   const T=cat==='__trou',c=T?{id:'__trou',name:'Missions à pourvoir'}:S.cats.find(x=>x.id===cat),k=T?(()=>{const ts=sortT(S.tasks.filter(t=>trouIds&&trouIds.has(t.id))),wn=ts.filter(t=>need(t));return{ts,ok:wn.filter(full).length,n:wn.length,holes:wn.reduce((a,t)=>a+miss(t),0)}})():catStats(c);
   if(!T&&trouIds){k.ts=k.ts.filter(t=>trouIds.has(t.id))}
-  let h=`<div class="cathead"><a class="ghostbtn" href="#planning" style="text-decoration:none;display:inline-flex;align-items:center;color:inherit">◀ Postes</a><h1>${esc(c.name)}</h1>${S.locked?'<span class="badge lockbadge">🔒 Verrouillée</span>':''}
-  <span class="badge"><b>${k.ok}/${k.n}</b> complètes</span>${T?`<span class="badge ${k.holes?'warn':''}"><b>${k.holes}</b> à pourvoir</span>`:`<button type="button" class="badge trou ${k.holes?'warn':''} ${trouIds?'on':''}" id="trou" aria-pressed="${!!trouIds}" title="${trouIds?'Revoir toutes les missions':'Voir seulement les missions à pourvoir'}"><b>${k.holes}</b> à pourvoir${trouIds?' ✕':''}</button>`}
-  ${T?'':`<button class="bigbtn" data-addtask="${c.id}">Ajouter une mission</button>`}<button class="ghostbtn" id="undo" ${hist.length?'':'disabled'}>Annuler</button><button type="button" class="ghostbtn ideebtn" id="ideeOpen" aria-label="Boîte à idées" title="Boîte à idées">💡<span class="ideelbl"> Boîte à idées</span></button><button type="button" class="hbtn" id="aide" title="Aide : comment ça marche" aria-label="Aide">?</button></div><div class="status" id="status"></div><p class="mhint">Touche un prénom dans la colonne de droite, puis les missions où l’affecter. Touche une mission pour la modifier (sans prénom sélectionné).</p>`;
-  if(!T){const ids=new Set(k.ts.map(t=>t.id)),cl=clashes().filter(x=>ids.has(x.a.id)||ids.has(x.b.id));if(cl.length)h+=`<div class="clashbox" role="status"><b>⚠ ${cl.length>1?cl.length+' doublons':'Un doublon'} d’horaires</b><ul>${cl.map(clashLi).join('')}</ul></div>`}
-  h+=`<div class="board"><aside class="bench dock" id="bench"><h2>Bénévoles</h2>${demoHTML()}
-  <div class="jetons">${S.members.length?allJeton():''}${sortM(S.members).map(m=>jeton(m.id,'',true)).join('')||'<p class="empty">Ajoute des bénévoles dans l’onglet Équipe.</p>'}</div></aside>`;
+  let h=`<div class="cathead">${S.locked?'<span class="badge lockbadge">🔒 Verrouillée</span>':''}<span class="badge"><b>${k.ok}/${k.n}</b> complètes</span>${T?`<span class="badge ${k.holes?'warn':''}"><b>${k.holes}</b> à pourvoir</span>`:`<button type="button" class="badge trou ${k.holes?'warn':''} ${trouIds?'on':''}" id="trou" aria-pressed="${!!trouIds}" title="${trouIds?'Revoir toutes les missions':'Voir seulement les missions à pourvoir'}"><b>${k.holes}</b> à pourvoir${trouIds?' ✕':''}</button>`}${T?'':`<button class="bigbtn" data-addtask="${c.id}">+ Mission</button>`}</div><div class="status" id="status"></div>`;
+  if(!T){const ids=new Set(k.ts.map(t=>t.id)),cl=clashes().filter(x=>ids.has(x.a.id)||ids.has(x.b.id));if(cl.length)h+=`<details class="clashbox" id="clashd" ${clashOpen?'open':''}><summary><b>⚠ ${cl.length>1?cl.length+' doublons':'Un doublon'} d’horaires</b><span class="sumhint">${clashOpen?'masquer':'voir'}</span></summary><ul>${cl.map(clashLi).join('')}</ul></details>`}
+  h+=`<div class="board1">`;
   h+=k.ts.length?`<div class="tasks">${k.ts.map(t=>{const d=need(t),n=nb(t),ms=miss(t);
-      return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0" title="Touche pour modifier"><h3>${esc(t.name)}</h3><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Mission faite, remettre à faire':'Marquer la mission comme faite'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}"><span class="swt">${t.done?'Fait':'À faire'}</span><i>${t.done?'✓':''}</i></button>
+      return `<div class="task ${full(t)?'ok':''} ${t.done?'fait':''} ${sel&&t.who.includes(sel)?'mine':''}" data-task="${t.id}" tabindex="0"><h3>${esc(t.name)}</h3><div class="tact"><button class="done" data-done="${t.id}" aria-pressed="${!!t.done}" aria-label="${t.done?'Mission faite, remettre à faire':'Marquer la mission comme faite'}" title="${t.done?'Fait : touche pour remettre « à faire »':'À faire : touche quand c’est fait'}"><span class="swt">${t.done?'Fait':'À faire'}</span><i>${t.done?'✓':''}</i></button><button type="button" class="tedit" data-edit="${t.id}" aria-label="Modifier la mission ${esc(t.name)}" title="Modifier">✏️</button></div>
       <div class="meta">${cat==='__trou'?`<span class="ptag">${esc(catN(t.cat))}</span>`:''}${t.when?`<span>${esc(t.when)}</span>`:''}<span class="count ${ms?'short':''}">${cnt(t)}</span>${t.resp&&mName(t.resp)?`<span class="resp" title="Responsable">★ ${esc(mName(t.resp))}</span>`:''}</div>${t.note?`<div class="note">${esc(t.note)}</div>`:''}
       <div class="slots">${sortIds(t.who).map(w=>jeton(w,t.id,false)).join('')}${t.need===0?'':Array.from({length:Math.min(ms,4)},()=>'<span class="slot">libre</span>').join('')}${ms>4&&t.need!==0?`<span class="slot">+${ms-4}</span>`:''}${t.who.length?`<button class="clr" data-clear="${t.id}" aria-label="Retirer tous les bénévoles de ${esc(t.name)}">Vider</button>`:''}</div></div>`}).join('')}</div>`:T?'<div class="chap"><p class="empty">Toutes les missions sont pourvues. Merci !</p></div>':'<div class="chap"><p class="empty">Aucune mission dans ce poste. Ajoute-en une avec « Ajouter une mission ».</p></div>';
   return h+'</div>';
@@ -517,13 +589,13 @@ function takeTask(tid){const t=S.tasks.find(x=>x.id===tid);if(!t||!me)return;con
   commit(go);status(`C’est noté : tu es sur « ${t.name} ».`)}
 function eqSel(){const L=sortM(S.members);return (me&&L.find(m=>m.id===me))||L[0]||null}
 function renderTeam(){const cur=eqSel();
-  let h=`<section class="chap"><h2>Bénévoles <button class="ghostbtn" id="reset">Remise à zéro de la liste</button></h2><p class="hint">Touche un nom pour voir sa fiche et ses missions. 🗑 retire la personne.</p><div class="plaques">${sortM(S.members).map(m=>`<span class="plaque${bm(m)?' bureau':''}${cur&&cur.id===m.id?' on':''}"><button type="button" class="pqname" data-me="${m.id}" aria-pressed="${!!(cur&&cur.id===m.id)}">${esc(m.name)}</button><button class="pqdel" data-delm="${m.id}" aria-label="Retirer ${esc(m.name)}" title="Retirer">🗑</button></span>`).join('')}</div>
+  let h=`<section class="chap"><h2>Bénévoles</h2><div class="plaques">${sortM(S.members).map(m=>`<span class="plaque${bm(m)?' bureau':''}${cur&&cur.id===m.id?' on':''}"><button type="button" class="pqname" data-me="${m.id}" aria-pressed="${!!(cur&&cur.id===m.id)}">${esc(m.name)}</button></span>`).join('')}</div>
   <form class="addrow" id="addm"><input class="txt" id="newm" placeholder="Prénom du nouveau bénévole" aria-label="Prénom du nouveau bénévole"><button class="bigbtn">Ajouter</button></form></section>`;
   if(!cur)return h;
   const ts=sortT(S.tasks.filter(t=>t.who.includes(cur.id))),cl=clashes().filter(x=>x.m.id===cur.id);
   h+=`<section class="chap fiche" id="fiche"><div class="fhead"><input class="txt fname" data-rename="${cur.id}" value="${esc(cur.name)}" aria-label="Prénom (touche pour le corriger)" title="Touche pour corriger le prénom" spellcheck="false" ${S.locked?'disabled':''}><button class="ghostbtn" id="fprint">🖨 Imprimer cette fiche</button><button class="ghostbtn" id="fpdf">📄 PDF</button></div><p class="apmsg" id="fmsg" role="status"></p>`;
   if(cl.length)h+=`<div class="clashbox"><b>⚠ Deux missions en même temps</b><ul>${cl.map(x=>`<li>${goLnk(x.a)} (${esc(x.a.when)}) et ${goLnk(x.b)} (${esc(x.b.when)})</li>`).join('')}</ul></div>`;
-  h+=`<h2>Missions (${ts.length})</h2>${ts.length?`<ul class="lst melst">${ts.map(t=>`<li><span style="flex:1">${clashWith(cur.id,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b>${t.resp===cur.id?' <span class="resp">★ responsable</span>':''}<br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant.</p>'}</section>`;
+  h+=`<h2>Missions (${ts.length})</h2>${ts.length?`<ul class="lst melst">${ts.map(t=>`<li><span style="flex:1">${clashWith(cur.id,t.id).length?'⚠ ':''}<b>${esc(t.name)}</b>${t.resp===cur.id?' <span class="resp">★ responsable</span>':''}<br><small>${esc(catN(t.cat))}${t.when?' · '+esc(t.when):''}${t.done?' · fait ✓':''}</small></span></li>`).join('')}</ul>`:'<p class="empty">Aucune mission pour l’instant.</p>'}<div class="fdel"><button type="button" class="dangerbtn" data-delm="${cur.id}">Supprimer ce bénévole</button></div></section>`;
   return h}
 /* fiche d'un bénévole : impression et PDF sur une page A4 paysage, à la taille maximale */
 function ficheHTML(m){const ts=sortT(S.tasks.filter(t=>t.who.includes(m.id)));
@@ -551,7 +623,7 @@ function render(){
   const e0=$('#status'),st=e0?.textContent||'',sc=e0?.className||'status';
   if(cat&&cat!=='__trou'&&!S.cats.some(c=>c.id===cat)){cat=null;if(location.hash.startsWith('#cat-'))history.replaceState(null,'','#planning')}
   const inCat=view==='planning'&&cat;document.body.classList.toggle('hasdock',!!inCat);document.body.classList.toggle('selecting',!!sel);document.body.classList.toggle('locked',!!S.locked);document.body.classList.toggle('offline',offline);document.body.classList.toggle('archive',!!arch);keep();
-  root.innerHTML='<div class="wrap">'+(arch?`<div class="archbar" role="status"><span>📅 Ancien événement : <b>${esc(arch.ti||'Sans nom')}</b>${arch.da?' ('+esc(fjour(arch.da))+')':''} — consultation seule</span><button class="bigbtn" id="quitarch">Revenir à l’événement en cours</button></div>`:'')+(inCat?renderCat():renderHead()+(view==='planning'?renderLanding():renderTeam()))+'</div>'+(modal||'');
+  root.innerHTML=topbar()+'<div class="wrap">'+(arch?`<div class="archbar" role="status"><span>📅 Ancien événement : <b>${esc(arch.ti||'Sans nom')}</b>${arch.da?' ('+esc(fjour(arch.da))+')':''} — consultation seule</span><button class="bigbtn" id="quitarch">Revenir à l’événement en cours</button></div>`:'')+(inCat?renderCat():renderHead()+(view==='planning'?renderLanding():renderTeam()))+'</div>'+(modal||'');
   const e=$('#status');e.textContent=st;e.className=sc;
 }
 
@@ -738,19 +810,24 @@ window.addEventListener('pointercancel',()=>endDrag(true));
 root.addEventListener('keydown',e=>{const j=e.target.closest?.('.jeton');if(j&&(e.key==='Enter'||e.key===' ')&&!S.locked){e.preventDefault();sel=sel===j.dataset.j?null:j.dataset.j;render()}
   const t=e.target.closest?.('.task');if(t&&e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(sel)toggle(t.dataset.task,sel);else if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task))}});
 
+document.addEventListener('click',e=>{if(!menuOpen||e.target.closest('#menu'))return;menuOpen=false;document.querySelector('.menu')?.remove();$('#menu')?.setAttribute('aria-expanded','false')},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menuOpen){menuOpen=false;render();$('#menu')?.focus()}});
+root.addEventListener('toggle',e=>{if(e.target.id==='clashd'){clashOpen=e.target.open;const h=e.target.querySelector('.sumhint');if(h)h.textContent=clashOpen?'masquer':'voir'}},true);
 root.addEventListener('click',e=>{
   if(e.target.closest('#demo'))return demoRejouer();
   if(e.target.closest('.bdel'))e.preventDefault();
   if(e.target.closest('.jeton'))return;
   const b=e.target.closest('button,a');
   if(!b){const t=e.target.closest('.task');if(!t)return;if(sel){toggle(t.dataset.task,sel);return}
-    if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task));return}
+    if(!S.locked){status('Touche d’abord un prénom dans la barre du haut. ✏️ modifie la mission.');const bb=$('#bench');if(bb){bb.classList.remove('nudge');void bb.offsetWidth;bb.classList.add('nudge')}}return}
   if(b.id==='cancel'){e.preventDefault();return closeDlg()}
   if(b.dataset.pre){const [x,y]=b.dataset.pre.split('-');$('#f-s').value=x;$('#f-e').value=y;return dualPaint(true)}
   if(b.dataset.goto)return goTo(b.dataset.goto);
   if(b.dataset.trou){if(b.getAttribute('href')==='#pourvoir')trouIds=new Set(S.tasks.filter(t=>need(t)&&miss(t)).map(t=>t.id));return}
   if(b.id==='trou'){trouIds=trouIds?null:new Set(S.tasks.filter(t=>t.cat===cat&&need(t)&&miss(t)).map(t=>t.id));return render()}
-  if(b.id==='aide')return tourStart();
+  if(b.id==='menu'){menuOpen=!menuOpen;return render()}
+  if(b.id==='aide')return aideDlg();
+  if(b.id==='tourgo'){modal=null;return tourStart()}
   if(b.id==='reglages')return reglagesDlg();
   if(b.id==='fprint'){const m=eqSel();if(m)ficheImprimer(m);return}
   if(b.id==='fpdf'){const m=eqSel(),fm=$('#fmsg');if(m){if(fm)fm.textContent='Préparation du PDF…';fichePDF(m).then(()=>{const x=$('#fmsg');if(x)x.textContent='PDF téléchargé.'}).catch(e=>{const x=$('#fmsg');if(x)x.textContent=e.message})}return}
@@ -840,30 +917,29 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(tour)tourStop();
 /* aide : visite guidée de l'écran affiché (main animée et étapes numérotées, comme dans Isole x !) */
 let tour=null;
 const TOURS={
-  planning:[['.block[data-cid]','Chaque carte est un poste et regroupe ses missions. Touche-la pour l’ouvrir et répartir les bénévoles.'],
-    ['.block[data-cid]','Pour ranger les postes, maintiens le doigt (ou le clic) sur une carte puis dépose-la entre deux autres cartes.'],
-    ['.bdel','La poubelle supprime le poste et ses missions, après confirmation.'],
+  planning:[['.block[data-cid]','Chaque carte est un poste et regroupe ses missions. Touche-la pour l’ouvrir.'],
+    ['.block[data-cid]','Pour ranger les postes, maintiens le doigt sur une carte puis dépose-la entre deux autres.'],
     ['#newcat','« Ajouter un poste » crée un nouveau groupe de missions.'],
-    ['#delcats','« Supprimer un poste » : choisis-le avec la roulette, ou coche « tous » pour tout effacer.'],
-    ['nav.tabs','« Postes » regroupe les missions ; « Équipe » liste les bénévoles : touche un nom pour voir sa fiche.'],
-    ['#imprimer','« Imprimer / exporter » montre le tableau complet : impression, fichier PDF, vrai fichier Excel ou envoi par mail.'],
-    ['#lock','Le cadenas 🔓 verrouille la répartition avec un code : tout le monde consulte, personne ne modifie.'],
-    ['#reglages','L’engrenage ⚙ ouvre les réglages : « Sauvegardes » pour revenir à une version précédente (avec le code) et « Événements » pour créer le suivant ou revoir les anciens.'],
-    ['#ideeOpen','Une idée, un bug ? La boîte à idées est anonyme.']],
-  cat:[['#bench','Voici les jetons des bénévoles. Glisse un jeton sur une mission, ou touche un jeton puis les missions où l’affecter.'],
-    ['.jeton.tous','Le jeton « Tous » remplit d’un coup les missions cochées « Tous les bénévoles ».'],
-    ['.jeton.bureau','Le jeton du bureau est toujours en tête : une mission où le bureau est inscrit compte comme couverte.'],
+    ['#delcats','« Supprimer un poste » : choisis-le avec la roulette, ou coche « tous ».'],
+    ['nav.tabs','« Postes » et « Équipe » : touche un nom dans Équipe pour voir sa fiche.'],
+    ['#undo','↶ annule la dernière modification.'],
+    ['#lock','Le cadenas verrouille la répartition avec un code : tout le monde consulte, personne ne modifie.'],
+    ['#reglages','⚙ : sauvegardes (avec le code) et événements.'],
+    ['#menu','••• : imprimer / exporter, boîte à idées, remise à zéro de la liste.']],
+  cat:[['#bench','La barre des bénévoles : fais-la défiler, touche un prénom puis les missions où l’affecter, ou glisse-le vers le bas sur une mission.'],
+    ['.jeton.tous','« Tous » remplit d’un coup les missions cochées « Tous les bénévoles ».'],
     ['.jeton.clash','Un ⚠ sur un jeton : ce bénévole a deux missions en même temps.'],
-    ['.clashbox','L’encadré « Doublons d’horaires » liste ces chevauchements pour les corriger.'],
-    ['.task','Touche une mission pour la modifier. Si un prénom est sélectionné, toucher une mission l’y ajoute ou l’en retire : touche de nouveau le prénom pour le désélectionner.'],
-    ['.tasks','Les missions se rangent toutes seules dans l’ordre chronologique : de J-15 au jour J, puis par heure.'],
-    ['.task .done','L’interrupteur passe la mission de « À faire » à « Fait » (vert), et inversement.'],
+    ['.clashbox','Les doublons d’horaires : ↗ ouvre la mission à corriger.'],
+    ['.task','La carte reçoit le prénom sélectionné ; touche-la encore pour le retirer.'],
+    ['.tedit','Le crayon ✏️ ouvre la mission pour la modifier.'],
+    ['.task .done','L’interrupteur passe la mission de « À faire » à « Fait ».'],
     ['.task .clr','« Vider » retire tous les bénévoles de la mission.'],
-    ['[data-addtask]','« Ajouter une mission » crée une mission : jour, créneau et nombre de personnes se règlent avec des curseurs.'],
-    ['#undo','« Annuler » défait la dernière modification.']],
-  equipe:[['.plaque','Touche un prénom pour afficher sa fiche et ses missions. La poubelle retire la personne.'],
-    ['.fname','Le prénom en haut de la fiche se corrige directement.'],['#fprint','« Imprimer cette fiche » et « PDF » sortent la fiche sur une seule page A4 paysage.'],
-    ['#addm','Ajoute un nouveau bénévole ici.'],['#reset','« Remise à zéro » remplace toute la liste d’un coup.']]};
+    ['#trou','Ce badge garde seulement les missions incomplètes ; touche-le encore pour tout revoir.'],
+    ['[data-addtask]','« + Mission » crée une mission.']],
+  equipe:[['.plaque','Touche un prénom pour afficher sa fiche.'],
+    ['.fname','Le prénom en haut de la fiche se corrige directement.'],['#fprint','« Imprimer cette fiche » et « PDF » sortent la fiche sur une page A4 paysage.'],
+    ['.dangerbtn','« Supprimer ce bénévole » retire la personne, après confirmation.'],
+    ['#addm','Ajoute un nouveau bénévole ici.']]};
 const vis=q=>[...document.querySelectorAll(q)].find(e=>e.offsetParent!==null&&e.getClientRects().length);
 function tourStart(){if(S.locked)return;sel=null;render();const k=view==='planning'?(cat?'cat':'planning'):view;const st=(TOURS[k]||[]).filter(([q])=>vis(q));if(!st.length)return;
   tour={st,i:0};let c=document.getElementById('coach');if(!c){c=document.createElement('div');c.id='coach';c.innerHTML='<div id="coachRing"></div><div id="coachHand" aria-hidden="true">👆</div><div id="coachCap" role="dialog" aria-live="polite"></div>';document.body.appendChild(c)}
