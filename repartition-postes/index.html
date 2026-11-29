@@ -869,6 +869,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     modal = '<div class="modal"><div class="dlg"><h2>⚙ Réglages</h2><div class="regl"><button class="ghostbtn" id="sauv">🕘 Sauvegardes<small>Revenir à une version précédente</small></button><button class="ghostbtn" id="evts">📅 Événements<small>Nouvel événement, anciens événements</small></button></div>'.concat(S.locked && !arch ? '<p class="hint">Sauvegardes : déverrouille d’abord la répartition avec le cadenas.</p>' : "", '<div class="acts"><button class="ghostbtn" id="cancel">Fermer</button></div></div></div>');
     render2();
   }, render2 = function() {
+    var _a;
     const e0 = $("#status"), st = (e0 == null ? void 0 : e0.textContent) || "", sc = (e0 == null ? void 0 : e0.className) || "status";
     if (cat && cat !== "__trou" && !S.cats.some((c) => c.id === cat)) {
       cat = null;
@@ -881,10 +882,13 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     document.body.classList.toggle("offline", offline);
     document.body.classList.toggle("archive", !!arch);
     keep2();
+    const bl = ((_a = $("#bench")) == null ? void 0 : _a.scrollLeft) || 0;
     root.innerHTML = topbar2() + '<div class="wrap">' + (arch ? '<div class="archbar" role="status"><span>📅 Ancien événement : <b>'.concat(esc(arch.ti || "Sans nom"), "</b>").concat(arch.da ? " (" + esc(fjour(arch.da)) + ")" : "", ' — consultation seule</span><button class="bigbtn" id="quitarch">Revenir à l’événement en cours</button></div>') : "") + (inCat ? renderCat2() : renderHead2() + (view === "planning" ? renderLanding2() : renderTeam2())) + "</div>" + (modal || "");
     const e = $("#status");
     e.textContent = st;
     e.className = sc;
+    const bn = $("#bench");
+    if (bn && bl) bn.scrollLeft = bl;
   }, taskDialog2 = function(catId, t) {
     var _a;
     if (S.locked) return status2(LOCKMSG, "warn");
@@ -1225,6 +1229,7 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     if (!d) return;
     d.el.classList.remove("grab");
     document.documentElement.classList.remove("dragging");
+    if (d.pan) return;
     if (!d.ghost) {
       if (!cancel) {
         sel = sel === d.id ? null : d.id;
@@ -1670,9 +1675,10 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     }
   });
   root.addEventListener("pointerdown", (e) => {
+    var _a;
     const j = e.target.closest(".jeton");
     if (!j || e.button > 0 || S.locked || !j.closest(".bench,.slots")) return;
-    drag = { id: j.dataset.j, from: j.dataset.from, x: e.clientX, y: e.clientY, el: j, ghost: null, hot: null, touch: e.pointerType !== "mouse" };
+    drag = { id: j.dataset.j, from: j.dataset.from, x: e.clientX, y: e.clientY, el: j, ghost: null, hot: null, touch: e.pointerType !== "mouse", bar: j.closest(".benchbar"), sl: ((_a = j.closest(".benchbar")) == null ? void 0 : _a.scrollLeft) || 0 };
     j.classList.add("grab");
     try {
       j.setPointerCapture(e.pointerId);
@@ -1682,9 +1688,19 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
   window.addEventListener("pointermove", (e) => {
     var _a, _b;
     if (!drag) return;
+    if (drag.pan) {
+      drag.bar.scrollLeft = drag.sl - (e.clientX - drag.x);
+      return;
+    }
     if (!drag.ghost) {
       const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
       if (Math.hypot(dx, dy) < 6) return;
+      if (drag.bar && Math.abs(dx) > Math.abs(dy)) {
+        drag.pan = true;
+        drag.el.classList.remove("grab");
+        drag.bar.scrollLeft = drag.sl - dx;
+        return;
+      }
       const g = drag.el.cloneNode(true);
       g.classList.add("ghost");
       g.classList.remove("sel", "grab");
@@ -1711,6 +1727,13 @@ body.locked .fiche .fname{border-color:transparent;background:transparent}
     }
   }, { passive: false });
   window.addEventListener("pointerup", () => endDrag2(false));
+  root.addEventListener("wheel", (e) => {
+    var _a, _b;
+    const b = (_b = (_a = e.target).closest) == null ? void 0 : _b.call(_a, ".benchbar");
+    if (!b || b.scrollWidth <= b.clientWidth || Math.abs(e.deltaX) >= Math.abs(e.deltaY)) return;
+    e.preventDefault();
+    b.scrollLeft += e.deltaY;
+  }, { passive: false });
   window.addEventListener("pointercancel", () => endDrag2(true));
   root.addEventListener("keydown", (e) => {
     var _a, _b, _c, _d;

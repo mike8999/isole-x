@@ -5,6 +5,7 @@ Jeux pour s’entraîner en STI2D.
 - **Version 1 (plateau vert)** : https://mike8999.github.io/isole-x/
 - **Version 2 (établi / fablab, spécialités)** : https://mike8999.github.io/isole-x/fablab/
 - **Atelier STI2D (Isole x ! + Physic’s & Co) — dernière version** : https://mike8999.github.io/isole-x/v3/
+  - ancienne version 32 conservée : https://mike8999.github.io/isole-x/repartition-postes-v32/
   - ancienne version 31 conservée : https://mike8999.github.io/isole-x/repartition-postes-v31/
   - ancienne version 30 conservée : https://mike8999.github.io/isole-x/repartition-postes-v30/
   - ancienne version 29 conservée : https://mike8999.github.io/isole-x/repartition-postes-v29/

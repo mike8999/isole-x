@@ -622,9 +622,9 @@ function reglagesDlg(){modal=`<div class="modal"><div class="dlg"><h2>⚙ Régla
 function render(){
   const e0=$('#status'),st=e0?.textContent||'',sc=e0?.className||'status';
   if(cat&&cat!=='__trou'&&!S.cats.some(c=>c.id===cat)){cat=null;if(location.hash.startsWith('#cat-'))history.replaceState(null,'','#planning')}
-  const inCat=view==='planning'&&cat;document.body.classList.toggle('hasdock',!!inCat);document.body.classList.toggle('selecting',!!sel);document.body.classList.toggle('locked',!!S.locked);document.body.classList.toggle('offline',offline);document.body.classList.toggle('archive',!!arch);keep();
+  const inCat=view==='planning'&&cat;document.body.classList.toggle('hasdock',!!inCat);document.body.classList.toggle('selecting',!!sel);document.body.classList.toggle('locked',!!S.locked);document.body.classList.toggle('offline',offline);document.body.classList.toggle('archive',!!arch);keep();const bl=$('#bench')?.scrollLeft||0;
   root.innerHTML=topbar()+'<div class="wrap">'+(arch?`<div class="archbar" role="status"><span>📅 Ancien événement : <b>${esc(arch.ti||'Sans nom')}</b>${arch.da?' ('+esc(fjour(arch.da))+')':''} — consultation seule</span><button class="bigbtn" id="quitarch">Revenir à l’événement en cours</button></div>`:'')+(inCat?renderCat():renderHead()+(view==='planning'?renderLanding():renderTeam()))+'</div>'+(modal||'');
-  const e=$('#status');e.textContent=st;e.className=sc;
+  const e=$('#status');e.textContent=st;e.className=sc;const bn=$('#bench');if(bn&&bl)bn.scrollLeft=bl;
 }
 
 function taskDialog(catId,t){if(S.locked)return status(LOCKMSG,'warn');
@@ -785,10 +785,12 @@ root.addEventListener('dragstart',e=>{if(e.target.closest?.(mvSel))e.preventDefa
 root.addEventListener('keydown',e=>{if(!e.altKey)return;const el=e.target;if(!el.matches?.(mvSel))return;const d={ArrowUp:-1,ArrowLeft:-1,ArrowDown:1,ArrowRight:1}[e.key];if(d){e.preventDefault();stepItem(el.matches('.task')?'t':'c',el.matches('.task')?el.dataset.task:el.dataset.cid,d)}});
 
 /* glisser-déposer des jetons */
-root.addEventListener('pointerdown',e=>{const j=e.target.closest('.jeton');if(!j||e.button>0||S.locked||!j.closest('.bench,.slots'))return;drag={id:j.dataset.j,from:j.dataset.from,x:e.clientX,y:e.clientY,el:j,ghost:null,hot:null,touch:e.pointerType!=='mouse'};j.classList.add('grab');try{j.setPointerCapture(e.pointerId)}catch(_){}});
+root.addEventListener('pointerdown',e=>{const j=e.target.closest('.jeton');if(!j||e.button>0||S.locked||!j.closest('.bench,.slots'))return;drag={id:j.dataset.j,from:j.dataset.from,x:e.clientX,y:e.clientY,el:j,ghost:null,hot:null,touch:e.pointerType!=='mouse',bar:j.closest('.benchbar'),sl:j.closest('.benchbar')?.scrollLeft||0};j.classList.add('grab');try{j.setPointerCapture(e.pointerId)}catch(_){}});
 window.addEventListener('pointermove',e=>{
   if(!drag)return;
-  if(!drag.ghost){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<6)return;const g=drag.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','grab');document.body.appendChild(g);drag.ghost=g;drag.el.classList.add('lift');document.body.classList.add('dragging');document.documentElement.classList.add('dragging');try{drag.touch&&navigator.vibrate&&navigator.vibrate(10)}catch(_){}}
+  if(drag.pan){drag.bar.scrollLeft=drag.sl-(e.clientX-drag.x);return}
+  if(!drag.ghost){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)<6)return;
+    if(drag.bar&&Math.abs(dx)>Math.abs(dy)){drag.pan=true;drag.el.classList.remove('grab');drag.bar.scrollLeft=drag.sl-dx;return} /* geste horizontal dans la barre : on fait défiler les noms */const g=drag.el.cloneNode(true);g.classList.add('ghost');g.classList.remove('sel','grab');document.body.appendChild(g);drag.ghost=g;drag.el.classList.add('lift');document.body.classList.add('dragging');document.documentElement.classList.add('dragging');try{drag.touch&&navigator.vibrate&&navigator.vibrate(10)}catch(_){}}
   e.preventDefault();drag.ghost.style.transform=`translate(${e.clientX}px,${e.clientY}px) translate(-50%,${drag.touch?'-140%':'-50%'}) scale(1.1)`;
   const ed=60;if(e.clientY>innerHeight-ed)scrollBy(0,Math.ceil((e.clientY-innerHeight+ed)/6));else if(e.clientY<ed)scrollBy(0,-Math.ceil((ed-e.clientY)/6));
   const t=document.elementFromPoint(e.clientX,drag.touch?e.clientY-30:e.clientY)?.closest('.task,.bench')||null;
@@ -796,7 +798,7 @@ window.addEventListener('pointermove',e=>{
 },{passive:false});
 function endDrag(cancel){
   const d=drag;drag=null;if(!d)return;d.el.classList.remove('grab');document.documentElement.classList.remove('dragging');
-  if(!d.ghost){if(!cancel){sel=sel===d.id?null:d.id;render()}return}
+  if(d.pan)return;if(!d.ghost){if(!cancel){sel=sel===d.id?null:d.id;render()}return}
   d.ghost.remove();document.body.classList.remove('dragging');d.hot?.classList.remove('hot');d.el.classList.remove('lift');
   if(cancel)return;
   const tgt=d.hot;
@@ -806,6 +808,7 @@ function endDrag(cancel){
   else if(d.from)commit(()=>{const f=S.tasks.find(x=>x.id===d.from);f.who=f.who.filter(w=>w!==d.id)});
 }
 window.addEventListener('pointerup',()=>endDrag(false));
+root.addEventListener('wheel',e=>{const b=e.target.closest?.('.benchbar');if(!b||b.scrollWidth<=b.clientWidth||Math.abs(e.deltaX)>=Math.abs(e.deltaY))return;e.preventDefault();b.scrollLeft+=e.deltaY},{passive:false});
 window.addEventListener('pointercancel',()=>endDrag(true));
 root.addEventListener('keydown',e=>{const j=e.target.closest?.('.jeton');if(j&&(e.key==='Enter'||e.key===' ')&&!S.locked){e.preventDefault();sel=sel===j.dataset.j?null:j.dataset.j;render()}
   const t=e.target.closest?.('.task');if(t&&e.target===t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();if(sel)toggle(t.dataset.task,sel);else if(!S.locked)taskDialog(null,S.tasks.find(x=>x.id===t.dataset.task))}});
