@@ -21,10 +21,9 @@ Le prof modifie (protégé par un code), chaque élève voit sa place grâce à 
 
 Pour une mise à jour du script, passez par « Gérer les déploiements », le crayon, puis « Nouvelle version ». L'URL reste la même.
 
-## 2. Publier sur GitHub Pages
-1. Créez un dépôt `ilots` sur GitHub (compte mike8999).
-2. Déposez `index.html` à la racine, puis allez dans Settings, Pages, Branch `main`, `/root`.
-3. Le lien sera : https://mike8999.github.io/ilots/
+## 2. Publication
+L'appli est dans le dossier `ilots/` du dépôt `isole-x` (déjà publié sur GitHub Pages) :
+https://mike8999.github.io/isole-x/ilots/
 
 ## 3. Premier lancement
 1. Ouvrez le lien, puis « Connexion au serveur ». Collez l'URL `/exec` et enregistrez.
@@ -41,7 +40,7 @@ python3 build.py
 ```
 
 ## Versions
-Le lien habituel ouvre toujours la dernière version. Avant de publier une nouvelle version, copiez l'actuelle dans un dossier `v1/` (puis `v2/`, etc.) du dépôt. Elle reste ainsi accessible sur https://mike8999.github.io/ilots/v1/
+Le lien habituel ouvre toujours la dernière version. Avant de publier une nouvelle version, copiez l'actuelle dans un dossier `ilots-v1/` (puis `ilots-v2/`, etc.) du dépôt. Elle reste ainsi accessible sur https://mike8999.github.io/isole-x/ilots-v1/
 
 ## Code prof oublié
 Dans l'éditeur Apps Script, lancez la fonction `oublierCodeProf`. Sur l'appareil, videz les données du site, puis recréez un code.
