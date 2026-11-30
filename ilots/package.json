@@ -1,0 +1,16 @@
+{
+  "name": "ilots",
+  "version": "1.0.0",
+  "description": "Îlots - répartition des élèves",
+  "main": "index.js",
+  "scripts": {
+    "build": "python3 build.py"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "qrcode-generator": "^2.0.4"
+  }
+}
