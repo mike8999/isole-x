@@ -47,6 +47,11 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 .learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
 .learn p{margin:6px 0;color:var(--ink)}.learn .card{border-top:4px solid var(--line)}
 .small{font-size:13px;color:var(--mut)}
+.big{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 40px;align-items:center;justify-content:center;padding:18px 16px;border-radius:12px;background:var(--card);border:2px solid var(--acc)}
+.big .eq{font:400 clamp(30px,5vw,52px)/1.1 'Cambria Math',Cambria,serif;white-space:nowrap}
+.big .eq small{font-size:.55em}
+.big .num{flex-basis:100%;text-align:center;font:500 17px/1.4 Barlow,sans-serif;color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
 .circ{display:none}.circ.on{display:block}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.fig{height:620px}.row{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.verdict{margin-left:0;width:100%}}
@@ -60,7 +65,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 <body>
 <section class="band"><div class="wrap">
 <div class="top"><h1>Déphasage entre deux tensions</h1><button id="bIdee">Boîte à idées</button></div>
-<p class="lead">Chaque tension sinusoïdale est un vecteur qui tourne à la vitesse ω. Sa projection verticale trace la courbe vue à l'oscilloscope. L'angle entre les deux vecteurs ne change jamais : c'est le déphasage φ.</p>
+<p class="lead">Chaque tension sinusoïdale est un vecteur qui tourne à la vitesse ω. Sa projection verticale trace la courbe vue à l'oscilloscope. L'angle entre les deux vecteurs ne change jamais : c'est le déphasage φ.</p>
 
 <div class="scope">
  <div class="fig"><canvas id="cv" aria-label="Diagramme de Fresnel et oscillogramme des deux tensions"></canvas></div>
@@ -72,6 +77,12 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
  </div>
 </div>
 
+<div class="big" aria-label="Formule du déphasage">
+ <div class="eq">φ = 360° × <sup>Δt</sup>⁄<sub>T</sub></div>
+ <div class="eq">φ<small> (rad)</small> = 2π × <sup>Δt</sup>⁄<sub>T</sub> = ω·Δt</div>
+ <div class="num hv" id="bignum"></div>
+</div>
+
 <div class="grid">
  <div class="card">
   <h2>Réglages</h2>
@@ -80,6 +91,8 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
    <button data-m="circuit">Circuit RC / RL</button>
    <button data-m="defi">Défi élève</button>
   </div>
+  <div class="row"><span>Forme</span><div class="seg" id="forms"><button data-f="sin" class="on">Sinus</button><button data-f="rect">Rectangulaire</button><button data-f="scie">Dent de scie</button></div><span></span></div>
+  <div class="row" id="rowA" hidden><label for="al">Rapport cyclique α</label><input id="al" type="range" min="10" max="90" step="5" value="50"><output id="oal"></output></div>
   <div class="row"><label for="u1">U₁ max</label><input id="u1" type="range" min="1" max="10" step="0.5" value="6"><output id="ou1"></output></div>
   <div class="row"><label for="u2">U₂ max</label><input id="u2" type="range" min="1" max="10" step="0.5" value="4"><output id="ou2"></output></div>
   <div class="row"><label for="ph">Déphasage φ</label><input id="ph" type="range" min="-180" max="180" step="5" value="60"><output id="oph"></output></div>
@@ -99,7 +112,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
    <p class="small" id="cinfo"></p>
   </div>
   <div id="quiz">
-   <p style="margin:0 0 6px"><b>Mesure le déphasage de u₂ par rapport à u₁</b> sur l'écran (grille : <span id="qdiv"></span>). Puis choisis ta réponse.</p>
+   <p style="margin:0 0 6px"><b>Mesure le déphasage de u₂ par rapport à u₁</b> sur l'écran (grille : <span id="qdiv"></span>). Puis choisis ta réponse.</p>
    <div class="btns" id="qch"></div>
    <div id="qfb"></div>
    <div class="btns"><button id="qnew">Nouveau défi</button><span class="small" id="qsc" style="align-self:center"></span></div>
@@ -123,11 +136,10 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
    <div><span>Période T = 1/f</span><strong id="rT"></strong></div>
    <div><span>Décalage Δt</span><strong id="rdt" class="hv"></strong></div>
    <div><span>Pulsation ω = 2πf</span><strong id="rw"></strong></div>
-   <div><span>Valeurs efficaces U₁ ; U₂</span><strong id="reff"></strong></div>
+   <div><span>Valeurs efficaces U₁ ; U₂</span><strong id="reff"></strong></div>
   </div>
-  <p class="f" id="rel" style="margin:12px 0 4px"></p>
   <p class="small" id="sumtxt"></p>
-  <p class="small">Convention : φ = φ₂ − φ₁ avec u₁ prise comme origine des phases (φ₁ = 0). φ &gt; 0 : u₂ en avance ; φ &lt; 0 : u₂ en retard.</p>
+  <p class="small">Convention : φ = φ₂ − φ₁ avec u₁ prise comme origine des phases (φ₁ = 0). φ &gt; 0 : u₂ en avance ; φ &lt; 0 : u₂ en retard.</p>
  </div>
 </div>
 </div></section>
@@ -140,10 +152,10 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
   <p>Le vecteur de Fresnel a pour longueur U<sub>max</sub> (ou U<sub>eff</sub>) et fait l'angle φ avec l'axe d'origine des phases. Il tourne dans le sens trigonométrique.</p></div>
  <div class="card" style="border-top-color:var(--c2)"><h2>Mesurer φ à l'oscilloscope</h2>
   <p class="f">|φ| = 360° × Δt / T</p>
-  <p>Mesurer Δt entre deux passages par zéro dans le même sens (fronts montants), puis la période T. Prendre Δt le plus petit possible : |φ| ≤ 180°.</p></div>
+  <p>Mesurer Δt entre deux passages par zéro dans le même sens (fronts montants), puis la période T. Prendre Δt le plus petit possible : |φ| ≤ 180°.</p></div>
  <div class="card" style="border-top-color:var(--acc)"><h2>Avance ou retard ?</h2>
-  <p>La tension qui passe <b>la première</b> par zéro en montant est <b>en avance</b>. Sur Fresnel, le vecteur en avance est « devant » dans le sens de rotation.</p>
-  <p>0° : en phase · ±90° : quadrature · 180° : opposition.</p></div>
+  <p>La tension qui passe <b>la première</b> par zéro en montant est <b>en avance</b>. Sur Fresnel, le vecteur en avance est « devant » dans le sens de rotation. Avec des créneaux, on compare les fronts montants.</p>
+  <p>0° : en phase · ±90° : quadrature · 180° : opposition.</p></div>
  <div class="card" style="border-top-color:var(--cs)"><h2>Additionner deux tensions</h2>
   <p>On additionne les vecteurs, pas les valeurs maximales :</p>
   <p class="f">U² = U₁² + U₂² + 2·U₁·U₂·cos φ</p>
@@ -153,9 +165,9 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 
 <div class="ov" id="ovIdee" role="dialog" aria-label="Boîte à idées"><div class="card">
  <h2>Boîte à idées</h2>
- <p class="small" style="margin:0">Une idée pour améliorer la page, un bug ? C'est anonyme : ton nom n'est pas envoyé.</p>
+ <p class="small" style="margin:0">Une idée pour améliorer la page, un bug ? C'est anonyme : ton nom n'est pas envoyé.</p>
  <div class="chk" id="iTypes"></div>
- <textarea id="ideeTxt" maxlength="600" placeholder="Mon idée : …"></textarea>
+ <textarea id="ideeTxt" maxlength="600" placeholder="Mon idée : …"></textarea>
  <input class="isite" id="ideeSite" tabindex="-1" autocomplete="off" aria-hidden="true">
  <p class="msg small" id="ideeMsg" style="margin:0"></p>
  <div class="btns"><button id="ideeSend" class="on">Envoyer</button><button id="ideeClose">Fermer</button></div>
@@ -164,8 +176,9 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
-const S={U1:6,U2:4,phi:60,f:50,speed:.25,p:0,run:true,mode:'libre',quiz:null,score:[0,0]};
+const S={form:'sin',al:.5,U1:6,U2:4,phi:60,f:50,speed:.25,p:0,run:true,mode:'libre',quiz:null,score:[0,0]};
 const C1='#f2c200',C2='#27c6e0',CS='#ff5aa8',GR='rgba(120,200,160,.16)',GR2='rgba(120,200,160,.38)',TX='#cfe0d7';
+const wv=x=>{const fr=((x/(2*Math.PI))%1+1)%1;return S.form==='rect'?(fr<S.al?1:-1):S.form==='scie'?2*((fr+.5)%1)-1:Math.sin(x)};
 const fmtN=(x,d=2)=>(+x.toPrecision(3)).toLocaleString('fr-FR',{maximumFractionDigits:d});
 function fmtT(s){return s>=1?fmtN(s)+' s':s>=1e-3?fmtN(s*1e3)+' ms':fmtN(s*1e6)+' µs'}
 function fmtF(f){return f>=1000?fmtN(f/1000)+' kHz':fmtN(f)+' Hz'}
@@ -182,7 +195,7 @@ function circuit(){
  if(rc){x=R*Cf*w;fc=1/(2*Math.PI*R*Cf);ph=t==='rcC'?-Math.atan(x):Math.PI/2-Math.atan(x);S.U2=S.U1*(t==='rcC'?1/Math.hypot(1,x):x/Math.hypot(1,x))}
  else{x=L*w/R;fc=R/(2*Math.PI*L);ph=t==='rlR'?-Math.atan(x):Math.PI/2-Math.atan(x);S.U2=S.U1*(t==='rlR'?1/Math.hypot(1,x):x/Math.hypot(1,x))}
  S.phi=ph*180/Math.PI;
- $('cinfo').textContent='u₁ = tension d’entrée (générateur), u₂ = tension de sortie. Fréquence de coupure fc = '+fmtF(fc)+' : à f = fc, |φ| = 45°. Fais varier f pour voir φ évoluer.';
+ $('cinfo').textContent='u₁ = tension d’entrée (générateur), u₂ = tension de sortie. Fréquence de coupure fc = '+fmtF(fc)+' : à f = fc, |φ| = 45°. Fais varier f pour voir φ évoluer.';
 }
 
 /* ---------- défi ---------- */
@@ -199,8 +212,8 @@ function newQuiz(){
 }
 $('qch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.quiz||S.quiz.done)return;
  const a=+b.dataset.a,ok=a===S.quiz.phi;S.quiz.done=true;S.score[1]++;if(ok)S.score[0]++;
- b.classList.add('on');$('qfb').textContent=ok?'Bravo ! '+verdict(S.quiz.phi)+'.':'Non : '+verdict(S.quiz.phi)+'. Mesure Δt entre deux fronts montants, puis φ = 360°·Δt/T.';
- $('qsc').textContent='Score : '+S.score[0]+' / '+S.score[1];upd()});
+ b.classList.add('on');$('qfb').textContent=ok?'Bravo ! '+verdict(S.quiz.phi)+'.':'Non : '+verdict(S.quiz.phi)+'. Mesure Δt entre deux fronts montants, puis φ = 360°·Δt/T.';
+ $('qsc').textContent='Score : '+S.score[0]+' / '+S.score[1];upd()});
 $('qnew').onclick=newQuiz;
 
 /* ---------- interface ---------- */
@@ -215,16 +228,20 @@ function upd(){
  $('ofr').textContent=fmtF(S.f);$('osp').textContent=fmtN(S.speed)+' tr/s';
  $('rphd').textContent=(S.phi>0?'+':'')+fmtN(S.phi,1)+'°';$('rphr').textContent=Number.isInteger(+S.phi.toFixed(6))?radTxt(Math.round(S.phi)):fmtN(S.phi*Math.PI/180)+' rad';
  $('rT').textContent=fmtT(T);$('rdt').textContent=fmtT(dt);$('rw').textContent=fmtN(w,0)+' rad/s';
- $('reff').textContent=fmtN(S.U1/Math.SQRT2)+' ; '+fmtN(S.U2/Math.SQRT2)+' V';
- $('rel').textContent='|φ| = 360° × Δt / T = 360° × '+fmtT(dt)+' / '+fmtT(T)+' = '+fmtN(Math.abs(S.phi),1)+'°';
- $('rel').classList.toggle('hide',hide);
+ {const q=S.form==='sin'?Math.SQRT2:S.form==='scie'?Math.sqrt(3):1;$('reff').textContent=fmtN(S.U1/q)+' ; '+fmtN(S.U2/q)+' V'}
+ $('bignum').textContent='Ici : |φ| = 360° × '+fmtT(dt)+' / '+fmtT(T)+' = '+fmtN(Math.abs(S.phi),1)+'°';
+ $('oal').textContent=Math.round(S.al*100)+' %';$('rowA').hidden=S.form!=='rect';
  const p=S.phi*Math.PI/180,Us=Math.sqrt(S.U1**2+S.U2**2+2*S.U1*S.U2*Math.cos(p)),ps=Math.atan2(S.U2*Math.sin(p),S.U1+S.U2*Math.cos(p))*180/Math.PI;
- $('sumtxt').textContent=$('kSum').checked&&!hide?'Somme u = u₁ + u₂ : U max = '+fmtN(Us)+' V (et non '+fmtN(S.U1+S.U2)+' V), déphasée de '+fmtN(ps,1)+'° par rapport à u₁.':'';
+ $('sumtxt').textContent=!$('kSum').checked||hide?'':S.form!=='sin'?'Somme u = u₁ + u₂ calculée point par point. La construction de Fresnel ne s’applique qu’aux signaux sinusoïdaux.':'Somme u = u₁ + u₂ : U max = '+fmtN(Us)+' V (et non '+fmtN(S.U1+S.U2)+' V), déphasée de '+fmtN(ps,1)+'° par rapport à u₁.';
  const sg=v=>v>=0?'+ '+fmtN(v,1):'− '+fmtN(-v,1);
- $('e1').textContent=fmtN(S.U1)+'·sin(ωt)';$('e2').textContent=fmtN(S.U2)+'·sin(ωt '+sg(S.phi)+'°)';
+ if(S.form==='sin'){$('e1').textContent=fmtN(S.U1)+'·sin(ωt)';$('e2').textContent=fmtN(S.U2)+'·sin(ωt '+sg(S.phi)+'°)'}
+ else{const n=S.form==='rect'?'créneau ±':'dent de scie ±';$('e1').textContent=n+fmtN(S.U1)+' V';$('e2').textContent=n+fmtN(S.U2)+' V, décalée de '+sg(S.phi)+'°'}
  $('dv').textContent='Δt = '+fmtT(dt)+' · T = '+fmtT(T);$('verd').textContent=verdict(+S.phi.toFixed(6));
  $('qdiv').textContent=fmtT(T/6)+' par division horizontale';
 }
+function setForm(f){S.form=f;document.querySelectorAll('#forms button').forEach(b=>b.classList.toggle('on',b.dataset.f===f))}
+$('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setForm(b.dataset.f);upd()});
+$('al').addEventListener('input',()=>{S.al=+$('al').value/100;upd()});
 ['u1','u2','ph','fr','sp','rr','cc','ll','ct'].forEach(id=>$(id).addEventListener('input',()=>{readInputs();upd()}));
 ['kRot','kProj','kDt','kSum','kXY','kEff'].forEach(id=>$(id).addEventListener('change',upd));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode('libre');S.phi=+b.dataset.p;syncInputs();upd()});
@@ -232,6 +249,7 @@ function setMode(m){S.mode=m;document.querySelectorAll('#modes button').forEach(
  $('circ').classList.toggle('on',m==='circuit');$('quiz').classList.toggle('on',m==='defi');
  $('u2').disabled=$('ph').disabled=m!=='libre';$('u1').disabled=$('fr').disabled=m==='defi';
  $('pre').style.display=m==='libre'?'':'none';
+ if(m==='circuit')setForm('sin');document.querySelectorAll('#forms button').forEach(b=>b.disabled=m==='circuit');
  if(m==='defi'){$('kDt').checked=false;newQuiz()}else{readInputs();if(m==='libre'){S.U2=+$('u2').value;S.phi=+$('ph').value}}upd()}
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
 $('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Pause':'Lecture'};
@@ -252,7 +270,7 @@ function draw(){
  const narrow=W<600,rot=$('kRot').checked,eff=$('kEff').checked,sum=$('kSum').checked,xy=$('kXY').checked;
  const ph=S.phi*Math.PI/180,th=rot?2*Math.PI*S.p:0;
  const Us=Math.sqrt(S.U1**2+S.U2**2+2*S.U1*S.U2*Math.cos(ph)),phs=Math.atan2(S.U2*Math.sin(ph),S.U1+S.U2*Math.cos(ph));
- const Vm=Math.max(S.U1,S.U2,sum?Us:0),vdiv=Vm<=5?1:Vm<=10.5?2:5;
+ const sinF=S.form==='sin',Vm=Math.max(S.U1,S.U2,sum?(sinF?Us:S.U1+S.U2):0),vdiv=Vm<=5?1:Vm<=10.5?2:5;
  // zones
  let F,Tz;
  if(!narrow){const s=Math.min(H,W*.4);F={x:0,y:0,w:s,h:H};Tz={x:s+14,y:0,w:W-s-14,h:H}}
@@ -270,11 +288,13 @@ function draw(){
  else txt('Fresnel à t = 0',F.x+10,F.y+18,TX,'left',13,600);
  const a1=th,a2=th+ph,v1=[fcx+S.U1*k*Rf*Math.cos(a1),fcy-S.U1*k*Rf*Math.sin(a1)],v2=[fcx+S.U2*k*Rf*Math.cos(a2),fcy-S.U2*k*Rf*Math.sin(a2)];
  // arc phi
+ if(!sinF)cx.globalAlpha=.3;
  if(Math.abs(ph)>.01){const r=Math.min(S.U1,S.U2)*k*Rf*.38;cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.arc(fcx,fcy,r,-a1,-a2,ph>0);cx.stroke();
   const am=a1+ph/2;txt('φ',fcx+(r+12)*Math.cos(am),fcy-(r+12)*Math.sin(am),'#fff','center',16,700)}
- if(sum){const vs=[fcx+Us*k*Rf*Math.cos(th+phs),fcy-Us*k*Rf*Math.sin(th+phs)];
+ if(sum&&sinF){const vs=[fcx+Us*k*Rf*Math.cos(th+phs),fcy-Us*k*Rf*Math.sin(th+phs)];
   dash(v1[0],v1[1],v1[0]+v2[0]-fcx,v1[1]+v2[1]-fcy,C2);dash(v2[0],v2[1],vs[0],vs[1],C1);arrow(fcx,fcy,vs[0],vs[1],CS,3)}
- arrow(fcx,fcy,v1[0],v1[1],C1,3.2);arrow(fcx,fcy,v2[0],v2[1],C2,3.2);
+ arrow(fcx,fcy,v1[0],v1[1],C1,3.2);arrow(fcx,fcy,v2[0],v2[1],C2,3.2);cx.globalAlpha=1;
+ if(!sinF){txt('Fresnel : signaux sinusoïdaux seulement',fcx,F.y+F.h-34,'#fff','center',14,700);txt('(ici, vecteurs du fondamental)',fcx,F.y+F.h-16,TX,'center',12,500)}
  txt(eff?'U₁':'U₁max',v1[0]+(v1[0]>fcx?6:-6),v1[1]-10,C1,v1[0]>fcx?'left':'right',13);
  txt(eff?'U₂':'U₂max',v2[0]+(v2[0]>fcx?6:-6),v2[1]-10,C2,v2[0]>fcx?'left':'right',13);
  // rotation sens
@@ -287,11 +307,11 @@ function draw(){
   cx.strokeStyle=GR;for(let i=-n;i<=n;i++){cx.beginPath();cx.moveTo(xc+i*vdiv*R,tcy-E);cx.lineTo(xc+i*vdiv*R,tcy+E);cx.moveTo(xc-E,tcy+i*vdiv*R);cx.lineTo(xc+E,tcy+i*vdiv*R);cx.stroke()}
   cx.strokeStyle=GR2;cx.beginPath();cx.moveTo(xc-E,tcy);cx.lineTo(xc+E,tcy);cx.moveTo(xc,tcy-E);cx.lineTo(xc,tcy+E);cx.stroke();
   cx.strokeStyle='#8ef0b8';cx.lineWidth=2.4;cx.beginPath();
-  for(let i=0;i<=200;i++){const t=i/200*2*Math.PI,X=xc+S.U1*Math.sin(t)*R,Y=tcy-S.U2*Math.sin(t+ph)*R;i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke();
-  const t=2*Math.PI*S.p;cx.fillStyle='#fff';cx.beginPath();cx.arc(xc+S.U1*Math.sin(t)*R,tcy-S.U2*Math.sin(t+ph)*R,5,0,7);cx.fill();
-  const B=Math.abs(S.U2*Math.sin(ph));arrow(xc+10,tcy,xc+10,tcy-B*R,'#fff',1.5);txt('b',xc+16,tcy-B*R/2,'#fff','left',14,700);
-  arrow(xc-10,tcy,xc-10,tcy-S.U2*R,C2,1.5);txt('a',xc-16,tcy-S.U2*R/2,C2,'right',14,700);
-  txt('X = u₁ ; Y = u₂ — |sin φ| = b / a',x0+4,Tz.y+14,TX,'left',13,600);
+  for(let i=0;i<=800;i++){const t=i/800*2*Math.PI,X=xc+S.U1*wv(t)*R,Y=tcy-S.U2*wv(t+ph)*R;i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke();
+  const t=2*Math.PI*S.p;cx.fillStyle='#fff';cx.beginPath();cx.arc(xc+S.U1*wv(t)*R,tcy-S.U2*wv(t+ph)*R,5,0,7);cx.fill();
+  if(sinF){const B=Math.abs(S.U2*Math.sin(ph));arrow(xc+10,tcy,xc+10,tcy-B*R,'#fff',1.5);txt('b',xc+16,tcy-B*R/2,'#fff','left',14,700);
+  arrow(xc-10,tcy,xc-10,tcy-S.U2*R,C2,1.5);txt('a',xc-16,tcy-S.U2*R/2,C2,'right',14,700)}
+  txt(sinF?'X = u₁ ; Y = u₂ · |sin φ| = b / a':'X = u₁ ; Y = u₂',x0+4,Tz.y+14,TX,'left',13,600);
   requestAnimationFrame(loop);return}
  const xp=p=>x0+(x1-x0)*p/2,yv=u=>tcy-u*Rt;
  cx.strokeStyle=GR;cx.lineWidth=1;
@@ -300,12 +320,12 @@ function draw(){
  cx.strokeStyle=GR2;cx.beginPath();cx.moveTo(x0,tcy);cx.lineTo(x1,tcy);cx.stroke();
  for(let i=0;i<=48;i++){const X=x0+(x1-x0)*i/48;cx.beginPath();cx.moveTo(X,tcy-3);cx.lineTo(X,tcy+3);cx.stroke()}
  txt(fmtN(vdiv)+' V/div · '+fmtT(1/S.f/6)+'/div',x1-4,y1-10,'rgba(207,224,215,.75)','right',12,500);
- const pc=S.p%2,curves=[[t=>S.U1*Math.sin(t),C1],[t=>S.U2*Math.sin(t+ph),C2]];if(sum)curves.push([t=>Us*Math.sin(t+phs),CS]);
+ const pc=S.p%2,curves=[[t=>S.U1*wv(t),C1],[t=>S.U2*wv(t+ph),C2]];if(sum)curves.push([sinF?t=>Us*Math.sin(t+phs):t=>S.U1*wv(t)+S.U2*wv(t+ph),CS]);
  curves.forEach(([fn,col])=>{for(const [lim,al,lw] of [[2,.28,1.6],[pc,1,2.6]]){cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();
-  const n=Math.max(2,Math.ceil(lim*180));for(let i=0;i<=n;i++){const p=lim*i/n,X=xp(p),Y=yv(fn(2*Math.PI*p));i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke()}cx.globalAlpha=1});
+  const n=Math.max(2,Math.ceil(lim*(sinF?180:720)));for(let i=0;i<=n;i++){const p=lim*i/n,X=xp(p),Y=yv(fn(2*Math.PI*p));i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke()}cx.globalAlpha=1});
  // projections
  const tt=2*Math.PI*pc,pts=curves.map(([fn,col])=>[xp(pc),yv(fn(tt)),col]);
- if(rot&&!narrow&&$('kProj').checked&&!eff){dash(v1[0],v1[1],pts[0][0],pts[0][1],C1);dash(v2[0],v2[1],pts[1][0],pts[1][1],C2);
+ if(sinF&&rot&&!narrow&&$('kProj').checked&&!eff){dash(v1[0],v1[1],pts[0][0],pts[0][1],C1);dash(v2[0],v2[1],pts[1][0],pts[1][1],C2);
   if(sum)dash(fcx+Us*Rf*Math.cos(th+phs),fcy-Us*Rf*Math.sin(th+phs),pts[2][0],pts[2][1],CS)}
  pts.forEach(([X,Y,c])=>{cx.fillStyle=c;cx.beginPath();cx.arc(X,Y,5,0,7);cx.fill()});
  // delta t
