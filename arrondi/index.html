@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arrondis ! Jungle : mesures et incertitudes</title>
+<meta name="theme-color" content="#23692f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 76'%3E%3Cellipse cx='32' cy='40' rx='30' ry='35' fill='%23ffcf3a'/%3E%3Ctext x='32' y='54' font-size='40' text-anchor='middle' font-family='Georgia' fill='%235a3a00'%3E%E2%89%88%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --acc:#ff8c42;--wc:#7cc242;--ink:#3b2a0a;--cream1:#fffbea;--cream2:#f4e7b8;--burn:#9b6f10;
+  --ok:#2fbf71;--ko:#ff8c42;
+  --title:"Fredoka","Trebuchet MS",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:#154420}
+html,body{margin:0;min-height:100%}
+body{font-family:var(--body);color:#fffbea;background:
+  radial-gradient(circle at 8% 12%,rgba(155,225,93,.35) 0 60px,transparent 61px),
+  radial-gradient(circle at 92% 8%,rgba(47,191,113,.35) 0 90px,transparent 91px),
+  radial-gradient(circle at 96% 88%,rgba(155,225,93,.25) 0 70px,transparent 71px),
+  linear-gradient(180deg,#3c9a45,#23692f 600px,#154420 1400px);min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+.wrap{width:min(780px,100%);margin:0 auto;padding:16px 14px 40px}
+
+/* marque */
+.brand{display:flex;align-items:center;gap:14px;margin:6px 0 6px}
+.brand h1{font-family:var(--title);font-weight:700;font-size:clamp(34px,7vw,56px);margin:0;line-height:1;text-shadow:0 4px 0 #1f5e2c,0 8px 18px rgba(0,0,0,.35)}
+.brand h1 em{font-style:normal;color:#ffe27a}
+.egg{display:inline-grid;place-items:center;flex:none;width:58px;height:70px;border-radius:50% 50% 46% 46%/58% 58% 42% 42%;font:700 38px Georgia,serif;color:#5a3a00;
+  background:radial-gradient(circle at 34% 28%,#fffbe0,#ffe27a 30%,#ffcf3a 60%,#e2a826);box-shadow:0 5px 0 #9b6f10,0 0 26px rgba(255,226,122,.8);animation:wob 3s ease-in-out infinite}
+.egg.jump{animation:jump .5s}
+@keyframes wob{50%{transform:rotate(6deg)}}
+@keyframes jump{40%{transform:translateY(-14px) scale(1.1)}}
+.lead{font-size:17px;line-height:1.5;margin:0 0 16px;color:#effbe0;max-width:62ch}
+.lab{font-family:var(--title);font-size:22px;font-weight:600;margin:18px 0 10px;text-shadow:0 2px 0 #1f5e2c}
+
+/* panneaux crème */
+.panel{background:linear-gradient(170deg,var(--cream1),var(--cream2));color:var(--ink);border-radius:24px;padding:16px 18px;box-shadow:inset 0 0 0 3px var(--wc),0 6px 0 rgba(10,30,10,.4)}
+.bigbtn{border:0;background:linear-gradient(#ffb066,#ff8c42);color:#fff;border-radius:999px;padding:12px 22px;font:600 18px var(--title);box-shadow:0 4px 0 #c65a12,0 8px 16px rgba(0,0,0,.2);text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.bigbtn:active{transform:translateY(2px);box-shadow:0 2px 0 #c65a12}
+.bigbtn:disabled{filter:grayscale(.7);opacity:.6}
+.ghostbtn{background:rgba(255,255,255,.12);border:2px solid rgba(255,251,234,.45);border-radius:999px;padding:9px 16px;font-weight:700}
+.panel .ghostbtn,.mbox .ghostbtn{border-color:var(--burn);background:transparent;color:var(--ink)}
+.chip{border:2px solid var(--burn);background:transparent;color:var(--ink);padding:8px 14px;border-radius:999px;font-weight:700}
+.chip.on{background:var(--wc);border-color:var(--wc);color:#fff}
+.chip:disabled{opacity:.4}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+
+/* série du jour */
+#daily{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center}
+.flame{font-size:40px;line-height:1;text-align:center}
+.flame b{display:block;font:700 22px var(--title)}
+#daily h2{margin:0;font:600 22px var(--title)}
+#daily p{margin:2px 0 0;font-size:15px;color:#6b5a2a;font-weight:700}
+@media (max-width:520px){#daily{grid-template-columns:auto 1fr}#daily .bigbtn{grid-column:1/-1}}
+
+/* niveaux */
+#levels{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(170px,100%),1fr));gap:14px}
+.lv{position:relative;border:0;text-align:left;padding:14px;border-radius:22px;background:linear-gradient(170deg,var(--cream1),var(--cream2));color:var(--ink);
+  box-shadow:inset 0 0 0 3px var(--c),inset 0 -7px 0 color-mix(in srgb,var(--c) 35%,transparent),0 6px 0 rgba(10,30,10,.45);transition:transform .15s}
+.lv:not(:disabled):hover{transform:translateY(-4px) rotate(-.6deg)}
+.lv .ic{font-size:34px}
+.lv b{display:block;font:600 20px var(--title)}
+.lv small{font-weight:800;color:#6b5a2a}
+.bar{height:9px;border-radius:9px;background:#e6dcb5;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:var(--c,#7cc242);border-radius:9px}
+.lv:disabled{filter:grayscale(.85);opacity:.7;cursor:default}
+.lock{position:absolute;top:10px;right:10px;font-size:12px;font-weight:800;background:var(--ink);color:#fffbea;padding:3px 8px;border-radius:99px}
+
+.foot{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+
+/* jeu */
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.hbtn{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:radial-gradient(circle at 35% 30%,#fffbea,#e9dcae 70%);color:var(--ink);font-size:19px;display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+#dots{display:flex;gap:5px;flex:1;justify-content:center;flex-wrap:wrap;min-width:0}
+#dots i{width:14px;height:14px;border-radius:50%;background:rgba(255,251,234,.3)}
+#dots i.ok{background:var(--ok)}#dots i.mid{background:#ffcf3a}#dots i.ko{background:var(--ko)}
+#dots i.cur{box-shadow:0 0 0 3px #fffbea}
+@media (max-width:520px){#dots{gap:3px}#dots i{width:9px;height:9px}#dots i.cur{box-shadow:0 0 0 2px #fffbea}.badge .nm{display:none}.top{gap:6px}.hbtn{width:40px;height:40px}}
+.badge{background:linear-gradient(#fffbea,#f4e7b8);color:var(--ink);border-radius:999px;padding:5px 12px;font:600 15px var(--title);white-space:nowrap}
+#q{position:relative}
+.kicker{display:inline-block;font:600 13px var(--title);letter-spacing:.5px;text-transform:uppercase;background:var(--wc);color:#fff;padding:3px 10px;border-radius:99px}
+.stmt{font-size:18px;line-height:1.55;margin:10px 0 6px}
+.ask{font:600 21px var(--title);margin:8px 0 12px}
+.num{font-family:var(--title);font-weight:600;background:#fff3b8;padding:0 .3em;border-radius:8px;white-space:nowrap}
+.ansrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font:600 24px var(--title);margin:6px 0 4px}
+.ansrow input{font:600 26px var(--title);width:7.5em;max-width:100%;padding:8px 10px;border-radius:14px;border:3px solid var(--wc);background:#fff;color:var(--ink);text-align:center;outline:none}
+.ansrow input:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,140,66,.25)}
+.ansrow input.bad{border-color:var(--ko);background:#fff2e6}
+.ansrow input.good{border-color:var(--ok);background:#ecfbf1}
+.ansrow .u{white-space:nowrap}
+.ansrow .grp{display:inline-flex;align-items:center;gap:8px;max-width:100%}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.fb{margin-top:14px;border-radius:18px;padding:12px 14px;font-size:16px;line-height:1.5;animation:pop .25s}
+@keyframes pop{from{transform:scale(.96);opacity:0}}
+.fb.ok{background:#e9f8d6;box-shadow:inset 0 0 0 2px var(--ok)}
+.fb.ko{background:#fff1e0;box-shadow:inset 0 0 0 2px var(--ko)}
+.fb.hint{background:#fff8d6;box-shadow:inset 0 0 0 2px #ffcf3a}
+.fb h3{margin:0 0 4px;font:600 19px var(--title)}
+.fb p{margin:4px 0}
+.steps{margin:8px 0 0;padding-left:22px}.steps li{margin:4px 0}
+.keep{font-weight:800;color:#1f5e2c}.drop{color:#a39470;text-decoration:line-through;text-decoration-thickness:1px}
+.res{font:600 20px var(--title);margin-top:6px}
+.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* fenêtres */
+#modal{position:fixed;inset:0;background:rgba(10,30,12,.6);display:grid;place-items:center;padding:14px;z-index:9}
+.mbox{position:relative;width:min(640px,100%);max-height:92vh;overflow:auto;padding:22px;border-radius:24px;color:var(--ink);background:linear-gradient(170deg,var(--cream1),var(--cream2));box-shadow:inset 0 0 0 3px var(--wc),0 20px 50px rgba(0,0,0,.5)}
+.mbox h2{font:600 26px var(--title);margin:0 0 8px}
+.mbox h3{font:600 19px var(--title);margin:16px 0 4px}
+.mbox p,.mbox li{line-height:1.5}
+.mbox .x{position:absolute;top:12px;right:12px}
+.mbox .btns{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:16px}
+.formula{font:600 20px var(--title);text-align:center;background:#fff3b8;border-radius:14px;padding:10px;margin:8px 0}
+.mbox table{border-collapse:collapse;width:100%;font-size:15px;margin:6px 0}
+.mbox td,.mbox th{border-bottom:1px solid #e0d2a0;padding:6px;text-align:left}
+.big{font:700 44px var(--title);text-align:center;margin:4px 0}
+.srow{display:grid;grid-template-columns:1fr 2fr auto;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.srow .bar{margin:0}
+.ideebox textarea{width:100%;min-height:120px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;border:2px solid var(--burn);background:rgba(255,255,255,.6);color:inherit;font:inherit;font-size:16px;resize:vertical}
+.icount{font-size:12px;opacity:.7;text-align:right}.imsg{min-height:1.3em;font-weight:700}
+.isite{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+</style>
+</head>
+<body>
+
+<!-- ===== ACCUEIL ===== -->
+<div id="home" class="wrap">
+  <div class="brand"><span class="egg" id="egg">≈</span><h1>Arrondis ! <em>Jungle</em></h1></div>
+  <p class="lead">Une mesure, une incertitude : écris un résultat propre. Chaque exemple est tiré au hasard et tu ne retomberas jamais deux fois sur le même.</p>
+
+  <div class="panel" id="daily"></div>
+
+  <div class="lab">Les niveaux</div>
+  <div id="levels"></div>
+
+  <div class="lab">Entraînement libre</div>
+  <div class="panel">
+    <div class="row" id="freeTypes"></div>
+    <div class="row" id="freeLv" style="margin-top:10px"></div>
+    <div class="row" style="margin-top:14px"><button class="bigbtn" id="btnFree">C’est parti ▶</button></div>
+  </div>
+
+  <div class="foot">
+    <button class="ghostbtn" id="btnMethodH">📖 Méthode complète</button>
+    <button class="ghostbtn" id="btnStats">📊 Mes statistiques</button>
+    <button class="ghostbtn" id="btnIdeesH">💡 Boîte à idées</button>
+  </div>
+</div>
+
+<!-- ===== EXERCICE ===== -->
+<div id="play" class="wrap hidden">
+  <div class="top">
+    <button class="hbtn" id="btnBack" title="Accueil" aria-label="Accueil">◀</button>
+    <div id="dots"></div>
+    <span class="badge" id="lvBadge"></span>
+    <button class="hbtn" id="btnMethod" title="Méthode complète" aria-label="Méthode complète">📖</button>
+    <button class="hbtn" id="btnIdees" title="Boîte à idées" aria-label="Boîte à idées">💬</button>
+  </div>
+  <div class="panel" id="q"></div>
+</div>
+
+<div id="modal" class="hidden"><div class="mbox" id="mbox"></div></div>
+
+<script>
+/* ================= outils ================= */
+const $=s=>document.querySelector(s);
+const P10=k=>Math.pow(10,k);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const ri=(a,b)=>Math.floor(rnd(a,b+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const logU=(a,b)=>Math.pow(10,rnd(Math.log10(a),Math.log10(b)));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const NB=' ';
+const grp=s=>s.replace(/\B(?=(\d{3})+(?!\d))/g,NB);
+/* un nombre décimal exact = {i: entier, s: nombre de décimales} */
+function fmt(n){if(n.s<=0)return grp(String(n.i*P10(-n.s)));const t=String(n.i).padStart(n.s+1,'0');return grp(t.slice(0,-n.s))+','+t.slice(-n.s)}
+const norm=n=>n.s<0?{i:n.i*P10(-n.s),s:0}:n;
+const lg=n=>String(n.i).length-1-n.s;            // partie entière de log10
+const csN=n=>n.i===0?0:String(n.i).length;       // nombre de chiffres significatifs écrits
+const val=n=>n.i/P10(n.s);
+function eqv(a,b){const S=Math.max(a.s,b.s);return a.i*P10(S-a.s)===b.i*P10(S-b.s)}
+const same=(a,b)=>eqv(a,b)&&a.s===b.s;
+function rnd2(n,d,mode){const k=n.s-d;if(k<=0)return norm({i:n.i*P10(-k),s:d});const p=P10(k);
+  const q=mode==='up'?Math.ceil(n.i/p):mode==='down'?Math.floor(n.i/p):Math.floor((n.i+p/2)/p);return norm({i:q,s:d})}
+const digitAfter=(n,d)=>Math.floor(n.i/P10(n.s-d-1))%10;
+function parse(str){const t=String(str).replace(/[\s  ]/g,'').replace('.',',');
+  if(!/^(\d+(,\d*)?|,\d+)$/.test(t))return null;const [a,b='']=t.split(',');return {i:parseInt((a||'0')+b,10),s:b.length}}
+const RANG={3:'milliers',2:'centaines',1:'dizaines',0:'unités','-1':'dixièmes','-2':'centièmes','-3':'millièmes','-4':'dix-millièmes','-5':'cent-millièmes','-6':'millionièmes'};
+const rang=p=>RANG[p]||('10^'+p);
+const decTxt=d=>d<=0?'aucune décimale':d===1?'1 décimale':d+' décimales';
+const csTxt=n=>n+' chiffre'+(n>1?'s':'')+' significatif'+(n>1?'s':'');
+/* met en valeur les chiffres gardés (rang -d) et barre les autres */
+function hl(n,d){const s=fmt(n);const intLen=String(Math.floor(n.i/P10(n.s))).length;let keep=intLen+d,c=0,cut=s.length;
+  if(keep<=0)return `<span class="drop">${s}</span>`;
+  for(let k=0;k<s.length;k++){if(/\d/.test(s[k])){c++;if(c===keep){cut=k+1;break}}}
+  return `<span class="keep">${s.slice(0,cut)}</span><span class="drop">${s.slice(cut)}</span>`}
+const N=(n,u)=>`<span class="num">${fmt(n)}${u?' '+u:''}</span>`;
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const yesterday=()=>{const d=new Date();d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+
+/* ================= données ================= */
+const LEVELS=[null,
+ {ic:'🌱',name:'Pousse',diff:'Facile',c:'#9be15d',types:['incert','valeur'],dmin:1,dmax:3,nMode:'1',trap:0,extra:0,nData:2},
+ {ic:'🌿',name:'Liane',diff:'Moyen',c:'#2fbf71',types:['incert','valeur','complet','cs'],dmin:0,dmax:4,nMode:'12',trap:0,extra:1,nData:2},
+ {ic:'🌴',name:'Canopée',diff:'Difficile',c:'#ffcf3a',types:['incert','valeur','complet','cs'],dmin:-2,dmax:4,nMode:'12',trap:.25,extra:1,nData:2},
+ {ic:'🏔️',name:'Sommet',diff:'Expert',c:'#ff8c42',types:['incert','valeur','complet','cs'],dmin:-2,dmax:5,nMode:'regle',trap:.25,extra:1,nData:3}];
+const UNLOCK=12;
+const TYPES={incert:'Arrondir l’incertitude',valeur:'Arrondir la valeur',complet:'Résultat complet',cs:'Sans incertitude (CS)'};
+const KICK={incert:'Incertitude',valeur:'Valeur',complet:'Résultat complet',cs:'Calcul et CS'};
+/* id, symbole, unité, phrase, min, max */
+const CTX=[
+ ['u1','U','V','la tension aux bornes du panneau solaire',2,48],
+ ['u2','U','mV','la tension de sortie du capteur de lumière',15,900],
+ ['i1','I','A','le courant absorbé par le moteur',0.2,9],
+ ['i2','I','mA','le courant dans la LED',4,40],
+ ['r1','R','Ω','la résistance de la thermistance',47,980],
+ ['r2','R','kΩ','la résistance du potentiomètre',1.2,95],
+ ['f1','f','Hz','la fréquence du signal PWM',60,9000],
+ ['p1','P','W','la puissance de la pompe',12,1800],
+ ['c1','C','µF','la capacité du condensateur',2,470],
+ ['t1','t','ms','le temps de réponse du capteur',1.5,480],
+ ['n1','N','tr/min','la vitesse de rotation du moteur',600,2900],
+ ['th','θ','°C','la température du dissipateur',22,88],
+ ['l1','L','mm','la longueur de la pièce usinée',12,290],
+ ['m1','m','g','la masse du support imprimé en 3D',6,480],
+ ['e1','E','kWh','l’énergie produite en une journée',1.5,28],
+ ['q1','Q','L/min','le débit de la pompe',2.5,58]
+].map(([id,sym,unit,txt,min,max])=>({id,sym,unit,txt,min,max}));
+const FORM=[
+ {id:'pui',sym:'P',nom:'la puissance électrique',expr:'U × I',d:[['U','V',3,48],['I','A',0.12,9]],f:v=>v[0]*v[1],out:[['W',1],['kW',1e-3],['mW',1e3]]},
+ {id:'ohm',sym:'U',nom:'la tension aux bornes de la résistance',expr:'R × I',d:[['R','Ω',10,990],['I','A',0.011,0.9]],f:v=>v[0]*v[1],out:[['V',1],['mV',1e3]]},
+ {id:'cou',sym:'I',nom:'le courant dans la résistance',expr:'U / R',d:[['U','V',1.5,24],['R','Ω',47,990]],f:v=>v[0]/v[1],out:[['A',1],['mA',1e3]]},
+ {id:'ene',sym:'E',nom:'l’énergie consommée par le radiateur',expr:'P × t',d:[['P','W',15,950],['t','h',0.5,9]],f:v=>v[0]*v[1],out:[['Wh',1],['kWh',1e-3]]},
+ {id:'vit',sym:'v',nom:'la vitesse du chariot',expr:'d / t',d:[['d','m',1.2,95],['t','s',0.6,30]],f:v=>v[0]/v[1],out:[['m/s',1]]},
+ {id:'tau',sym:'τ',nom:'la constante de temps du circuit RC',expr:'R × C',d:[['R','kΩ',1,99],['C','µF',0.1,95]],f:v=>v[0]*v[1],out:[['ms',1],['s',1e-3]]},
+ {id:'fre',sym:'f',nom:'la fréquence du signal',expr:'1 / T',d:[['T','ms',0.12,95]],f:v=>1/v[0],out:[['kHz',1],['Hz',1e3]]},
+ {id:'jou',sym:'P',nom:'la puissance dissipée par effet Joule',expr:'R × I²',d:[['R','Ω',2,95],['I','A',0.11,4.8]],f:v=>v[0]*v[1]*v[1],out:[['W',1],['mW',1e3]]},
+ {id:'eui',sym:'E',nom:'l’énergie consommée par le moteur',expr:'U × I × t',d:[['U','V',3,48],['I','A',0.12,4.5],['t','h',0.5,8]],f:v=>v[0]*v[1]*v[2],out:[['Wh',1],['kWh',1e-3]]},
+ {id:'pmo',sym:'P',nom:'la puissance mécanique du moteur',expr:'C × ω',d:[['C','N·m',0.12,9.5],['ω','rad/s',15,310]],f:v=>v[0]*v[1],out:[['W',1],['kW',1e-3]]}
+];
+const ERR={
+ arrondiBas:['Incertitude arrondie en dessous','incert'],pasArrondi:['Résultat recopié sans arrondir','complet'],zeroFinal:['Zéro final en trop','incert'],
+ mauvaisN:['Mauvais nombre de CS pour u','incert'],rang:['Chiffres au mauvais rang','incert'],nbCS:['Mauvais nombre de CS','incert'],
+ rangValeur:['Valeur pas au rang de u','valeur'],tronque:['Troncature au lieu d’arrondi','valeur'],arrondiHaut:['Valeur arrondie au-dessus','valeur'],
+ tropCS:['Trop de CS après un calcul','cs'],pasAssezCS:['Pas assez de CS après un calcul','cs'],unite:['Unité ou préfixe','cs'],calcul:['Erreur de calcul','cs'],autre:['Autre erreur','complet']};
+
+/* ================= sauvegarde ================= */
+const KEY='arrondis-jungle-v1';
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+S=Object.assign({seen:[],prog:{1:0,2:0,3:0,4:0},types:{},errs:{},daily:{},streak:{last:'',n:0,best:0},total:0,stars:0},S||{});
+let SEEN=new Set(S.seen);
+function save(){S.seen=[...SEEN].slice(-20000);try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function unlocked(){let u=1;for(let l=1;l<4;l++){if((S.prog[l]||0)>=UNLOCK)u=l+1;else break}return u}
+
+/* ================= génération ================= */
+function genMesure(type,L){
+  const P=LEVELS[L];
+  for(let t=0;t<400;t++){
+    const c=pick(CTX);const x=logU(c.min,c.max);const u=x*rnd(.002,.05);
+    let eu=Math.floor(Math.log10(u));const su=ri(3,3+P.extra);
+    const s=Math.max(su-1-eu,0);const U={i:Math.round(u*P10(s)),s};if(U.i<=0)continue;
+    const f=+String(U.i)[0];
+    const n=P.nMode==='1'?1:P.nMode==='12'?(f<=2?pick([1,2,2]):pick([1,1,2])):(f<=2?2:1);
+    const d=n-1-lg(U);if(d<P.dmin||d>P.dmax||U.s-d<1)continue;
+    const trap=(type==='incert'||type==='complet')&&d>=1&&Math.random()<P.trap;
+    if(trap){U.i=Math.floor(U.i/P10(U.s-d))*P10(U.s-d);if(U.i===0||String(U.i)[0]!=String(f))continue}
+    else if(U.i%P10(U.s-d)===0)continue;
+    const Ua=rnd2(U,d,'up');if(lg(Ua)!==lg(U))continue;           // pas de 0,096 → 0,10
+    const sx=U.s+(P.extra?ri(0,1):0);const X={i:Math.round(x*P10(sx)),s:sx};
+    const rest=X.i%P10(sx-d);if(rest===0)continue;if(L<3&&rest===P10(sx-d)/2)continue;
+    const Xa=rnd2(X,d,'near');if(Xa.i===0)continue;
+    const key=[type,c.id,X.i,X.s,type==='valeur'?Ua.i+'/'+Ua.s:U.i+'/'+U.s,n].join('|');
+    if(SEEN.has(key))continue;
+    return {type,L,c,X,U,n,d,Ua,Xa,f,trap,regle:P.nMode==='regle',key};
+  }
+  return null;
+}
+function genCS(L){
+  const P=LEVELS[L];
+  for(let t=0;t<600;t++){
+    const F=pick(FORM.filter(F=>F.d.length<=P.nData&&(L>=4||!['eui','jou'].includes(F.id))));
+    const data=F.d.map(([sym,unit,a,b])=>{const v=logU(a,b);const e=Math.floor(Math.log10(v));let k=Math.max(ri(2,L>=3?4:3),e+1);
+      let sc=k-1-e;let D=Math.round(v*P10(sc));if(String(D).length>k){D=Math.round(D/10);sc--;if(sc<0)return null}
+      if(L>=3&&sc>=1&&Math.random()<.3)D=Math.floor(D/10)*10||D;
+      const n={i:D,s:sc};return {sym,unit,n,k:csN(n),v:val(n)}});
+    if(data.some(x=>!x||x.n.i===0))continue;
+    if(data.length>1&&data.every(x=>x.k===data[0].k)&&Math.random()<.7)continue; // le plus souvent des précisions différentes
+    const nmin=Math.min(...data.map(x=>x.k));
+    const base=F.f(data.map(x=>x.v));
+    const outs=F.out.map(([u,k])=>({u,r:base*k})).filter(o=>o.r>=0.01&&o.r<P10(nmin));
+    if(!outs.length)continue;const o=outs.find(o=>o.r>=1)||outs[0];
+    const er=Math.floor(Math.log10(o.r));const dd=nmin-1-er;const tt=o.r*P10(dd);
+    if(Math.abs(tt-Math.floor(tt)-.5)<1e-4)continue;const q=Math.round(tt);if(String(q).length>nmin)continue;
+    const R={i:q,s:dd};
+    const key=['cs',F.id,o.u,...data.map(x=>x.n.i+'/'+x.n.s)].join('|');if(SEEN.has(key))continue;
+    return {type:'cs',L,F,data,nmin,r:o.r,unit:o.u,R,key};
+  }
+  return null;
+}
+function gen(type,L){return type==='cs'?genCS(L):genMesure(type,L)}
+
+/* ================= diagnostic des erreurs ================= */
+function diagU(a,e){
+  const {U,Ua,n,d,f}=e;
+  if(same(a,Ua))return {ok:1};
+  if(eqv(a,Ua)&&a.s>Ua.s)return {code:'zeroFinal',msg:`La valeur est juste, mais tu as écrit un zéro de trop à la fin : ${N(a)} compte ${csTxt(csN(a))}. Les zéros à droite comptent ! Il en faut ${n}.`};
+  if(eqv(a,U))return {code:'pasArrondi',msg:`Tu as recopié l’incertitude sans l’arrondir. On ne garde que ${csTxt(n)}.`};
+  const down=rnd2(U,d,'down'),near=rnd2(U,d,'near');
+  if((eqv(a,down)||eqv(a,near))&&!eqv(a,Ua))return {code:'arrondiBas',msg:`Tu as arrondi au plus proche ou en dessous. <b>Une incertitude s’arrondit toujours au-dessus</b> : sinon on ferait croire que la mesure est plus précise qu’elle ne l’est. Les chiffres après le ${rang(-d)} ne sont pas tous nuls, donc on monte d’un : ${N(Ua)}.`};
+  for(const n2 of [1,2,3]){if(n2===n)continue;const d2=n2-1-lg(U);if(d2>=U.s)continue;
+    if(eqv(a,rnd2(U,d2,'up'))||eqv(a,rnd2(U,d2,'near')))return {code:'mauvaisN',msg:e.regle?`La règle : <b>2 CS si l’incertitude commence par 1 ou 2, sinon 1 CS</b>. Ici u commence par ${f}, donc ${csTxt(n)}.`:`Tu as gardé ${csTxt(n2)}. L’énoncé en demande ${n}.`}}
+  if(d<0&&a.s===0&&a.i%P10(-d)!==0)return {code:'rang',msg:`Avec ${csTxt(n)}, on s’arrête aux ${rang(-d)} : les chiffres suivants deviennent des zéros. Ta réponse doit se terminer par ${'0'.repeat(-d)}.`};
+  if(String(a.i)===String(Ua.i)&&!eqv(a,Ua))return {code:'rang',msg:`Tu as les bons chiffres, mais pas au bon rang. Les zéros du début (0,0…) ne sont pas significatifs : le premier chiffre significatif de ${N(U)} est le ${f}, au rang des ${rang(lg(U))}.`};
+  if(a.i>0&&lg(a)!==lg(Ua))return {code:'rang',msg:`Ta réponse n’a pas le bon ordre de grandeur. Garde la virgule à sa place : le premier chiffre significatif de ${N(U)} est le ${f}, au rang des ${rang(lg(U))}, et ta réponse doit commencer au même rang.`};
+  if(csN(a)!==n&&a.i!==0&&d>=0)return {code:'nbCS',msg:`Ta réponse a ${csTxt(csN(a))}, il en faut ${n}. On compte à partir du premier chiffre non nul (les zéros du début ne comptent pas).`};
+  return {code:'autre',msg:`Ce n’est pas ça. Repère le ${n===1?'premier':'deuxième'} chiffre significatif de ${N(U)} (rang des ${rang(-d)}), coupe juste après, puis monte d’un si la suite n’est pas nulle.`};
+}
+function diagX(a,e){
+  const {X,Xa,Ua,d}=e;
+  if(same(a,Xa))return {ok:1};
+  if(eqv(a,X))return {code:'pasArrondi',msg:`Tu as recopié la valeur brute. Les derniers chiffres ne sont pas fiables : arrête-toi au même rang que le dernier chiffre de u (les ${rang(-d)}).`};
+  if(a.s>Xa.s)return {code:'rangValeur',msg:`Trop de décimales. u = ${N(Ua)} s’arrête aux ${rang(-d)}, la valeur doit s’arrêter au même rang : ${decTxt(Math.max(d,0))}.`};
+  if(a.s<Xa.s)return {code:'rangValeur',msg:`Pas assez de décimales. u = ${N(Ua)} s’arrête aux ${rang(-d)} : garde ${decTxt(d)} pour la valeur.`};
+  if(d<0&&a.i%P10(-d)!==0)return {code:'rangValeur',msg:`u = ${N(Ua)} s’arrête aux ${rang(-d)}, la valeur aussi : elle doit se terminer par ${'0'.repeat(-d)}.`};
+  const dn=rnd2(X,d,'down'),up=rnd2(X,d,'up'),g=digitAfter(X,d);
+  if(eqv(a,dn)&&!eqv(dn,Xa))return {code:'tronque',msg:`Tu as coupé sans arrondir (troncature). Regarde le chiffre juste après : ${g} ≥ 5, donc on monte d’un.`};
+  if(eqv(a,up)&&!eqv(up,Xa))return {code:'arrondiHaut',msg:`Tu as arrondi au-dessus. Seule l’incertitude s’arrondit au-dessus : la valeur s’arrondit <b>au plus proche</b>. Chiffre suivant : ${g} < 5, donc on garde.`};
+  return {code:'autre',msg:`Ce n’est pas ça. Garde les chiffres jusqu’aux ${rang(-d)}, puis regarde le chiffre suivant (${g}) : 5 ou plus, on monte ; moins de 5, on garde.`};
+}
+function diagCS(a,e){
+  const {R,nmin,r,data,unit}=e;
+  if(same(a,R))return {ok:1};
+  const v=val(a);
+  if(v>0&&(Math.abs(v/(r*1000)-1)<.06||Math.abs(v/(r/1000)-1)<.06))return {code:'unite',msg:`Attention à l’unité : le résultat est demandé en <b>${unit}</b>. Un facteur 1000 s’est glissé (préfixe k, m ou µ).`};
+  const k=csN(a);const zero=data.find(x=>x.n.s>=1&&x.n.i%10===0);
+  const worst=data.find(x=>x.k===nmin);
+  if(eqv(a,R)&&a.s>R.s)return {code:'zeroFinal',msg:`La valeur est juste, mais les zéros en trop à la fin ajoutent des chiffres significatifs. Garde ${csTxt(nmin)}.`};
+  if(k>nmin){const best=Math.max(...data.map(x=>x.k));
+    return {code:'tropCS',msg:`Tu as gardé ${csTxt(k)}. Un résultat ne peut pas être plus précis que <b>la donnée la moins précise</b> : ${worst.sym} = ${N(worst.n,worst.unit)} n’a que ${csTxt(nmin)}.${k===best&&data.length>1?' Tu as pris la donnée la plus précise : c’est l’inverse.':''}`}}
+  if(k<nmin)return {code:'pasAssezCS',msg:`Pas assez de chiffres : la donnée la moins précise en a ${nmin}, garde ${csTxt(nmin)}.${zero?` Le zéro final de ${N(zero.n)} compte : c’est un chiffre significatif.`:''}`};
+  const tr={i:Math.floor(r*P10(R.s)+1e-9),s:R.s};
+  if(eqv(a,tr))return {code:'tronque',msg:`Tu as coupé sans arrondir. Résultat de la calculatrice : ${fmtF(r)} ${unit}. Le chiffre suivant est 5 ou plus, donc on monte d’un.`};
+  return {code:'calcul',msg:`Le nombre de chiffres est bon, mais pas la valeur. Refais le calcul : ${e.F.sym} = ${e.F.expr}, puis convertis en ${unit}.`};
+}
+function fmtF(x){const p=Number(x.toPrecision(7));const s=String(p);if(s.includes('e'))return s;const [a,b='']=s.split('.');return grp(a)+(b?','+b:'')}
+
+/* ================= textes des exercices ================= */
+function statement(e){
+  if(e.type==='cs'){const ds=e.data.map(x=>`${x.sym} = ${N(x.n,x.unit)}`);
+    return {st:`On calcule ${e.F.nom} : <b>${e.F.sym} = ${e.F.expr}</b>, avec ${ds.length>1?ds.slice(0,-1).join(', ')+' et '+ds.at(-1):ds[0]}.`,
+      ask:`Donne ${e.F.sym} en ${e.unit}, avec le bon nombre de chiffres significatifs.`}}
+  const {c,X,U,Ua,n}=e;
+  const nTxt=e.regle?'selon la règle (1 ou 2 CS)':`à ${csTxt(n)}`;
+  if(e.type==='incert')return {st:`On mesure ${c.txt} : ${c.sym} = ${N(X,c.unit)}. Le calcul donne une incertitude-type u(${c.sym}) = ${N(U,c.unit)}.`,ask:`Arrondis l’incertitude ${nTxt}.`};
+  if(e.type==='valeur')return {st:`On mesure ${c.txt} : ${c.sym} = ${N(X,c.unit)}. L’incertitude, déjà arrondie, vaut u(${c.sym}) = ${N(Ua,c.unit)}.`,ask:`Arrondis la valeur mesurée.`};
+  return {st:`On mesure ${c.txt}. Valeur brute : ${c.sym} = ${N(X,c.unit)}. Incertitude calculée : u(${c.sym}) = ${N(U,c.unit)}.`,ask:`Écris le résultat complet (incertitude ${nTxt}).`};
+}
+function hint(e){
+  if(e.type==='cs')return `Compte les chiffres significatifs de chaque donnée : ${e.data.map(x=>`${fmt(x.n)} → ${x.k}`).join(' ; ')}. Le résultat garde le plus petit nombre.`;
+  const a=`Le premier chiffre significatif de u est le ${e.f}, au rang des ${rang(lg(e.U))}.`+(e.regle?` Il commence par ${e.f} : ${e.f<=2?'2 CS':'1 CS'}.`:'');
+  if(e.type==='incert')return a+` Avec ${csTxt(e.n)}, tu t’arrêtes aux ${rang(-e.d)} et tu arrondis au-dessus.`;
+  if(e.type==='valeur')return `u = ${fmt(e.Ua)} s’arrête aux ${rang(-e.d)}. Arrondis la valeur à ce rang, au plus proche.`;
+  return a+` Arrondis u au-dessus aux ${rang(-e.d)}, puis la valeur au plus proche, au même rang.`;
+}
+function correction(e){
+  if(e.type==='cs'){return `<ol class="steps">${e.data.map(x=>`<li>${x.sym} = ${N(x.n,x.unit)} : ${csTxt(x.k)}${x.n.s>=1&&x.n.i%10===0?' (le zéro final compte)':''}</li>`).join('')}
+    <li>Donnée la moins précise : ${csTxt(e.nmin)}.</li><li>Calcul : ${e.F.sym} = ${e.F.expr} = ${fmtF(e.r)} ${e.unit}</li>
+    <li>Arrondi à ${csTxt(e.nmin)} : <b>${e.F.sym} = ${fmt(e.R)} ${e.unit}</b></li></ol>`}
+  const {U,Ua,X,Xa,n,d,c,f}=e;const L=[];
+  if(e.type!=='valeur'){
+    if(e.regle)L.push(`u commence par ${f} → ${f<=2?'2 CS (il commence par 1 ou 2)':'1 CS'}.`);
+    L.push(`Nombre de décimales : d = n − 1 − ⌊log u⌋ = ${n} − 1 − (${lg(U)}) = <b>${d}</b> → on s’arrête aux ${rang(-d)}.`);
+    L.push(`Incertitude arrondie <b>au-dessus</b> : ${hl(U,d)} → ${N(Ua,c.unit)}${e.trap?' (la suite est nulle : rien à monter)':''}`);
+  } else L.push(`u = ${N(Ua,c.unit)} s’arrête aux ${rang(-d)}.`);
+  if(e.type!=='incert'){const g=digitAfter(X,d);
+    L.push(`Valeur arrondie <b>au plus proche</b>, au même rang : ${hl(X,d)}, chiffre suivant ${g} ${g>=5?'≥ 5 → on monte':'< 5 → on garde'} → ${N(Xa,c.unit)}`)}
+  const res=e.type==='incert'?`u(${c.sym}) = ${fmt(Ua)} ${c.unit}`:e.type==='valeur'?`${c.sym} = ${fmt(Xa)} ${c.unit}`:`${c.sym} = ${fmt(Xa)} ${c.unit} ± ${fmt(Ua)} ${c.unit}`;
+  return `<ol class="steps">${L.map(x=>`<li>${x}</li>`).join('')}</ol><div class="res">${res}</div>`;
+}
+
+/* ================= déroulement d'une série ================= */
+let G=null;
+function startSeries(mode,L,types){
+  G={mode,L,types:types||LEVELS[L].types,i:0,res:[],stars:0,newLv:0};
+  if(mode==='daily'){const D=S.daily;if(D.date===today()&&!D.done&&D.i>0){G.i=D.i;G.res=D.res||[];G.stars=D.stars||0}else S.daily={date:today(),i:0,res:[],stars:0,done:false,L}}
+  $('#home').classList.add('hidden');$('#play').classList.remove('hidden');
+  next();
+}
+function next(){
+  if(G.i>=10)return endSeries();
+  let e=null;for(let t=0;t<8&&!e;t++)e=gen(pick(G.types),G.L);
+  if(!e){modal(`<h2>Bravo !</h2><p>Tu as épuisé les exemples de ce réglage. Change de niveau ou de type d’exercice.</p><div class="btns"><button class="bigbtn" data-act="home">Accueil</button></div>`);return}
+  G.e=e;G.tries=0;G.hinted=false;G.done=false;renderQ();
+}
+function dots(){$('#dots').innerHTML=Array.from({length:10},(_,k)=>`<i class="${G.res[k]||''}${k===G.i?' cur':''}"></i>`).join('')}
+function renderQ(){
+  const e=G.e,{st,ask}=statement(e);dots();
+  $('#lvBadge').innerHTML=`${LEVELS[G.L].ic}<span class="nm"> ${LEVELS[G.L].name}</span> · ⭐ ${S.stars}`;
+  const inp=(id,lab)=>`<input id="${id}" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="14" aria-label="${lab}">`;
+  let row;
+  if(e.type==='cs')row=`<span>${e.F.sym} =</span>${inp('a1','résultat')}<span class="u">${e.unit}</span>`;
+  else{const {sym,unit}=e.c;
+    if(e.type==='incert')row=`<span>u(${sym}) =</span>${inp('a1','incertitude')}<span class="u">${unit}</span>`;
+    else if(e.type==='valeur')row=`<span>${sym} =</span>${inp('a1','valeur')}<span class="u">${unit}</span>`;
+    else row=`<span class="grp"><span>${sym} =</span>${inp('a1','valeur')}<span class="u">${unit}</span></span><span class="grp"><span>±</span>${inp('a2','incertitude')}<span class="u">${unit}</span></span>`}
+  $('#q').innerHTML=`<span class="kicker">${G.i+1}/10 · ${KICK[e.type]}</span>
+    <div class="stmt">${st}</div><div class="ask">${ask}</div>
+    <div class="ansrow">${row}</div>
+    <div class="acts"><button class="bigbtn" id="btnCheck">Vérifier</button><button class="ghostbtn" id="btnHint">💡 Indice</button></div>
+    <div id="fb"></div>`;
+  $('#btnCheck').onclick=check;$('#btnHint').onclick=showHint;
+  document.querySelectorAll('.ansrow input').forEach((x,k,all)=>x.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();if(k<all.length-1&&!all[k+1].value)all[k+1].focus();else check()}}));
+  setTimeout(()=>{const a=$('#a1');if(a&&matchMedia('(hover:hover)').matches)a.focus()},50);
+}
+function showHint(){if(G.done)return;G.hinted=true;$('#fb').innerHTML=`<div class="fb hint"><h3>Indice</h3><p>${hint(G.e)}</p><p><small>Avec l’indice, pas d’étoile pour cet exercice.</small></p></div>`}
+function check(){
+  if(G.done)return next1();
+  const e=G.e,i1=$('#a1'),i2=$('#a2');
+  const a1=parse(i1.value),a2=i2?parse(i2.value):null;
+  if(!a1||(i2&&!a2)){$('#fb').innerHTML=`<div class="fb hint"><p>Écris un nombre (avec une virgule ou un point).</p></div>`;return}
+  let res=[];
+  if(e.type==='cs')res=[[i1,diagCS(a1,e),'']];
+  else if(e.type==='incert')res=[[i1,diagU(a1,e),'']];
+  else if(e.type==='valeur')res=[[i1,diagX(a1,e),'']];
+  else res=[[i1,diagX(a1,e),'Valeur : '],[i2,diagU(a2,e),'Incertitude : ']];
+  res.forEach(([el,r])=>{el.classList.toggle('good',!!r.ok);el.classList.toggle('bad',!r.ok)});
+  const ok=res.every(r=>r[1].ok);
+  if(ok){
+    const first=G.tries===0&&!G.hinted;G.done=true;G.res[G.i]=first?'ok':'mid';
+    if(first){G.stars++;S.stars++;S.prog[G.L]=(S.prog[G.L]||0)+1}
+    const egg=$('#egg');egg.classList.remove('jump');void egg.offsetWidth;egg.classList.add('jump');
+    $('#fb').innerHTML=`<div class="fb ok"><h3>${first?pick(['Bravo !','Parfait !','Exact !','Bien vu !'])+' ⭐':'C’est juste !'}</h3>${first?'':correction(e)}</div>`;
+    finish(first);
+  }else{
+    G.tries++;res.forEach(([,r])=>{if(!r.ok)S.errs[r.code]=(S.errs[r.code]||0)+1});save();
+    const msgs=res.filter(r=>!r[1].ok).map(([,r,p])=>`<p>${p?'<b>'+p+'</b>':''}${r.msg}</p>`).join('');
+    $('#q').classList.remove('shake');void $('#q').offsetWidth;$('#q').classList.add('shake');
+    if(G.tries<2){$('#fb').innerHTML=`<div class="fb ko"><h3>Pas tout à fait…</h3>${msgs}<p><b>Corrige et vérifie à nouveau.</b></p></div>`}
+    else{G.done=true;G.res[G.i]='ko';$('#fb').innerHTML=`<div class="fb ko"><h3>Voici la correction</h3>${msgs}${correction(e)}</div>`;finish(false)}
+  }
+}
+function finish(first){
+  const t=G.e.type;S.types[t]=S.types[t]||{n:0,ok:0};S.types[t].n++;if(first)S.types[t].ok++;S.total++;
+  SEEN.add(G.e.key);
+  if(G.mode==='daily')Object.assign(S.daily,{i:G.i+1,res:G.res,stars:G.stars});
+  const before=G.unl||unlocked();save();if(unlocked()>before)G.newLv=unlocked();G.unl=unlocked();
+  dots();$('#btnCheck').textContent=G.i>=9?'Terminer ▶':'Suivant ▶';$('#btnHint').classList.add('hidden');
+  setTimeout(()=>$('#btnCheck').focus(),30);
+}
+function next1(){G.i++;next()}
+function endSeries(){
+  const ok=G.res.filter(r=>r==='ok').length;let extra='';
+  if(G.mode==='daily'){S.daily.done=true;const st=S.streak;
+    if(st.last!==today()){st.n=st.last===yesterday()?st.n+1:1;st.last=today();st.best=Math.max(st.best,st.n)}
+    extra=`<p>🔥 Série de jours : <b>${st.n}</b> jour${st.n>1?'s':''} d’affilée${st.n>=st.best&&st.n>1?' (ton record !)':''}. Reviens demain pour la prolonger.</p>`}
+  save();
+  if(G.newLv)extra+=`<p><b>Nouveau niveau débloqué : ${LEVELS[G.newLv].ic} ${LEVELS[G.newLv].name} (${LEVELS[G.newLv].diff}) !</b></p>`;
+  const mot=ok>=9?'Champion de la jungle !':ok>=7?'Très bien !':ok>=5?'C’est en bonne voie.':'Continue, ça va venir.';
+  modal(`<h2>${mot}</h2><div class="big">${ok}/10</div><p style="text-align:center">réussis du premier coup · ⭐ +${G.stars}</p>${extra}
+    <div class="btns">${G.mode==='daily'?'':'<button class="bigbtn" data-act="again">Encore une série</button>'}<button class="${G.mode==='daily'?'bigbtn':'ghostbtn'}" data-act="home">Accueil</button></div>`);
+}
+
+/* ================= accueil ================= */
+let freeTypes=new Set(['incert','valeur','complet','cs']),freeL=1;
+function home(){
+  closeModal();$('#play').classList.add('hidden');$('#home').classList.remove('hidden');G=null;
+  const st=S.streak,alive=st.last===today()||st.last===yesterday(),n=alive?st.n:0,D=S.daily,doneToday=D.date===today()&&D.done;
+  const L=unlocked();
+  $('#daily').innerHTML=`<div class="flame">🔥<b>${n}</b></div><div><h2>Série du jour</h2><p>${doneToday?`Faite aujourd’hui : ${(D.res||[]).filter(r=>r==='ok').length}/10. Reviens demain !`:D.date===today()&&D.i>0?`En cours : ${D.i}/10`:`10 exercices mélangés · niveau ${LEVELS[L].name}`} · record ${st.best} j</p></div>
+    <button class="bigbtn" id="btnDaily" ${doneToday?'disabled':''}>${doneToday?'Terminée ✔':D.date===today()&&D.i>0?'Continuer ▶':'Jouer ▶'}</button>`;
+  $('#btnDaily').onclick=()=>startSeries('daily',S.daily.date===today()&&S.daily.L?S.daily.L:L);
+  $('#levels').innerHTML=LEVELS.slice(1).map((P,k)=>{const l=k+1,p=Math.min(S.prog[l]||0,UNLOCK),lock=l>L;
+    return `<button class="lv" style="--c:${P.c}" data-lv="${l}" ${lock?'disabled':''}>${lock?'<span class="lock">🔒</span>':''}<div class="ic">${P.ic}</div><b>${P.name}</b><small>${P.diff}${l<4?` · ${p}/${UNLOCK} ⭐`:` · ⭐ ${S.prog[4]||0}`}</small>${l<4?`<div class="bar"><i style="width:${p/UNLOCK*100}%"></i></div>`:''}</button>`}).join('');
+  document.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>startSeries('level',+b.dataset.lv));
+  if(freeL>L)freeL=L;
+  $('#freeTypes').innerHTML=Object.entries(TYPES).map(([k,t])=>`<button class="chip${freeTypes.has(k)?' on':''}" data-ft="${k}" aria-pressed="${freeTypes.has(k)}">${freeTypes.has(k)?'✔ ':''}${t}</button>`).join('');
+  $('#freeLv').innerHTML=LEVELS.slice(1).map((P,k)=>`<button class="chip${freeL===k+1?' on':''}" data-fl="${k+1}" ${k+1>L?'disabled':''}>${P.ic} ${P.diff}</button>`).join('');
+  document.querySelectorAll('[data-ft]').forEach(b=>b.onclick=()=>{const k=b.dataset.ft;if(freeTypes.has(k)){if(freeTypes.size>1)freeTypes.delete(k)}else freeTypes.add(k);home()});
+  document.querySelectorAll('[data-fl]').forEach(b=>b.onclick=()=>{freeL=+b.dataset.fl;home()});
+}
+$('#btnFree').onclick=()=>startSeries('free',freeL,[...freeTypes]);
+$('#btnBack').onclick=home;
+
+/* ================= fenêtres ================= */
+function modal(html,cls=''){$('#mbox').className='mbox '+cls;$('#mbox').innerHTML=html;$('#modal').classList.remove('hidden');$('#mbox').scrollTop=0}
+function closeModal(){$('#modal').classList.add('hidden')}
+$('#modal').addEventListener('click',ev=>{
+  if(ev.target.id==='modal'&&!$('#mbox').querySelector('[data-act="home"]'))return closeModal();
+  const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+  if(a==='close')closeModal();if(a==='home')home();
+  if(a==='again'){const g=G;closeModal();startSeries(g.mode,g.L,g.types)}
+  if(a==='reset'&&confirm('Effacer toute ta progression et tes statistiques ?')){localStorage.removeItem(KEY);location.reload()}
+});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape'&&!$('#modal').classList.contains('hidden')&&!$('#mbox').querySelector('[data-act="home"]'))closeModal()});
+
+function showMethod(){modal(`<button class="hbtn x" data-act="close" aria-label="Fermer">✕</button>
+<h2>📖 La méthode complète</h2>
+<p>Un résultat de mesure s’écrit <b>valeur ± incertitude, avec l’unité</b>. L’incertitude dit à partir de quel chiffre on n’est plus sûr : on ne garde rien après.</p>
+<h3>1. Arrondir l’incertitude</h3>
+<p>On garde <b>1 ou 2 chiffres significatifs</b> (CS) et on arrondit <b>toujours au-dessus</b>, pour ne pas faire croire que la mesure est plus précise qu’elle ne l’est.</p>
+<p>Règle pratique : <b>2 CS si l’incertitude commence par 1 ou 2</b>, sinon 1 CS (0,0137 → 0,014 ; 0,052 → 0,06).</p>
+<h3>2. Arrondir la valeur</h3>
+<p>On arrondit <b>au plus proche</b>, au <b>même rang</b> que le dernier chiffre de l’incertitude. Chiffre suivant de 5 à 9 : on monte d’un ; de 0 à 4 : on garde.</p>
+<h3>3. Écrire le résultat</h3>
+<p>U = 12,35 V ± 0,06 V, ou U = 12,35 V avec u(U) = 0,06 V, ou encore 12,29 V ≤ U ≤ 12,41 V.</p>
+<h3>La formule générale</h3>
+<div class="formula">d = n − 1 − ⌊log₁₀ u⌋</div>
+<p>n = nombre de CS gardés pour u, ⌊ ⌋ = partie entière inférieure, d = nombre de décimales à garder (négatif : on arrondit aux dizaines, centaines…).</p>
+<p>Ensuite : u arrondi = ⌈u × 10<sup>d</sup>⌉ / 10<sup>d</sup> (au-dessus) et valeur arrondie = arrondi(x × 10<sup>d</sup>) / 10<sup>d</sup> (au plus proche).</p>
+<table><tr><th>Calcul brut</th><th>u arrondi</th><th>Résultat</th></tr>
+<tr><td>U = 12,347 V ; u = 0,052 V</td><td>0,06 V</td><td>12,35 V ± 0,06 V</td></tr>
+<tr><td>R = 4 712,8 Ω ; u = 38,4 Ω</td><td>40 Ω</td><td>4 710 Ω ± 40 Ω</td></tr>
+<tr><td>I = 0,152 63 A ; u = 0,001 37 A</td><td>0,0014 A</td><td>0,1526 A ± 0,0014 A</td></tr></table>
+<h3>Sans incertitude : les chiffres significatifs</h3>
+<p>Après un calcul (× ou ÷), le résultat garde <b>autant de CS que la donnée la moins précise</b>. Exemple : P = 12,3 V × 0,15 A = 1,845 W → <b>P = 1,8 W</b> (2 CS, comme 0,15).</p>
+<p>Les nombres exacts (le 1 de 1/T, un carré) ne limitent pas la précision.</p>
+<h3>Compter les chiffres significatifs</h3>
+<ul><li>Les zéros du début ne comptent pas : 0,0052 a 2 CS.</li><li>Les zéros à la fin comptent : 2,50 a 3 CS, 2,5 en a 2.</li><li>Les zéros au milieu comptent : 1,05 a 3 CS.</li></ul>
+<h3>Les pièges</h3>
+<ul><li>Recopier tous les chiffres de la calculatrice.</li><li>Arrondir l’incertitude en dessous.</li><li>Arrondir la valeur au-dessus (seule u monte).</li><li>Couper (tronquer) au lieu d’arrondir.</li><li>Arrondir les résultats intermédiaires : on n’arrondit qu’à la fin.</li></ul>
+<div class="btns"><button class="bigbtn" data-act="close">J’ai compris</button></div>`,'method')}
+$('#btnMethod').onclick=$('#btnMethodH').onclick=showMethod;
+
+function showStats(){
+  const T=S.types,tot=Object.values(T).reduce((a,t)=>a+t.n,0),ok=Object.values(T).reduce((a,t)=>a+t.ok,0);
+  const types=Object.entries(TYPES).map(([k,l])=>{const t=T[k]||{n:0,ok:0},p=t.n?Math.round(t.ok/t.n*100):0;
+    return `<div class="srow"><span>${l}</span><div class="bar"><i style="width:${p}%;background:${p>=75?'#2fbf71':p>=50?'#ffcf3a':'#ff8c42'}"></i></div><b>${t.n?p+' %':'–'}</b></div>`}).join('');
+  const errs=Object.entries(S.errs).filter(([k])=>ERR[k]).sort((a,b)=>b[1]-a[1]);
+  const top=errs.slice(0,3);
+  modal(`<button class="hbtn x" data-act="close" aria-label="Fermer">✕</button><h2>📊 Mes statistiques</h2>
+    <p><b>${tot}</b> exercices · <b>${tot?Math.round(ok/tot*100):0} %</b> réussis du premier coup · ⭐ ${S.stars} · 🔥 record ${S.streak.best} j</p>
+    <h3>Réussite par type</h3>${types}
+    <h3>Mes erreurs les plus fréquentes</h3>
+    ${errs.length?`<table>${errs.map(([k,v])=>`<tr><td>${ERR[k][0]}</td><td><b>${v}</b></td></tr>`).join('')}</table>`:'<p>Aucune erreur pour l’instant.</p>'}
+    ${top.length?`<p>À retravailler en priorité : <b>${top.map(([k])=>ERR[k][0].toLowerCase()).join(', ')}</b>.</p>`:''}
+    <p><small>Ces statistiques restent sur cet appareil.</small></p>
+    <div class="btns">${top.length?`<button class="bigbtn" data-act="close" id="btnWork">S’entraîner sur ce point ▶</button>`:''}<button class="ghostbtn" data-act="reset">Tout effacer</button></div>`);
+  const w=$('#btnWork');if(w)w.addEventListener('click',()=>{const t=ERR[top[0][0]][1];startSeries('free',unlocked(),[t])});
+}
+$('#btnStats').onclick=showStats;
+
+/* ================= boîte à idées (vers Notion, comme Isole x !) ================= */
+(function(){
+  const URL_F='https://isole-x.netlify.app/.netlify/functions/idees',JEU='Arrondis';
+  const TY=[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Bug'],['Autre','Autre']];
+  let type='Fonctionnalité',brouillon='';
+  function ouvrir(){
+    const ecran=G&&G.e?`exercice ${KICK[G.e.type]} · ${LEVELS[G.L].name}`:'accueil';
+    modal(`<button class="hbtn x" data-act="close" aria-label="Fermer">✕</button><h2>💡 Boîte à idées</h2>
+      <p>Une idée pour améliorer l’appli, un exercice bizarre, un bug ? Écris-le ici : <b>c’est anonyme</b>, ton nom n’est pas envoyé.</p>
+      <div class="row">${TY.map(([v,l])=>`<button class="chip${v===type?' on':''}" data-it="${v}">${l}</button>`).join('')}</div>
+      <textarea id="iTxt" maxlength="600" placeholder="Mon idée : …">${esc(brouillon)}</textarea>
+      <input class="isite" id="iSite" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="icount" id="iCount">${brouillon.length}/600</div><p class="imsg" id="iMsg"></p>
+      <div class="btns"><button class="bigbtn" id="iSend">Envoyer</button><button class="ghostbtn" data-act="close">Fermer</button></div>`,'ideebox');
+    const t=$('#iTxt'),m=$('#iMsg'),b=$('#iSend');
+    t.oninput=()=>{brouillon=t.value;$('#iCount').textContent=t.value.length+'/600'};
+    document.querySelectorAll('[data-it]').forEach(c=>c.onclick=()=>{type=c.dataset.it;document.querySelectorAll('[data-it]').forEach(x=>x.classList.toggle('on',x===c))});
+    b.onclick=async()=>{const texte=t.value.trim();if(texte.length<5){m.textContent='Écris au moins quelques mots.';return}
+      b.disabled=true;m.textContent='Envoi…';
+      try{const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte,type,jeu:JEU,ecran,site:$('#iSite').value})});
+        const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Erreur');
+        brouillon='';t.value='';$('#iCount').textContent='0/600';m.textContent='Merci, ton idée a bien été envoyée.';b.textContent='Envoyer une autre idée';
+      }catch(e){m.textContent='⚠️ '+(navigator.onLine===false?'Pas de connexion Internet : ton texte est gardé, réessaie plus tard.':(e.message&&e.message!=='Failed to fetch'?e.message:'Envoi impossible pour le moment, réessaie plus tard.'))}
+      b.disabled=false};
+    setTimeout(()=>t.focus(),50);
+  }
+  $('#btnIdees').onclick=$('#btnIdeesH').onclick=ouvrir;
+})();
+
+home();
+</script>
+</body>
+</html>
