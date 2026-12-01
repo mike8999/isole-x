@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system
 h1{font:700 clamp(28px,4vw,42px)/1.05 'Barlow Condensed',Barlow,sans-serif;margin:0 0 6px;text-wrap:balance}
 .lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
 .scope{background:var(--scr);border-radius:14px;padding:10px;box-shadow:0 10px 30px -18px #000,inset 0 0 0 1px #24352e}
-.fig{position:relative;height:clamp(440px,52vh,640px)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;height:clamp(440px,52vh,640px)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
 .bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#cfe0d7;font-size:14px;padding:8px 6px 2px}
 .bar b{font-weight:600}.k1{color:var(--c1)}.k2{color:var(--c2)}.ks{color:var(--cs)}
 .verdict{font:700 22px/1.2 'Barlow Condensed',sans-serif;color:#fff;margin-left:auto}
@@ -107,6 +107,8 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
   <div class="row"><label for="ph">Déphasage φ</label><input id="ph" type="range" min="-180" max="180" step="5" value="60"><output id="oph"></output></div>
   <div class="row"><label for="fr">Fréquence f</label><input id="fr" type="range" min="0" max="3" step="0.01" value="1.699"><output id="ofr"></output></div>
   <div class="row"><label for="sp">Vitesse anim.</label><input id="sp" type="range" min="0.02" max="1" step="0.01" value="0.25"><output id="osp"></output></div>
+  <div class="row"><label for="ec">Épaisseur courbes</label><input id="ec" type="range" min="-20" max="20" step="5" value="0"><output id="oec"></output></div>
+  <div class="row"><label for="ev">Épaisseur vecteurs</label><input id="ev" type="range" min="-20" max="20" step="5" value="0"><output id="oev"></output></div>
   <div class="btns" id="pre">
    <button data-p="0">En phase</button><button data-p="45">Avance 45°</button><button data-p="90">Quadrature avance</button>
    <button data-p="-90">Quadrature retard</button><button data-p="180">Opposition</button><button data-p="-30">Retard 30°</button>
@@ -133,6 +135,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
    <label><input type="checkbox" id="kSum"> Somme u₁ + u₂</label>
    <label><input type="checkbox" id="kXY"> Mode XY (Lissajous)</label>
    <label><input type="checkbox" id="kEff"> Vecteurs en valeurs efficaces</label>
+   <label><input type="checkbox" id="kPV" checked> Projection sur l'axe vertical</label>
   </div>
   <div class="btns"><button id="play">Pause</button><button id="step">Pas à pas +15°</button><button id="zero">Revenir à t = 0</button></div>
  </div>
@@ -174,7 +177,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),cx=cv.getContext('2d');
-const S={form:'sin',al:.5,U1:6,U2:4,phi:60,f:50,speed:.25,p:0,run:true,mode:'libre',quiz:null,score:[0,0]};
+const S={kc:1,kv:1,dtA:1,g:null,form:'sin',al:.5,U1:6,U2:4,phi:60,f:50,speed:.25,p:0,run:true,mode:'libre',quiz:null,score:[0,0]};
 const C1='#f2c200',C2='#27c6e0',CS='#ff5aa8',GR='rgba(120,200,160,.16)',GR2='rgba(120,200,160,.38)',TX='#cfe0d7';
 const wv=x=>{const fr=((x/(2*Math.PI))%1+1)%1;return S.form==='rect'?(fr<S.al?1:-1):S.form==='scie'?2*((fr+.5)%1)-1:Math.sin(x)};
 const fmtN=(x,d=2)=>(+x.toPrecision(3)).toLocaleString('fr-FR',{maximumFractionDigits:d});
@@ -240,8 +243,25 @@ function upd(){
 function setForm(f){S.form=f;document.querySelectorAll('#forms button').forEach(b=>b.classList.toggle('on',b.dataset.f===f))}
 $('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setForm(b.dataset.f);upd()});
 $('al').addEventListener('input',()=>{S.al=+$('al').value/100;upd()});
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+' %';
+['ec','ev'].forEach(id=>$(id).addEventListener('input',()=>{const v=+$(id).value;S[id==='ec'?'kc':'kv']=1+v/100;$('o'+id).textContent=pct(v)}));
+$('oec').textContent=$('oev').textContent='0 %';
+/* déplacement de la mesure de Δt à la souris ou au doigt */
+let drag=null;
+const posX=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+const toP=x=>(x-S.g.x0)/(S.g.x1-S.g.x0)*2;
+function cible(x,y){const g=S.g;if(!g||y<g.y0-10||y>g.y1+10)return null;
+ if(Math.abs(x-g.xb)<12&&S.mode==='libre')return 'b';
+ if(Math.abs(x-g.xa)<12||(x>Math.min(g.xa,g.xb)-6&&x<Math.max(g.xa,g.xb)+6&&Math.abs(y-g.yy)<18))return 'a';return null}
+cv.addEventListener('pointerdown',e=>{const [x,y]=posX(e),c=cible(x,y);if(!c)return;drag={c,d:S.dtA-toP(x)};cv.setPointerCapture(e.pointerId);e.preventDefault()});
+cv.addEventListener('pointermove',e=>{const [x,y]=posX(e);
+ if(!drag){cv.style.cursor=cible(x,y)?'ew-resize':'';return}
+ const p=toP(x);
+ if(drag.c==='a'){let a=p+drag.d;const r=Math.round(a);if(Math.abs(a-r)<.03)a=r;S.dtA=a}
+ else{let f=Math.round((S.dtA-p)*360);f=Math.max(-180,Math.min(180,f));if(Math.abs(f)%15<=2||Math.abs(f)%15>=13)f=Math.round(f/15)*15;S.phi=f;$('ph').value=f;upd()}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drag=null));
 ['u1','u2','ph','fr','sp','rr','cc','ll','ct'].forEach(id=>$(id).addEventListener('input',()=>{readInputs();upd()}));
-['kRot','kProj','kDt','kSum','kXY','kEff'].forEach(id=>$(id).addEventListener('change',upd));
+['kRot','kProj','kDt','kSum','kXY','kEff','kPV'].forEach(id=>$(id).addEventListener('change',upd));
 $('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode('libre');S.phi=+b.dataset.p;syncInputs();upd()});
 function setMode(m){S.mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
  $('circ').classList.toggle('on',m==='circuit');$('quiz').classList.toggle('on',m==='defi');
@@ -255,7 +275,7 @@ $('step').onclick=()=>{S.run=false;$('play').textContent='Lecture';S.p=(S.p+1/24
 $('zero').onclick=()=>{S.p=0};
 
 /* ---------- dessin ---------- */
-function arrow(x0,y0,x1,y1,col,w=3){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0),h=Math.min(12,L*.35);
+function arrow(x0,y0,x1,y1,col,w=3){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0),h=Math.min(Math.max(8,12*w/3.2),L*.35);
  cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1-h*.7*Math.cos(a),y1-h*.7*Math.sin(a));cx.stroke();
  cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));cx.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));cx.closePath();cx.fill()}
 function txt(s,x,y,col=TX,al='left',sz=14,wt=600){cx.fillStyle=col;cx.font=wt+' '+sz+'px Barlow,sans-serif';cx.textAlign=al;cx.textBaseline='middle';cx.fillText(s,x,y)}
@@ -264,7 +284,7 @@ function dash(x0,y0,x1,y1,col,d=[4,4]){cx.save();cx.setLineDash(d);cx.strokeStyl
 function draw(){
  const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
- cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);S.g=null;
  const narrow=W<600,rot=$('kRot').checked,eff=$('kEff').checked,sum=$('kSum').checked,xy=$('kXY').checked;
  const ph=S.phi*Math.PI/180,th=rot?2*Math.PI*S.p:0;
  const Us=Math.sqrt(S.U1**2+S.U2**2+2*S.U1*S.U2*Math.cos(ph)),phs=Math.atan2(S.U2*Math.sin(ph),S.U1+S.U2*Math.cos(ph));
@@ -291,10 +311,14 @@ function draw(){
   const am=a1+ph/2;txt('φ',fcx+(r+12)*Math.cos(am),fcy-(r+12)*Math.sin(am),'#fff','center',16,700)}
  if(sum&&sinF){const vs=[fcx+Us*k*Rf*Math.cos(th+phs),fcy-Us*k*Rf*Math.sin(th+phs)];
   dash(v1[0],v1[1],v1[0]+v2[0]-fcx,v1[1]+v2[1]-fcy,C2);dash(v2[0],v2[1],vs[0],vs[1],C1);arrow(fcx,fcy,vs[0],vs[1],CS,3)}
- arrow(fcx,fcy,v1[0],v1[1],C1,3.2);arrow(fcx,fcy,v2[0],v2[1],C2,3.2);cx.globalAlpha=1;
+ arrow(fcx,fcy,v1[0],v1[1],C1,3.2*S.kv);arrow(fcx,fcy,v2[0],v2[1],C2,3.2*S.kv);cx.globalAlpha=1;
+ if(sinF&&$('kPV').checked){const e=eff?'':'max';
+  [[v1,C1,-1,'U₁'+e+'·sin(ωt)'],[v2,C2,1,'U₂'+e+'·sin(ωt + φ)']].forEach(([v,c,sd,lb])=>{
+   dash(v[0],v[1],fcx,v[1],c,[3,3]);cx.strokeStyle=c;cx.lineWidth=5*S.kv;cx.lineCap='round';cx.beginPath();cx.moveTo(fcx+sd*4,fcy);cx.lineTo(fcx+sd*4,v[1]);cx.stroke();cx.lineCap='butt';
+   if(Math.abs(v[1]-fcy)>4){cx.fillStyle='rgba(11,20,17,.75)';cx.font='700 13px Barlow,sans-serif';const w=cx.measureText(lb).width+8,lx=sd<0?fcx-12-w:fcx+12;cx.fillRect(lx,v[1]-10,w,20);txt(lb,lx+4,v[1],c,'left',13,700)}})}
  if(!sinF){txt('Fresnel : signaux sinusoïdaux seulement',fcx,F.y+F.h-34,'#fff','center',14,700);txt('(ici, vecteurs du fondamental)',fcx,F.y+F.h-16,TX,'center',12,500)}
- txt(eff?'U₁':'U₁max',v1[0]+(v1[0]>fcx?6:-6),v1[1]-10,C1,v1[0]>fcx?'left':'right',13);
- txt(eff?'U₂':'U₂max',v2[0]+(v2[0]>fcx?6:-6),v2[1]-10,C2,v2[0]>fcx?'left':'right',13);
+ if(!(sinF&&$('kPV').checked&&Math.abs(v1[0]-fcx)<70))txt(eff?'U₁':'U₁max',v1[0]+(v1[0]>fcx?6:-6),v1[1]-10,C1,v1[0]>fcx?'left':'right',13);
+ if(!(sinF&&$('kPV').checked&&Math.abs(v2[0]-fcx)<70))txt(eff?'U₂':'U₂max',v2[0]+(v2[0]>fcx?6:-6),v2[1]-10,C2,v2[0]>fcx?'left':'right',13);
  // rotation sens
  if(rot){cx.strokeStyle='rgba(207,224,215,.5)';cx.lineWidth=1.2;const rr=Vm*Rf+12;cx.beginPath();cx.arc(fcx,fcy,rr,-.25,-.75,true);cx.stroke();arrow(fcx+rr*Math.cos(.7),fcy-rr*Math.sin(.7),fcx+rr*Math.cos(.76),fcy-rr*Math.sin(.76),'rgba(207,224,215,.7)',1.2);txt('ω',fcx+(rr+10)*Math.cos(.5),fcy-(rr+10)*Math.sin(.5),TX,'center',13)}
 
@@ -319,17 +343,21 @@ function draw(){
  for(let i=0;i<=48;i++){const X=x0+(x1-x0)*i/48;cx.beginPath();cx.moveTo(X,tcy-3);cx.lineTo(X,tcy+3);cx.stroke()}
  txt(fmtN(vdiv)+' V/div · '+fmtT(1/S.f/6)+'/div',x1-4,y1-10,'rgba(207,224,215,.75)','right',12,500);
  const pc=S.p%2,curves=[[t=>S.U1*wv(t),C1],[t=>S.U2*wv(t+ph),C2]];if(sum)curves.push([sinF?t=>Us*Math.sin(t+phs):t=>S.U1*wv(t)+S.U2*wv(t+ph),CS]);
- curves.forEach(([fn,col])=>{for(const [lim,al,lw] of [[2,.28,1.6],[pc,1,2.6]]){cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;cx.beginPath();
+ curves.forEach(([fn,col])=>{for(const [lim,al,lw] of [[2,.28,1.6],[pc,1,2.6]]){cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw*S.kc;cx.beginPath();
   const n=Math.max(2,Math.ceil(lim*(sinF?180:720)));for(let i=0;i<=n;i++){const p=lim*i/n,X=xp(p),Y=yv(fn(2*Math.PI*p));i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke()}cx.globalAlpha=1});
  // projections
  const tt=2*Math.PI*pc,pts=curves.map(([fn,col])=>[xp(pc),yv(fn(tt)),col]);
  if(sinF&&rot&&!narrow&&$('kProj').checked&&!eff){dash(v1[0],v1[1],pts[0][0],pts[0][1],C1);dash(v2[0],v2[1],pts[1][0],pts[1][1],C2);
   if(sum)dash(fcx+Us*Rf*Math.cos(th+phs),fcy-Us*Rf*Math.sin(th+phs),pts[2][0],pts[2][1],CS)}
- pts.forEach(([X,Y,c])=>{cx.fillStyle=c;cx.beginPath();cx.arc(X,Y,5,0,7);cx.fill()});
+ pts.forEach(([X,Y,c])=>{cx.fillStyle=c;cx.beginPath();cx.arc(X,Y,5*S.kc,0,7);cx.fill()});
  // delta t
  if($('kDt').checked&&!(S.mode==='defi'&&S.quiz&&!S.quiz.done)&&Math.abs(S.phi)>.5){
-  const pa=1,pb=1-S.phi/360,xa=xp(pa),xb=xp(pb),yy=tcy+Math.min(S.U1,S.U2)*Rt*.55+10;
-  dash(xa,y0,xa,y1,C1,[2,4]);dash(xb,y0,xb,y1,C2,[2,4]);
+  const q=S.phi/360;S.dtA=Math.max(Math.max(0,q),Math.min(Math.min(2,2+q),S.dtA));
+  const pa=S.dtA,pb=pa-q,xa=xp(pa),xb=xp(pb),yy=tcy+Math.min(S.U1,S.U2)*Rt*.55+10;
+  S.g={x0,x1,y0,y1,xa,xb,yy};
+  dash(xa,y0,xa,y1,C1,[5,3]);dash(xb,y0,xb,y1,C2,[5,3]);
+  [[xa,C1],[xb,C2]].forEach(([x,c])=>{cx.fillStyle=c;cx.beginPath();cx.roundRect?cx.roundRect(x-5,y1-22,10,18,3):cx.rect(x-5,y1-22,10,18);cx.fill()});
+  txt('glisser pour déplacer',(xa+xb)/2,yy+30,'rgba(207,224,215,.6)','center',11,500);
   arrow((xa+xb)/2,yy,xa,yy,'#fff',1.6);arrow((xa+xb)/2,yy,xb,yy,'#fff',1.6);
   txt('Δt',(xa+xb)/2,yy+14,'#fff','center',15,700);
   txt('T',(xp(0)+xp(1))/2,y0+12,'rgba(255,255,255,.8)','center',13,700);
