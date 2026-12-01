@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Déphasage et Fresnel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: banc de mesure de labo, précis et calme, pour la classe
+   IDEA: l'écran d'un oscilloscope à deux voies posé à côté du diagramme de Fresnel
+   PICTURE: vecteurs tournants dont les projections tracent les sinusoïdes en direct
+   COLOUR and TYPE: écran vert nuit, voie 1 jaune, voie 2 cyan, somme magenta ; Barlow
+   LAYOUT: titre court, écran en haut, réglages dessous, puis l'essentiel à retenir */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f4,#0f1312);--ink:light-dark(#14201b,#e6ece8);--mut:light-dark(#56645d,#9fb0a7);--card:light-dark(#ffffff,#18201d);--line:light-dark(#d8ddd8,#2a3531);--scr:#0b1411;--c1:#f2c200;--c2:#27c6e0;--cs:#ff5aa8;--acc:light-dark(#0b7a55,#3fd49a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(14px,2vw,28px) clamp(10px,1.5vw,24px)}
+.wrap{max-width:none;margin:0}
+h1{font:700 clamp(28px,4vw,42px)/1.05 'Barlow Condensed',Barlow,sans-serif;margin:0 0 6px;text-wrap:balance}
+.lead{color:var(--mut);margin:0 0 16px;max-width:70ch}
+.scope{background:var(--scr);border-radius:14px;padding:10px;box-shadow:0 10px 30px -18px #000,inset 0 0 0 1px #24352e}
+.fig{position:relative;height:clamp(440px,52vh,640px)}.fig>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}
+.bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#cfe0d7;font-size:14px;padding:8px 6px 2px}
+.bar b{font-weight:600}.k1{color:var(--c1)}.k2{color:var(--c2)}.ks{color:var(--cs)}
+.verdict{font:700 22px/1.2 'Barlow Condensed',sans-serif;color:#fff;margin-left:auto}
+[hidden]{display:none!important}
+.rowf{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}.rowf .seg button{flex:1 1 auto}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:16px;align-items:start}
+.sim{display:grid;gap:12px}
+.resbar .res{grid-template-columns:repeat(6,minmax(0,1fr))}.resbar .res div{padding:8px}
+@media(max-width:760px){.resbar .res{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.resbar .res{grid-template-columns:repeat(2,minmax(0,1fr))}}.resbar p{margin:8px 0 0}
+.boxf{display:inline-block;margin:6px 0 4px;padding:10px 12px;border:3px solid var(--acc);border-radius:10px;max-width:100%;font:400 clamp(20px,1.8vw,24px)/1.1 'Cambria Math',Cambria,serif;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card h2{font:700 20px/1.2 'Barlow Condensed',sans-serif;margin:0 0 10px}
+.row{display:grid;grid-template-columns:7.8em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:6px 0}
+.row label{font-weight:500}.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button,select{font:500 15px Barlow,sans-serif;min-height:40px;padding:6px 12px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--acc)}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#08130e)}
+.chk{display:flex;flex-wrap:wrap;gap:6px 16px;margin:8px 0}.chk label{display:flex;gap:6px;align-items:center;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--acc)}
+.res{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.res div{border:1px solid var(--line);border-radius:9px;padding:8px 10px}.res span{display:block;color:var(--mut);font-size:13px}
+.res strong{font:700 22px/1.2 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
+.f{font-family:'Cambria Math',Cambria,serif;font-size:17px}
+.hide{filter:blur(7px);user-select:none}
+#quiz{display:none;margin-top:10px;padding:12px;border-radius:10px;background:light-dark(#eef7f2,#13241d)}
+#quiz.on{display:block}#qfb{font-weight:600;min-height:1.5em}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
+.learn p{margin:6px 0;color:var(--ink)}.learn .card{border-top:4px solid var(--line)}
+.small{font-size:13px;color:var(--mut)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.circ{display:none}.circ.on{display:block}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.fig{height:620px}.row{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.verdict{margin-left:0;width:100%}}
+.top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.ov{position:fixed;inset:0;background:rgba(10,16,14,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.ov.open{display:flex}
+.ov .card{width:min(520px,100%);display:grid;gap:10px}.ov textarea{font:16px Barlow,sans-serif;min-height:120px;padding:10px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.isite{position:absolute;left:-9999px}.msg.ok{color:var(--acc)}.msg.err{color:#d0453a}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<section class="band"><div class="wrap">
+<div class="top"><h1>Déphasage entre deux tensions</h1><button id="bIdee">Boîte à idées</button></div>
+<p class="lead">Chaque tension sinusoïdale est un vecteur qui tourne à la vitesse ω. Sa projection verticale trace la courbe vue à l'oscilloscope. L'angle entre les deux vecteurs ne change jamais : c'est le déphasage φ.</p>
+
+<div class="main">
+ <div class="sim">
+<div class="scope">
+ <div class="fig"><canvas id="cv" aria-label="Diagramme de Fresnel et oscillogramme des deux tensions"></canvas></div>
+ <div class="bar">
+  <span><b class="k1">u₁</b> = <span id="e1"></span></span>
+  <span><b class="k2">u₂</b> = <span id="e2"></span></span>
+  <span id="dv"></span>
+  <span class="verdict" id="verd"></span>
+ </div>
+</div>
+ <div class="card resbar">
+  <div class="res">
+   <div><span>Déphasage φ</span><strong id="rphd" class="hv"></strong></div>
+   <div><span>En radians</span><strong id="rphr" class="hv"></strong></div>
+   <div><span>Période T = 1/f</span><strong id="rT"></strong></div>
+   <div><span>Décalage Δt</span><strong id="rdt" class="hv"></strong></div>
+   <div><span>Pulsation ω = 2πf</span><strong id="rw"></strong></div>
+   <div><span>U₁ eff ; U₂ eff</span><strong id="reff"></strong></div>
+  </div>
+  <p class="small" id="sumtxt"></p>
+  <p class="small">Convention : φ = φ₂ − φ₁ avec u₁ prise comme origine des phases (φ₁ = 0). φ &gt; 0 : u₂ en avance ; φ &lt; 0 : u₂ en retard.</p>
+ </div>
+ </div>
+ <div class="card">
+  <h2>Réglages</h2>
+  <div class="btns" id="modes">
+   <button data-m="libre" class="on">Réglage libre</button>
+   <button data-m="circuit">Circuit RC / RL</button>
+   <button data-m="defi">Défi élève</button>
+  </div>
+  <div class="row rowf"><span>Forme du signal</span><div class="seg" id="forms"><button data-f="sin" class="on">Sinus</button><button data-f="rect">Rectangulaire</button><button data-f="scie">Dent de scie</button></div></div>
+  <div class="row" id="rowA" hidden><label for="al">Rapport cyclique α</label><input id="al" type="range" min="10" max="90" step="5" value="50"><output id="oal"></output></div>
+  <div class="row"><label for="u1">U₁ max</label><input id="u1" type="range" min="1" max="10" step="0.5" value="6"><output id="ou1"></output></div>
+  <div class="row"><label for="u2">U₂ max</label><input id="u2" type="range" min="1" max="10" step="0.5" value="4"><output id="ou2"></output></div>
+  <div class="row"><label for="ph">Déphasage φ</label><input id="ph" type="range" min="-180" max="180" step="5" value="60"><output id="oph"></output></div>
+  <div class="row"><label for="fr">Fréquence f</label><input id="fr" type="range" min="0" max="3" step="0.01" value="1.699"><output id="ofr"></output></div>
+  <div class="row"><label for="sp">Vitesse anim.</label><input id="sp" type="range" min="0.02" max="1" step="0.01" value="0.25"><output id="osp"></output></div>
+  <div class="row"><label for="ec">Épaisseur courbes</label><input id="ec" type="range" min="-20" max="20" step="5" value="0"><output id="oec"></output></div>
+  <div class="row"><label for="ev">Épaisseur vecteurs</label><input id="ev" type="range" min="-20" max="20" step="5" value="0"><output id="oev"></output></div>
+  <div class="btns" id="pre">
+   <button data-p="0">En phase</button><button data-p="45">Avance 45°</button><button data-p="90">Quadrature avance</button>
+   <button data-p="-90">Quadrature retard</button><button data-p="180">Opposition</button><button data-p="-30">Retard 30°</button>
+  </div>
+  <div class="circ" id="circ">
+   <div class="row"><label for="ct">Montage</label><select id="ct">
+    <option value="rcC">RC série, sortie u_C</option><option value="rcR">RC série, sortie u_R</option>
+    <option value="rlR">RL série, sortie u_R</option><option value="rlL">RL série, sortie u_L</option></select><span></span></div>
+   <div class="row"><label for="rr">R</label><input id="rr" type="range" min="1" max="4" step="0.01" value="3"><output id="orr"></output></div>
+   <div class="row" id="rowC"><label for="cc">C</label><input id="cc" type="range" min="-3" max="2" step="0.01" value="-1"><output id="occ"></output></div>
+   <div class="row" id="rowL"><label for="ll">L</label><input id="ll" type="range" min="-1" max="3" step="0.01" value="1.5"><output id="oll"></output></div>
+   <p class="small" id="cinfo"></p>
+  </div>
+  <div id="quiz">
+   <p style="margin:0 0 6px"><b>Mesure le déphasage de u₂ par rapport à u₁</b> sur l'écran (grille : <span id="qdiv"></span>). Puis choisis ta réponse.</p>
+   <div class="btns" id="qch"></div>
+   <div id="qfb"></div>
+   <div class="btns"><button id="qnew">Nouveau défi</button><span class="small" id="qsc" style="align-self:center"></span></div>
+  </div>
+  <div class="chk">
+   <label><input type="checkbox" id="kRot" checked> Vecteurs tournants</label>
+   <label><input type="checkbox" id="kProj" checked> Projections</label>
+   <label><input type="checkbox" id="kDt" checked> Mesure de Δt</label>
+   <label><input type="checkbox" id="kSum"> Somme u₁ + u₂</label>
+   <label><input type="checkbox" id="kXY"> Mode XY (Lissajous)</label>
+   <label><input type="checkbox" id="kEff"> Vecteurs en valeurs efficaces</label>
+   <label><input type="checkbox" id="kPV" checked> Projection sur l'axe vertical</label>
+  </div>
+  <div class="btns"><button id="play">Pause</button><button id="step">Pas à pas +15°</button><button id="zero">Revenir à t = 0</button></div>
+ </div>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2 style="font:700 28px/1.1 'Barlow Condensed',sans-serif;margin:0 0 12px">À retenir</h2>
+<div class="learn">
+ <div class="card" style="border-top-color:var(--acc)"><h2>Déphasage et décalage temporel</h2>
+  <div class="boxf">φ = 360° × Δt⁄T</div>
+  <p class="small">φ en degrés, Δt et T dans la même unité.</p></div>
+ <div class="card" style="border-top-color:var(--c1)"><h2>Une sinusoïde = un vecteur</h2>
+  <p class="f">u(t) = U<sub>max</sub> · sin(ωt + φ)</p>
+  <p>Le vecteur de Fresnel a pour longueur U<sub>max</sub> (ou U<sub>eff</sub>) et fait l'angle φ avec l'axe d'origine des phases. Il tourne dans le sens trigonométrique.</p></div>
+ <div class="card" style="border-top-color:var(--c2)"><h2>Mesurer φ à l'oscilloscope</h2>
+  <p class="f">|φ| = 360° × Δt / T</p>
+  <p>Mesurer Δt entre deux passages par zéro dans le même sens (fronts montants), puis la période T. Prendre Δt le plus petit possible : |φ| ≤ 180°.</p></div>
+ <div class="card" style="border-top-color:var(--acc)"><h2>Avance ou retard ?</h2>
+  <p>La tension qui passe <b>la première</b> par zéro en montant est <b>en avance</b>. Sur Fresnel, le vecteur en avance est « devant » dans le sens de rotation. Avec des créneaux, on compare les fronts montants.</p>
+  <p>0° : en phase · ±90° : quadrature · 180° : opposition.</p></div>
+ <div class="card" style="border-top-color:var(--cs)"><h2>Additionner deux tensions</h2>
+  <p>On additionne les vecteurs, pas les valeurs maximales :</p>
+  <p class="f">U² = U₁² + U₂² + 2·U₁·U₂·cos φ</p>
+  <p>C'est la loi des mailles en alternatif (montages RC, RL, RLC).</p></div>
+</div>
+</div></section>
+
+<div class="ov" id="ovIdee" role="dialog" aria-label="Boîte à idées"><div class="card">
+ <h2>Boîte à idées</h2>
+ <p class="small" style="margin:0">Une idée pour améliorer la page, un bug ? C'est anonyme : ton nom n'est pas envoyé.</p>
+ <div class="chk" id="iTypes"></div>
+ <textarea id="ideeTxt" maxlength="600" placeholder="Mon idée : …"></textarea>
+ <input class="isite" id="ideeSite" tabindex="-1" autocomplete="off" aria-hidden="true">
+ <p class="msg small" id="ideeMsg" style="margin:0"></p>
+ <div class="btns"><button id="ideeSend" class="on">Envoyer</button><button id="ideeClose">Fermer</button></div>
+</div></div>
+<script>
+{
+const $=id=>document.getElementById(id);
+const cv=$('cv'),cx=cv.getContext('2d');
+const S={kc:1,kv:1,dtA:1,g:null,form:'sin',al:.5,U1:6,U2:4,phi:60,f:50,speed:.25,p:0,run:true,mode:'libre',quiz:null,score:[0,0]};
+const C1='#f2c200',C2='#27c6e0',CS='#ff5aa8',GR='rgba(120,200,160,.16)',GR2='rgba(120,200,160,.38)',TX='#cfe0d7';
+const wv=x=>{const fr=((x/(2*Math.PI))%1+1)%1;return S.form==='rect'?(fr<S.al?1:-1):S.form==='scie'?2*((fr+.5)%1)-1:Math.sin(x)};
+const fmtN=(x,d=2)=>(+x.toPrecision(3)).toLocaleString('fr-FR',{maximumFractionDigits:d});
+function fmtT(s){return s>=1?fmtN(s)+' s':s>=1e-3?fmtN(s*1e3)+' ms':fmtN(s*1e6)+' µs'}
+function fmtF(f){return f>=1000?fmtN(f/1000)+' kHz':fmtN(f)+' Hz'}
+function radTxt(d){if(d===0)return '0';const r=d/180;for(let q=1;q<=12;q++){const n=r*q;if(Math.abs(n-Math.round(n))<1e-6){const N=Math.round(n),s=N<0?'−':'';const a=Math.abs(N);return s+(a===1?'':a)+'π'+(q>1?'/'+q:'')}}return fmtN(d*Math.PI/180)+' rad'}
+function nice(v){const e=10**Math.floor(Math.log10(v)),m=v/e;return (m<=1?1:m<=2?2:m<=5?5:10)*e}
+function verdict(p){const a=Math.abs(p);if(a<1e-9)return 'u₂ et u₁ en phase';if(Math.abs(a-180)<1e-9)return 'Opposition de phase';if(Math.abs(a-90)<1e-9)return 'Quadrature '+(p>0?'avance':'retard');return 'u₂ en '+(p>0?'avance':'retard')+' de '+fmtN(a)+'° sur u₁'}
+
+/* ---------- circuit ---------- */
+function circuit(){
+ const R=10**+$('rr').value,Cf=10**+$('cc').value*1e-6,L=10**+$('ll').value*1e-3,w=2*Math.PI*S.f,t=$('ct').value;
+ $('orr').textContent=R>=1000?fmtN(R/1000)+' kΩ':fmtN(R)+' Ω';$('occ').textContent=fmtN(Cf*1e6)+' µF';$('oll').textContent=fmtN(L*1e3)+' mH';
+ const rc=t.startsWith('rc');$('rowC').style.display=rc?'':'none';$('rowL').style.display=rc?'none':'';
+ let x,ph,fc;
+ if(rc){x=R*Cf*w;fc=1/(2*Math.PI*R*Cf);ph=t==='rcC'?-Math.atan(x):Math.PI/2-Math.atan(x);S.U2=S.U1*(t==='rcC'?1/Math.hypot(1,x):x/Math.hypot(1,x))}
+ else{x=L*w/R;fc=R/(2*Math.PI*L);ph=t==='rlR'?-Math.atan(x):Math.PI/2-Math.atan(x);S.U2=S.U1*(t==='rlR'?1/Math.hypot(1,x):x/Math.hypot(1,x))}
+ S.phi=ph*180/Math.PI;
+ $('cinfo').textContent='u₁ = tension d’entrée (générateur), u₂ = tension de sortie. Fréquence de coupure fc = '+fmtF(fc)+' : à f = fc, |φ| = 45°. Fais varier f pour voir φ évoluer.';
+}
+
+/* ---------- défi ---------- */
+function newQuiz(){
+ const vals=[];for(let a=-165;a<=180;a+=15)if(a)vals.push(a);
+ const phi=vals[Math.floor(Math.random()*vals.length)];
+ S.phi=phi;S.U1=[4,5,6,8][Math.floor(Math.random()*4)];S.U2=[2,3,4,5,6,7][Math.floor(Math.random()*6)];
+ S.f=[50,100,200,1000][Math.floor(Math.random()*4)];
+ const opts=new Set([phi]);const cand=[-phi,phi+30,phi-30,phi+15,phi-15,180-phi].map(a=>((a+540)%360)-180).map(a=>a===-180?180:a).filter(a=>a!==phi&&a!==0);
+ while(opts.size<4&&cand.length)opts.add(cand.splice(Math.floor(Math.random()*cand.length),1)[0]);
+ S.quiz={phi,done:false,opts:[...opts].sort((a,b)=>a-b)};
+ $('qch').innerHTML=S.quiz.opts.map(a=>`<button data-a="${a}">${a>0?'+':''}${a}°</button>`).join('');
+ $('qfb').textContent='';S.p=0;syncInputs();upd();
+}
+$('qch').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.quiz||S.quiz.done)return;
+ const a=+b.dataset.a,ok=a===S.quiz.phi;S.quiz.done=true;S.score[1]++;if(ok)S.score[0]++;
+ b.classList.add('on');$('qfb').textContent=ok?'Bravo ! '+verdict(S.quiz.phi)+'.':'Non : '+verdict(S.quiz.phi)+'. Mesure Δt entre deux fronts montants, puis φ = 360°·Δt/T.';
+ $('qsc').textContent='Score : '+S.score[0]+' / '+S.score[1];upd()});
+$('qnew').onclick=newQuiz;
+
+/* ---------- interface ---------- */
+function syncInputs(){$('u1').value=S.U1;$('u2').value=S.U2;$('ph').value=Math.round(S.phi);$('fr').value=Math.log10(S.f)}
+function readInputs(){S.U1=+$('u1').value;S.f=+(10**+$('fr').value).toPrecision(2);S.speed=+$('sp').value;
+ if(S.mode==='libre'){S.U2=+$('u2').value;S.phi=+$('ph').value}if(S.mode==='circuit')circuit()}
+function upd(){
+ const hide=S.mode==='defi'&&S.quiz&&!S.quiz.done;
+ document.querySelectorAll('.hv,#oph,#verd,#dv,#e2').forEach(n=>n.classList.toggle('hide',hide));
+ const T=1/S.f,w=2*Math.PI*S.f,dt=Math.abs(S.phi)/360*T;
+ $('ou1').textContent=fmtN(S.U1)+' V';$('ou2').textContent=fmtN(S.U2)+' V';$('oph').textContent=fmtN(S.phi,1)+'°';
+ $('ofr').textContent=fmtF(S.f);$('osp').textContent=fmtN(S.speed)+' tr/s';
+ $('rphd').textContent=(S.phi>0?'+':'')+fmtN(S.phi,1)+'°';$('rphr').textContent=Number.isInteger(+S.phi.toFixed(6))?radTxt(Math.round(S.phi)):fmtN(S.phi*Math.PI/180)+' rad';
+ $('rT').textContent=fmtT(T);$('rdt').textContent=fmtT(dt);$('rw').textContent=fmtN(w,0)+' rad/s';
+ {const q=S.form==='sin'?Math.SQRT2:S.form==='scie'?Math.sqrt(3):1;$('reff').textContent=fmtN(S.U1/q)+' ; '+fmtN(S.U2/q)+' V'}
+
+ $('oal').textContent=Math.round(S.al*100)+' %';$('rowA').hidden=S.form!=='rect';
+ const p=S.phi*Math.PI/180,Us=Math.sqrt(S.U1**2+S.U2**2+2*S.U1*S.U2*Math.cos(p)),ps=Math.atan2(S.U2*Math.sin(p),S.U1+S.U2*Math.cos(p))*180/Math.PI;
+ $('sumtxt').textContent=!$('kSum').checked||hide?'':S.form!=='sin'?'Somme u = u₁ + u₂ calculée point par point. La construction de Fresnel ne s’applique qu’aux signaux sinusoïdaux.':'Somme u = u₁ + u₂ : U max = '+fmtN(Us)+' V (et non '+fmtN(S.U1+S.U2)+' V), déphasée de '+fmtN(ps,1)+'° par rapport à u₁.';
+ const sg=v=>v>=0?'+ '+fmtN(v,1):'− '+fmtN(-v,1);
+ if(S.form==='sin'){$('e1').textContent=fmtN(S.U1)+'·sin(ωt)';$('e2').textContent=fmtN(S.U2)+'·sin(ωt '+sg(S.phi)+'°)'}
+ else{const n=S.form==='rect'?'créneau ±':'dent de scie ±';$('e1').textContent=n+fmtN(S.U1)+' V';$('e2').textContent=n+fmtN(S.U2)+' V, décalée de '+sg(S.phi)+'°'}
+ $('dv').textContent='Δt = '+fmtT(dt)+' · T = '+fmtT(T);$('verd').textContent=verdict(+S.phi.toFixed(6));
+ $('qdiv').textContent=fmtT(T/6)+' par division horizontale';
+}
+function setForm(f){S.form=f;document.querySelectorAll('#forms button').forEach(b=>b.classList.toggle('on',b.dataset.f===f))}
+$('forms').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;setForm(b.dataset.f);upd()});
+$('al').addEventListener('input',()=>{S.al=+$('al').value/100;upd()});
+const pct=v=>(v>0?'+':v<0?'−':'')+Math.abs(v)+' %';
+['ec','ev'].forEach(id=>$(id).addEventListener('input',()=>{const v=+$(id).value;S[id==='ec'?'kc':'kv']=1+v/100;$('o'+id).textContent=pct(v)}));
+$('oec').textContent=$('oev').textContent='0 %';
+/* déplacement de la mesure de Δt à la souris ou au doigt */
+let drag=null;
+const posX=e=>{const r=cv.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]};
+const toP=x=>(x-S.g.x0)/(S.g.x1-S.g.x0)*2;
+function cible(x,y){const g=S.g;if(!g||y<g.y0-10||y>g.y1+10)return null;
+ if(Math.abs(x-g.xb)<12&&S.mode==='libre')return 'b';
+ if(Math.abs(x-g.xa)<12||(x>Math.min(g.xa,g.xb)-6&&x<Math.max(g.xa,g.xb)+6&&Math.abs(y-g.yy)<18))return 'a';return null}
+cv.addEventListener('pointerdown',e=>{const [x,y]=posX(e),c=cible(x,y);if(!c)return;drag={c,d:S.dtA-toP(x)};cv.setPointerCapture(e.pointerId);e.preventDefault()});
+cv.addEventListener('pointermove',e=>{const [x,y]=posX(e);
+ if(!drag){cv.style.cursor=cible(x,y)?'ew-resize':'';return}
+ const p=toP(x);
+ if(drag.c==='a'){let a=p+drag.d;const r=Math.round(a);if(Math.abs(a-r)<.03)a=r;S.dtA=a}
+ else{let f=Math.round((S.dtA-p)*360);f=Math.max(-180,Math.min(180,f));if(Math.abs(f)%15<=2||Math.abs(f)%15>=13)f=Math.round(f/15)*15;S.phi=f;$('ph').value=f;upd()}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drag=null));
+['u1','u2','ph','fr','sp','rr','cc','ll','ct'].forEach(id=>$(id).addEventListener('input',()=>{readInputs();upd()}));
+['kRot','kProj','kDt','kSum','kXY','kEff','kPV'].forEach(id=>$(id).addEventListener('change',upd));
+$('pre').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setMode('libre');S.phi=+b.dataset.p;syncInputs();upd()});
+function setMode(m){S.mode=m;document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===m));
+ $('circ').classList.toggle('on',m==='circuit');$('quiz').classList.toggle('on',m==='defi');
+ $('u2').disabled=$('ph').disabled=m!=='libre';$('u1').disabled=$('fr').disabled=m==='defi';
+ $('pre').style.display=m==='libre'?'':'none';
+ if(m==='circuit')setForm('sin');document.querySelectorAll('#forms button').forEach(b=>b.disabled=m==='circuit');
+ if(m==='defi'){$('kDt').checked=false;newQuiz()}else{readInputs();if(m==='libre'){S.U2=+$('u2').value;S.phi=+$('ph').value}}upd()}
+$('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(b)setMode(b.dataset.m)});
+$('play').onclick=()=>{S.run=!S.run;$('play').textContent=S.run?'Pause':'Lecture'};
+$('step').onclick=()=>{S.run=false;$('play').textContent='Lecture';S.p=(S.p+1/24)%2};
+$('zero').onclick=()=>{S.p=0};
+
+/* ---------- dessin ---------- */
+function arrow(x0,y0,x1,y1,col,w=3){const a=Math.atan2(y1-y0,x1-x0),L=Math.hypot(x1-x0,y1-y0),h=Math.min(Math.max(8,12*w/3.2),L*.35);
+ cx.strokeStyle=cx.fillStyle=col;cx.lineWidth=w;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1-h*.7*Math.cos(a),y1-h*.7*Math.sin(a));cx.stroke();
+ cx.beginPath();cx.moveTo(x1,y1);cx.lineTo(x1-h*Math.cos(a-.4),y1-h*Math.sin(a-.4));cx.lineTo(x1-h*Math.cos(a+.4),y1-h*Math.sin(a+.4));cx.closePath();cx.fill()}
+function txt(s,x,y,col=TX,al='left',sz=14,wt=600){cx.fillStyle=col;cx.font=wt+' '+sz+'px Barlow,sans-serif';cx.textAlign=al;cx.textBaseline='middle';cx.fillText(s,x,y)}
+function dash(x0,y0,x1,y1,col,d=[4,4]){cx.save();cx.setLineDash(d);cx.strokeStyle=col;cx.lineWidth=1.2;cx.beginPath();cx.moveTo(x0,y0);cx.lineTo(x1,y1);cx.stroke();cx.restore()}
+
+function draw(){
+ const dpr=devicePixelRatio||1,W=cv.clientWidth,H=cv.clientHeight;
+ if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+ cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);S.g=null;
+ const narrow=W<600,rot=$('kRot').checked,eff=$('kEff').checked,sum=$('kSum').checked,xy=$('kXY').checked;
+ const ph=S.phi*Math.PI/180,th=rot?2*Math.PI*S.p:0;
+ const Us=Math.sqrt(S.U1**2+S.U2**2+2*S.U1*S.U2*Math.cos(ph)),phs=Math.atan2(S.U2*Math.sin(ph),S.U1+S.U2*Math.cos(ph));
+ const sinF=S.form==='sin',Vm=Math.max(S.U1,S.U2,sum?(sinF?Us:S.U1+S.U2):0),vdiv=Vm<=5?1:Vm<=10.5?2:5;
+ // zones
+ let F,Tz;
+ if(!narrow){const s=Math.min(H,W*.4);F={x:0,y:0,w:s,h:H};Tz={x:s+14,y:0,w:W-s-14,h:H}}
+ else{F={x:0,y:0,w:W,h:H*.44};Tz={x:0,y:H*.46,w:W,h:H*.54}}
+ const fcx=F.x+F.w/2,fcy=F.y+F.h/2,tcy=Tz.y+Tz.h/2;
+ const Rt=Math.min((Tz.h/2-22)/(Vm*1.04),narrow?1e9:(F.w/2-18)/Vm),nG=Math.floor((Tz.h/2-6)/(vdiv*Rt)),Rf=narrow?(Math.min(F.w,F.h)/2-26)/Vm:Rt;
+ const k=eff?1/Math.SQRT2:1;
+
+ /* Fresnel */
+ cx.strokeStyle=GR;cx.lineWidth=1;
+ [S.U1,S.U2].forEach(U=>{cx.beginPath();cx.arc(fcx,fcy,U*Rf,0,7);cx.stroke()});
+ cx.strokeStyle=GR2;cx.beginPath();cx.moveTo(F.x+8,fcy);cx.lineTo(F.x+F.w-6,fcy);cx.moveTo(fcx,F.y+8);cx.lineTo(fcx,F.y+F.h-8);cx.stroke();
+ txt('origine des phases',F.x+F.w-8,fcy+12,'rgba(207,224,215,.6)','right',12,500);
+ if(rot){txt('ωt = '+Math.round((S.p%1)*360)+'°',F.x+10,F.y+18,TX,'left',13,600)}
+ else txt('Fresnel à t = 0',F.x+10,F.y+18,TX,'left',13,600);
+ const a1=th,a2=th+ph,v1=[fcx+S.U1*k*Rf*Math.cos(a1),fcy-S.U1*k*Rf*Math.sin(a1)],v2=[fcx+S.U2*k*Rf*Math.cos(a2),fcy-S.U2*k*Rf*Math.sin(a2)];
+ // arc phi
+ if(!sinF)cx.globalAlpha=.3;
+ if(Math.abs(ph)>.01){const r=Math.min(S.U1,S.U2)*k*Rf*.38;cx.strokeStyle='#fff';cx.lineWidth=1.5;cx.beginPath();cx.arc(fcx,fcy,r,-a1,-a2,ph>0);cx.stroke();
+  const am=a1+ph/2;txt('φ',fcx+(r+12)*Math.cos(am),fcy-(r+12)*Math.sin(am),'#fff','center',16,700)}
+ if(sum&&sinF){const vs=[fcx+Us*k*Rf*Math.cos(th+phs),fcy-Us*k*Rf*Math.sin(th+phs)];
+  dash(v1[0],v1[1],v1[0]+v2[0]-fcx,v1[1]+v2[1]-fcy,C2);dash(v2[0],v2[1],vs[0],vs[1],C1);arrow(fcx,fcy,vs[0],vs[1],CS,3)}
+ arrow(fcx,fcy,v1[0],v1[1],C1,3.2*S.kv);arrow(fcx,fcy,v2[0],v2[1],C2,3.2*S.kv);cx.globalAlpha=1;
+ if(sinF&&$('kPV').checked){const e=eff?'':'max';
+  [[v1,C1,-1,'U₁'+e+'·sin(ωt)'],[v2,C2,1,'U₂'+e+'·sin(ωt + φ)']].forEach(([v,c,sd,lb])=>{
+   dash(v[0],v[1],fcx,v[1],c,[3,3]);cx.strokeStyle=c;cx.lineWidth=5*S.kv;cx.lineCap='round';cx.beginPath();cx.moveTo(fcx+sd*4,fcy);cx.lineTo(fcx+sd*4,v[1]);cx.stroke();cx.lineCap='butt';
+   if(Math.abs(v[1]-fcy)>4){cx.fillStyle='rgba(11,20,17,.75)';cx.font='700 13px Barlow,sans-serif';const w=cx.measureText(lb).width+8,lx=sd<0?fcx-12-w:fcx+12;cx.fillRect(lx,v[1]-10,w,20);txt(lb,lx+4,v[1],c,'left',13,700)}})}
+ if(!sinF){txt('Fresnel : signaux sinusoïdaux seulement',fcx,F.y+F.h-34,'#fff','center',14,700);txt('(ici, vecteurs du fondamental)',fcx,F.y+F.h-16,TX,'center',12,500)}
+ if(!(sinF&&$('kPV').checked&&Math.abs(v1[0]-fcx)<70))txt(eff?'U₁':'U₁max',v1[0]+(v1[0]>fcx?6:-6),v1[1]-10,C1,v1[0]>fcx?'left':'right',13);
+ if(!(sinF&&$('kPV').checked&&Math.abs(v2[0]-fcx)<70))txt(eff?'U₂':'U₂max',v2[0]+(v2[0]>fcx?6:-6),v2[1]-10,C2,v2[0]>fcx?'left':'right',13);
+ // rotation sens
+ if(rot){cx.strokeStyle='rgba(207,224,215,.5)';cx.lineWidth=1.2;const rr=Vm*Rf+12;cx.beginPath();cx.arc(fcx,fcy,rr,-.25,-.75,true);cx.stroke();arrow(fcx+rr*Math.cos(.7),fcy-rr*Math.sin(.7),fcx+rr*Math.cos(.76),fcy-rr*Math.sin(.76),'rgba(207,224,215,.7)',1.2);txt('ω',fcx+(rr+10)*Math.cos(.5),fcy-(rr+10)*Math.sin(.5),TX,'center',13)}
+
+ /* zone temporelle / XY */
+ const x0=Tz.x+6,x1=Tz.x+Tz.w-6,y0=tcy-nG*vdiv*Rt,y1=tcy+nG*vdiv*Rt;
+ if(xy){
+  const sx=Math.min((x1-x0)/2,Tz.h/2-26),R=sx/(Vm*1.04),xc=(x0+x1)/2,n=Math.floor(sx/(vdiv*R)),E=n*vdiv*R;
+  cx.strokeStyle=GR;for(let i=-n;i<=n;i++){cx.beginPath();cx.moveTo(xc+i*vdiv*R,tcy-E);cx.lineTo(xc+i*vdiv*R,tcy+E);cx.moveTo(xc-E,tcy+i*vdiv*R);cx.lineTo(xc+E,tcy+i*vdiv*R);cx.stroke()}
+  cx.strokeStyle=GR2;cx.beginPath();cx.moveTo(xc-E,tcy);cx.lineTo(xc+E,tcy);cx.moveTo(xc,tcy-E);cx.lineTo(xc,tcy+E);cx.stroke();
+  cx.strokeStyle='#8ef0b8';cx.lineWidth=2.4;cx.beginPath();
+  for(let i=0;i<=800;i++){const t=i/800*2*Math.PI,X=xc+S.U1*wv(t)*R,Y=tcy-S.U2*wv(t+ph)*R;i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke();
+  const t=2*Math.PI*S.p;cx.fillStyle='#fff';cx.beginPath();cx.arc(xc+S.U1*wv(t)*R,tcy-S.U2*wv(t+ph)*R,5,0,7);cx.fill();
+  if(sinF){const B=Math.abs(S.U2*Math.sin(ph));arrow(xc+10,tcy,xc+10,tcy-B*R,'#fff',1.5);txt('b',xc+16,tcy-B*R/2,'#fff','left',14,700);
+  arrow(xc-10,tcy,xc-10,tcy-S.U2*R,C2,1.5);txt('a',xc-16,tcy-S.U2*R/2,C2,'right',14,700)}
+  txt(sinF?'X = u₁ ; Y = u₂ · |sin φ| = b / a':'X = u₁ ; Y = u₂',x0+4,Tz.y+14,TX,'left',13,600);
+  requestAnimationFrame(loop);return}
+ const xp=p=>x0+(x1-x0)*p/2,yv=u=>tcy-u*Rt;
+ cx.strokeStyle=GR;cx.lineWidth=1;
+ for(let i=0;i<=12;i++){cx.beginPath();cx.moveTo(x0+(x1-x0)*i/12,y0);cx.lineTo(x0+(x1-x0)*i/12,y1);cx.stroke()}
+ for(let j=-nG;j<=nG;j++){cx.beginPath();cx.moveTo(x0,tcy+j*vdiv*Rt);cx.lineTo(x1,tcy+j*vdiv*Rt);cx.stroke()}
+ cx.strokeStyle=GR2;cx.beginPath();cx.moveTo(x0,tcy);cx.lineTo(x1,tcy);cx.stroke();
+ for(let i=0;i<=48;i++){const X=x0+(x1-x0)*i/48;cx.beginPath();cx.moveTo(X,tcy-3);cx.lineTo(X,tcy+3);cx.stroke()}
+ txt(fmtN(vdiv)+' V/div · '+fmtT(1/S.f/6)+'/div',x1-4,y1-10,'rgba(207,224,215,.75)','right',12,500);
+ const pc=S.p%2,curves=[[t=>S.U1*wv(t),C1],[t=>S.U2*wv(t+ph),C2]];if(sum)curves.push([sinF?t=>Us*Math.sin(t+phs):t=>S.U1*wv(t)+S.U2*wv(t+ph),CS]);
+ curves.forEach(([fn,col])=>{for(const [lim,al,lw] of [[2,.28,1.6],[pc,1,2.6]]){cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw*S.kc;cx.beginPath();
+  const n=Math.max(2,Math.ceil(lim*(sinF?180:720)));for(let i=0;i<=n;i++){const p=lim*i/n,X=xp(p),Y=yv(fn(2*Math.PI*p));i?cx.lineTo(X,Y):cx.moveTo(X,Y)}cx.stroke()}cx.globalAlpha=1});
+ // projections
+ const tt=2*Math.PI*pc,pts=curves.map(([fn,col])=>[xp(pc),yv(fn(tt)),col]);
+ if(sinF&&rot&&!narrow&&$('kProj').checked&&!eff){dash(v1[0],v1[1],pts[0][0],pts[0][1],C1);dash(v2[0],v2[1],pts[1][0],pts[1][1],C2);
+  if(sum)dash(fcx+Us*Rf*Math.cos(th+phs),fcy-Us*Rf*Math.sin(th+phs),pts[2][0],pts[2][1],CS)}
+ pts.forEach(([X,Y,c])=>{cx.fillStyle=c;cx.beginPath();cx.arc(X,Y,5*S.kc,0,7);cx.fill()});
+ // delta t
+ if($('kDt').checked&&!(S.mode==='defi'&&S.quiz&&!S.quiz.done)&&Math.abs(S.phi)>.5){
+  const q=S.phi/360;S.dtA=Math.max(Math.max(0,q),Math.min(Math.min(2,2+q),S.dtA));
+  const pa=S.dtA,pb=pa-q,xa=xp(pa),xb=xp(pb),yy=tcy+Math.min(S.U1,S.U2)*Rt*.55+10;
+  S.g={x0,x1,y0,y1,xa,xb,yy};
+  dash(xa,y0,xa,y1,C1,[5,3]);dash(xb,y0,xb,y1,C2,[5,3]);
+  [[xa,C1],[xb,C2]].forEach(([x,c])=>{cx.fillStyle=c;cx.beginPath();cx.roundRect?cx.roundRect(x-5,y1-22,10,18,3):cx.rect(x-5,y1-22,10,18);cx.fill()});
+  txt('glisser pour déplacer',(xa+xb)/2,yy+30,'rgba(207,224,215,.6)','center',11,500);
+  arrow((xa+xb)/2,yy,xa,yy,'#fff',1.6);arrow((xa+xb)/2,yy,xb,yy,'#fff',1.6);
+  txt('Δt',(xa+xb)/2,yy+14,'#fff','center',15,700);
+  txt('T',(xp(0)+xp(1))/2,y0+12,'rgba(255,255,255,.8)','center',13,700);
+  arrow((xp(0)+xp(1))/2-10,y0+12,xp(0)+2,y0+12,'rgba(255,255,255,.6)',1);arrow((xp(0)+xp(1))/2+10,y0+12,xp(1)-2,y0+12,'rgba(255,255,255,.6)',1)}
+ requestAnimationFrame(loop);
+}
+let last=performance.now();
+function loop(now){const d=Math.min(.1,(now-last)/1000);last=now;if(S.run)S.p=(S.p+d*S.speed)%2;draw0()}
+function draw0(){try{draw()}catch(e){console.error(e);requestAnimationFrame(loop)}}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.run=false;$('play').textContent='Lecture'}
+/* ---------- boîte à idées (base Notion « Boîte à idées – Isole x ! », Jeu = Déphasage Fresnel) ---------- */
+const IDEES="https://isole-x.netlify.app/.netlify/functions/idees",ov=$('ovIdee');
+$('iTypes').innerHTML=[["Ergonomie","Plus pratique"],["Fonctionnalité","Nouvelle idée"],["Bug","Bug"],["Autre","Autre"]].map(([v,l],k)=>`<label><input type="radio" name="itype" value="${v}"${k===1?' checked':''}> ${l}</label>`).join('');
+$('bIdee').onclick=()=>{ov.classList.add('open');setTimeout(()=>$('ideeTxt').focus(),50)};
+$('ideeClose').onclick=()=>ov.classList.remove('open');ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove('open')});
+$('ideeSend').onclick=async()=>{const t=$('ideeTxt'),m=$('ideeMsg'),b=$('ideeSend'),texte=t.value.trim();
+ if(texte.length<5){m.className='msg small err';m.textContent='Écris au moins quelques mots.';return}
+ b.disabled=true;m.className='msg small';m.textContent='Envoi…';
+ try{const r=await fetch(IDEES,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte,type:document.querySelector('input[name=itype]:checked').value,jeu:'Déphasage Fresnel',ecran:'Déphasage Fresnel · mode '+S.mode+' · φ = '+Math.round(S.phi)+'°',site:$('ideeSite').value})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Erreur '+r.status);
+  t.value='';m.className='msg small ok';m.textContent='Merci, ton idée a bien été envoyée.'}
+ catch(e){m.className='msg small err';m.textContent=(navigator.onLine===false?'Pas de connexion Internet.':'Serveur injoignable, réessaie plus tard.')+' Ton texte est gardé.'}
+ b.disabled=false};
+readInputs();upd();requestAnimationFrame(loop);
+}
+</script>
+</body>
+</html>
