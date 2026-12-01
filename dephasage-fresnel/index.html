@@ -25,10 +25,16 @@ h1{font:700 clamp(28px,4vw,42px)/1.05 'Barlow Condensed',Barlow,sans-serif;margi
 .bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#cfe0d7;font-size:14px;padding:8px 6px 2px}
 .bar b{font-weight:600}.k1{color:var(--c1)}.k2{color:var(--c2)}.ks{color:var(--cs)}
 .verdict{font:700 22px/1.2 'Barlow Condensed',sans-serif;color:#fff;margin-left:auto}
-.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;margin-top:16px}
+[hidden]{display:none!important}
+.rowf{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}.rowf .seg button{flex:1 1 auto}
+.main{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,390px);gap:16px;align-items:start}
+.sim{display:grid;gap:12px}
+.resbar .res{grid-template-columns:repeat(6,minmax(0,1fr))}.resbar .res div{padding:8px}
+@media(max-width:760px){.resbar .res{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:420px){.resbar .res{grid-template-columns:repeat(2,minmax(0,1fr))}}.resbar p{margin:8px 0 0}
+.boxf{display:inline-block;margin:6px 0 4px;padding:10px 12px;border:3px solid var(--acc);border-radius:10px;max-width:100%;font:400 clamp(20px,1.8vw,24px)/1.1 'Cambria Math',Cambria,serif;white-space:nowrap}
 .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
 .card h2{font:700 20px/1.2 'Barlow Condensed',sans-serif;margin:0 0 10px}
-.row{display:grid;grid-template-columns:8.5em minmax(0,1fr) 5.5em;gap:10px;align-items:center;margin:6px 0}
+.row{display:grid;grid-template-columns:7.8em minmax(0,1fr) 5.2em;gap:10px;align-items:center;margin:6px 0}
 .row label{font-weight:500}.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 input[type=range]{width:100%;height:32px;accent-color:var(--acc)}
 .btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
@@ -44,16 +50,12 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 .hide{filter:blur(7px);user-select:none}
 #quiz{display:none;margin-top:10px;padding:12px;border-radius:10px;background:light-dark(#eef7f2,#13241d)}
 #quiz.on{display:block}#qfb{font-weight:600;min-height:1.5em}
-.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.learn{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}
 .learn p{margin:6px 0;color:var(--ink)}.learn .card{border-top:4px solid var(--line)}
 .small{font-size:13px;color:var(--mut)}
-.big{margin-top:16px;display:flex;flex-wrap:wrap;gap:10px 40px;align-items:center;justify-content:center;padding:18px 16px;border-radius:12px;background:var(--card);border:2px solid var(--acc)}
-.big .eq{font:400 clamp(30px,5vw,52px)/1.1 'Cambria Math',Cambria,serif;white-space:nowrap}
-.big .eq small{font-size:.55em}
-.big .num{flex-basis:100%;text-align:center;font:500 17px/1.4 Barlow,sans-serif;color:var(--mut)}
 .seg{display:flex;flex-wrap:wrap;gap:6px}
 .circ{display:none}.circ.on{display:block}
-@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:980px){.main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.fig{height:620px}.row{grid-template-columns:6.5em minmax(0,1fr) 4.8em}.verdict{margin-left:0;width:100%}}
 .top{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
 .ov{position:fixed;inset:0;background:rgba(10,16,14,.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:10}.ov.open{display:flex}
@@ -67,6 +69,8 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
 <div class="top"><h1>Déphasage entre deux tensions</h1><button id="bIdee">Boîte à idées</button></div>
 <p class="lead">Chaque tension sinusoïdale est un vecteur qui tourne à la vitesse ω. Sa projection verticale trace la courbe vue à l'oscilloscope. L'angle entre les deux vecteurs ne change jamais : c'est le déphasage φ.</p>
 
+<div class="main">
+ <div class="sim">
 <div class="scope">
  <div class="fig"><canvas id="cv" aria-label="Diagramme de Fresnel et oscillogramme des deux tensions"></canvas></div>
  <div class="bar">
@@ -76,14 +80,19 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
   <span class="verdict" id="verd"></span>
  </div>
 </div>
-
-<div class="big" aria-label="Formule du déphasage">
- <div class="eq">φ = 360° × <sup>Δt</sup>⁄<sub>T</sub></div>
- <div class="eq">φ<small> (rad)</small> = 2π × <sup>Δt</sup>⁄<sub>T</sub> = ω·Δt</div>
- <div class="num hv" id="bignum"></div>
-</div>
-
-<div class="grid">
+ <div class="card resbar">
+  <div class="res">
+   <div><span>Déphasage φ</span><strong id="rphd" class="hv"></strong></div>
+   <div><span>En radians</span><strong id="rphr" class="hv"></strong></div>
+   <div><span>Période T = 1/f</span><strong id="rT"></strong></div>
+   <div><span>Décalage Δt</span><strong id="rdt" class="hv"></strong></div>
+   <div><span>Pulsation ω = 2πf</span><strong id="rw"></strong></div>
+   <div><span>U₁ eff ; U₂ eff</span><strong id="reff"></strong></div>
+  </div>
+  <p class="small" id="sumtxt"></p>
+  <p class="small">Convention : φ = φ₂ − φ₁ avec u₁ prise comme origine des phases (φ₁ = 0). φ &gt; 0 : u₂ en avance ; φ &lt; 0 : u₂ en retard.</p>
+ </div>
+ </div>
  <div class="card">
   <h2>Réglages</h2>
   <div class="btns" id="modes">
@@ -91,7 +100,7 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
    <button data-m="circuit">Circuit RC / RL</button>
    <button data-m="defi">Défi élève</button>
   </div>
-  <div class="row"><span>Forme</span><div class="seg" id="forms"><button data-f="sin" class="on">Sinus</button><button data-f="rect">Rectangulaire</button><button data-f="scie">Dent de scie</button></div><span></span></div>
+  <div class="row rowf"><span>Forme du signal</span><div class="seg" id="forms"><button data-f="sin" class="on">Sinus</button><button data-f="rect">Rectangulaire</button><button data-f="scie">Dent de scie</button></div></div>
   <div class="row" id="rowA" hidden><label for="al">Rapport cyclique α</label><input id="al" type="range" min="10" max="90" step="5" value="50"><output id="oal"></output></div>
   <div class="row"><label for="u1">U₁ max</label><input id="u1" type="range" min="1" max="10" step="0.5" value="6"><output id="ou1"></output></div>
   <div class="row"><label for="u2">U₂ max</label><input id="u2" type="range" min="1" max="10" step="0.5" value="4"><output id="ou2"></output></div>
@@ -127,26 +136,15 @@ button.on{background:var(--acc);border-color:var(--acc);color:light-dark(#fff,#0
   </div>
   <div class="btns"><button id="play">Pause</button><button id="step">Pas à pas +15°</button><button id="zero">Revenir à t = 0</button></div>
  </div>
-
- <div class="card">
-  <h2>Résultats</h2>
-  <div class="res">
-   <div><span>Déphasage φ</span><strong id="rphd" class="hv"></strong></div>
-   <div><span>En radians</span><strong id="rphr" class="hv"></strong></div>
-   <div><span>Période T = 1/f</span><strong id="rT"></strong></div>
-   <div><span>Décalage Δt</span><strong id="rdt" class="hv"></strong></div>
-   <div><span>Pulsation ω = 2πf</span><strong id="rw"></strong></div>
-   <div><span>Valeurs efficaces U₁ ; U₂</span><strong id="reff"></strong></div>
-  </div>
-  <p class="small" id="sumtxt"></p>
-  <p class="small">Convention : φ = φ₂ − φ₁ avec u₁ prise comme origine des phases (φ₁ = 0). φ &gt; 0 : u₂ en avance ; φ &lt; 0 : u₂ en retard.</p>
- </div>
 </div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2 style="font:700 28px/1.1 'Barlow Condensed',sans-serif;margin:0 0 12px">À retenir</h2>
 <div class="learn">
+ <div class="card" style="border-top-color:var(--acc)"><h2>Déphasage et décalage temporel</h2>
+  <div class="boxf">φ = 360° × Δt⁄T</div>
+  <p class="small">φ en degrés, Δt et T dans la même unité.</p></div>
  <div class="card" style="border-top-color:var(--c1)"><h2>Une sinusoïde = un vecteur</h2>
   <p class="f">u(t) = U<sub>max</sub> · sin(ωt + φ)</p>
   <p>Le vecteur de Fresnel a pour longueur U<sub>max</sub> (ou U<sub>eff</sub>) et fait l'angle φ avec l'axe d'origine des phases. Il tourne dans le sens trigonométrique.</p></div>
@@ -229,7 +227,7 @@ function upd(){
  $('rphd').textContent=(S.phi>0?'+':'')+fmtN(S.phi,1)+'°';$('rphr').textContent=Number.isInteger(+S.phi.toFixed(6))?radTxt(Math.round(S.phi)):fmtN(S.phi*Math.PI/180)+' rad';
  $('rT').textContent=fmtT(T);$('rdt').textContent=fmtT(dt);$('rw').textContent=fmtN(w,0)+' rad/s';
  {const q=S.form==='sin'?Math.SQRT2:S.form==='scie'?Math.sqrt(3):1;$('reff').textContent=fmtN(S.U1/q)+' ; '+fmtN(S.U2/q)+' V'}
- $('bignum').textContent='Ici : |φ| = 360° × '+fmtT(dt)+' / '+fmtT(T)+' = '+fmtN(Math.abs(S.phi),1)+'°';
+
  $('oal').textContent=Math.round(S.al*100)+' %';$('rowA').hidden=S.form!=='rect';
  const p=S.phi*Math.PI/180,Us=Math.sqrt(S.U1**2+S.U2**2+2*S.U1*S.U2*Math.cos(p)),ps=Math.atan2(S.U2*Math.sin(p),S.U1+S.U2*Math.cos(p))*180/Math.PI;
  $('sumtxt').textContent=!$('kSum').checked||hide?'':S.form!=='sin'?'Somme u = u₁ + u₂ calculée point par point. La construction de Fresnel ne s’applique qu’aux signaux sinusoïdaux.':'Somme u = u₁ + u₂ : U max = '+fmtN(Us)+' V (et non '+fmtN(S.U1+S.U2)+' V), déphasée de '+fmtN(ps,1)+'° par rapport à u₁.';
@@ -276,7 +274,7 @@ function draw(){
  if(!narrow){const s=Math.min(H,W*.4);F={x:0,y:0,w:s,h:H};Tz={x:s+14,y:0,w:W-s-14,h:H}}
  else{F={x:0,y:0,w:W,h:H*.44};Tz={x:0,y:H*.46,w:W,h:H*.54}}
  const fcx=F.x+F.w/2,fcy=F.y+F.h/2,tcy=Tz.y+Tz.h/2;
- const Rt=(Tz.h/2-22)/(Vm*1.04),nG=Math.floor((Tz.h/2-6)/(vdiv*Rt)),Rf=narrow?(Math.min(F.w,F.h)/2-26)/Vm:Rt;
+ const Rt=Math.min((Tz.h/2-22)/(Vm*1.04),narrow?1e9:(F.w/2-18)/Vm),nG=Math.floor((Tz.h/2-6)/(vdiv*Rt)),Rf=narrow?(Math.min(F.w,F.h)/2-26)/Vm:Rt;
  const k=eff?1/Math.SQRT2:1;
 
  /* Fresnel */
