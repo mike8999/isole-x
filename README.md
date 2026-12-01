@@ -4,6 +4,7 @@ Jeux pour s’entraîner en STI2D.
 
 - **Version 1 (plateau vert)** : https://mike8999.github.io/isole-x/
 - **Version 2 (établi / fablab, spécialités)** : https://mike8999.github.io/isole-x/fablab/
+- **Les aventures de Fresnel (BD animée u(t) → complexe, mode libre, défis)** : https://mike8999.github.io/isole-x/fresnel-bd/
 - **Atelier STI2D (Isole x ! + Physic’s & Co) — dernière version** : https://mike8999.github.io/isole-x/v3/
   - ancienne version 32 conservée : https://mike8999.github.io/isole-x/repartition-postes-v32/
   - ancienne version 31 conservée : https://mike8999.github.io/isole-x/repartition-postes-v31/
