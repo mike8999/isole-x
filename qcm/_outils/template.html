@@ -109,7 +109,7 @@ function end(){
   const strip=h=>h.replace(/<[^>]+>/g,m=>/sub/.test(m)?m:'');
   $('#app').innerHTML=`<div class="card center"><p class="q">Ton résultat</p>
     <p class="big">${S.score} / ${n}</p><p>soit <b>${note} / 20</b> (${p} %)</p>
-    <p>${p>=80?'Très bien, c’est maîtrisé !':p>=50?'Pas mal : relis les corrections et recommence.':'Reprends le cours sur la tension et le potentiel, puis réessaie.'}</p>
+    <p>${p>=80?'Très bien, c’est maîtrisé !':p>=50?'Pas mal : relis les corrections et recommence.':'Reprends le cours, relis les corrections, puis réessaie.'}</p>
     <div class="rev">${S.qs.map((q,i)=>`<div class="${S.rep[i]?'ok':'ko'}">${S.rep[i]?'✔':'✘'} ${i+1}. ${strip(q.q)}</div>`).join('')}</div>
     <div class="nav" style="justify-content:center"><button class="btn" id="again">Recommencer</button></div></div>`;
   $('#again').onclick=start;

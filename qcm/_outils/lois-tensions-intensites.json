@@ -1,0 +1,130 @@
+{
+  "slug": "lois-tensions-intensites",
+  "titre": "Lois des tensions et des intensités",
+  "niveau": "SI_2 · STI2D",
+  "melangerQuestions": false,
+  "questions": [
+    {
+      "q": "Quelle est l’unité de l’intensité du courant électrique ?",
+      "options": ["L’ampère (A)", "Le volt (V)", "Le watt (W)", "L’ohm (Ω)"],
+      "bonne": 0,
+      "explication": "L’intensité I s’exprime en ampères (A)."
+    },
+    {
+      "q": "Pour mesurer une intensité, on utilise…",
+      "options": ["un ampèremètre, branché en série", "un ampèremètre, branché en dérivation", "un voltmètre, branché en série", "un ohmmètre, branché en dérivation"],
+      "bonne": 0,
+      "explication": "L’ampèremètre se branche <b>en série</b> : le courant doit le traverser."
+    },
+    {
+      "q": "Quelle est l’unité de la tension électrique ?",
+      "options": ["Le volt (V)", "L’ampère (A)", "Le joule (J)", "Le hertz (Hz)"],
+      "bonne": 0,
+      "explication": "La tension U s’exprime en volts (V)."
+    },
+    {
+      "q": "Pour mesurer une tension, on utilise…",
+      "options": ["un voltmètre, branché en dérivation", "un voltmètre, branché en série", "un ampèremètre, branché en dérivation", "un wattmètre, branché en série"],
+      "bonne": 0,
+      "explication": "Le voltmètre se branche <b>en dérivation</b>, aux bornes du dipôle étudié."
+    },
+    {
+      "q": "Circuit en série ci-dessous. Dans quel sens circule le courant ?",
+      "img": "serie.jpg",
+      "options": ["Il sort par la borne + du générateur : G → résistance → lampe → ampèremètre → G", "Il sort par la borne − du générateur : G → ampèremètre → lampe → résistance → G", "Il circule dans les deux sens en même temps", "Il ne circule pas : l’ampèremètre bloque le courant"],
+      "bonne": 0,
+      "explication": "À l’extérieur du générateur, le courant va de la borne + vers la borne −."
+    },
+    {
+      "q": "Comment flécher les tensions U<sub>G</sub>, U<sub>L</sub> et U<sub>R</sub> ?",
+      "img": "serie.jpg",
+      "options": ["U<sub>G</sub> dans le même sens que le courant ; U<sub>L</sub> et U<sub>R</sub> en sens inverse du courant", "U<sub>G</sub> en sens inverse du courant ; U<sub>L</sub> et U<sub>R</sub> dans le même sens que le courant", "Les trois tensions dans le même sens que le courant", "Les trois tensions en sens inverse du courant"],
+      "bonne": 0,
+      "explication": "Générateur : flèche de tension dans le sens du courant (convention générateur). Récepteurs (lampe, résistance) : flèche opposée au courant (convention récepteur)."
+    },
+    {
+      "q": "Où placer la borne COM (noire) et la borne + (rouge) de l’ampèremètre pour que la valeur affichée soit positive ?",
+      "img": "serie.jpg",
+      "options": ["Borne + côté lampe (en bas), COM côté générateur (en haut) : le courant entre par + et sort par COM", "Borne + côté générateur (en haut), COM côté lampe (en bas)", "Peu importe : l’ampèremètre affiche toujours une valeur positive", "Les deux bornes du même côté de l’ampèremètre"],
+      "bonne": 0,
+      "explication": "Le courant monte dans la branche de droite : il doit entrer par la borne + (mA/A) et ressortir par la borne COM."
+    },
+    {
+      "q": "Que peut-on dire de l’intensité du courant qui traverse la résistance par rapport à celle qui traverse la lampe ?",
+      "img": "serie.jpg",
+      "options": ["Elle est identique", "Elle est plus grande dans la résistance", "Elle est plus grande dans la lampe", "Elle dépend de l’ordre des dipôles"],
+      "bonne": 0,
+      "explication": "Loi d’unicité de l’intensité : dans un circuit en série, l’intensité est la même en tout point."
+    },
+    {
+      "q": "Comment mesurer la tension aux bornes de la résistance (valeur affichée positive) ?",
+      "img": "serie.jpg",
+      "options": ["Voltmètre en dérivation : borne V à gauche de la résistance (côté + du générateur), COM à droite (côté lampe)", "Voltmètre en dérivation : borne V côté lampe, COM côté générateur", "Voltmètre en série entre la résistance et la lampe", "Ampèremètre en dérivation aux bornes de la résistance"],
+      "bonne": 0,
+      "explication": "Le voltmètre se branche en dérivation. Le courant entre dans la résistance par la gauche : c’est le point de plus haut potentiel, on y met la borne V."
+    },
+    {
+      "q": "U<sub>G</sub> = 7,5 V et U<sub>R</sub> = 3,9 V. Quelle relation relie U<sub>G</sub>, U<sub>R</sub> et U<sub>L</sub> ?",
+      "img": "serie.jpg",
+      "options": ["U<sub>G</sub> = U<sub>R</sub> + U<sub>L</sub> (loi des mailles)", "U<sub>G</sub> = U<sub>R</sub> − U<sub>L</sub>", "U<sub>L</sub> = U<sub>G</sub> + U<sub>R</sub>", "U<sub>G</sub> = U<sub>R</sub> = U<sub>L</sub>"],
+      "bonne": 0,
+      "explication": "Loi d’additivité des tensions (loi des mailles) : la tension du générateur est la somme des tensions des récepteurs en série."
+    },
+    {
+      "q": "Quelle est la valeur de U<sub>L</sub> ?",
+      "img": "serie.jpg",
+      "options": ["U<sub>L</sub> = 3,6 V", "U<sub>L</sub> = 11,4 V", "U<sub>L</sub> = 3,9 V", "U<sub>L</sub> = 7,5 V"],
+      "bonne": 0,
+      "explication": "U<sub>L</sub> = U<sub>G</sub> − U<sub>R</sub> = 7,5 − 3,9 = 3,6 V."
+    },
+    {
+      "q": "Montage ci-dessous. Comment appelle-t-on les points A, B et C ?",
+      "img": "derivation.jpg",
+      "options": ["Des nœuds", "Des mailles", "Des branches", "Des bornes"],
+      "bonne": 0,
+      "explication": "Un nœud est un point où se rejoignent au moins trois fils (trois branches)."
+    },
+    {
+      "q": "Au nœud A, quelle relation relie I, I<sub>1</sub>, I<sub>2</sub> et I<sub>3</sub> ?",
+      "img": "derivation.jpg",
+      "options": ["I = I<sub>1</sub> + I<sub>2</sub> + I<sub>3</sub>", "I<sub>1</sub> = I + I<sub>2</sub> + I<sub>3</sub>", "I + I<sub>1</sub> = I<sub>2</sub> + I<sub>3</sub>", "I = I<sub>1</sub> − I<sub>2</sub> − I<sub>3</sub>"],
+      "bonne": 0,
+      "explication": "Loi des nœuds : la somme des courants qui arrivent (I) est égale à la somme des courants qui repartent (I<sub>1</sub>, I<sub>2</sub>, I<sub>3</sub>)."
+    },
+    {
+      "q": "En déduire la valeur de I<sub>3</sub>.",
+      "img": "derivation.jpg",
+      "options": ["I<sub>3</sub> = 1,05 A", "I<sub>3</sub> = 4,95 A", "I<sub>3</sub> = 2,25 A", "I<sub>3</sub> = 1,95 A"],
+      "bonne": 0,
+      "explication": "I<sub>3</sub> = I − I<sub>1</sub> − I<sub>2</sub> = 3,00 − 0,75 − 1,20 = 1,05 A."
+    },
+    {
+      "q": "Quelle est la valeur de I<sub>4</sub> ?",
+      "img": "derivation.jpg",
+      "options": ["I<sub>4</sub> = 2,25 A", "I<sub>4</sub> = 0,15 A", "I<sub>4</sub> = 3,00 A", "I<sub>4</sub> = 1,05 A"],
+      "bonne": 0,
+      "explication": "Loi des nœuds en B : I<sub>2</sub> et I<sub>3</sub> arrivent, I<sub>4</sub> repart. I<sub>4</sub> = I<sub>2</sub> + I<sub>3</sub> = 1,20 + 1,05 = 2,25 A."
+    },
+    {
+      "q": "Quelle est la tension U<sub>L1</sub> aux bornes de la lampe L<sub>1</sub> ?",
+      "img": "derivation.jpg",
+      "options": ["U<sub>L1</sub> = 6,8 V", "U<sub>L1</sub> = 33,2 V", "U<sub>L1</sub> = 13,2 V", "U<sub>L1</sub> = 20 V"],
+      "bonne": 0,
+      "explication": "La branche L<sub>1</sub> + R<sub>1</sub> est entre A et C, comme le générateur : U<sub>g</sub> = U<sub>L1</sub> + U<sub>R1</sub>, donc U<sub>L1</sub> = 20 − 13,2 = 6,8 V."
+    },
+    {
+      "q": "Que peut-on dire de la tension U<sub>R2</sub> aux bornes de R<sub>2</sub> par rapport à U<sub>R3</sub> aux bornes de R<sub>3</sub> ?",
+      "img": "derivation.jpg",
+      "options": ["Elles sont égales (15,7 V) : R<sub>2</sub> et R<sub>3</sub> sont en dérivation entre A et B", "U<sub>R2</sub> = 20 − 15,7 = 4,3 V", "U<sub>R2</sub> est la moitié de U<sub>R3</sub>", "On ne peut pas savoir sans la valeur de R<sub>2</sub>"],
+      "bonne": 0,
+      "explication": "Des dipôles branchés en dérivation entre les deux mêmes points ont la même tension : U<sub>R2</sub> = U<sub>R3</sub> = 15,7 V."
+    },
+    {
+      "q": "Quelle est la tension U<sub>L2</sub> aux bornes de la lampe L<sub>2</sub> ?",
+      "img": "derivation.jpg",
+      "options": ["U<sub>L2</sub> = 4,3 V", "U<sub>L2</sub> = 35,7 V", "U<sub>L2</sub> = 15,7 V", "U<sub>L2</sub> = 6,8 V"],
+      "bonne": 0,
+      "explication": "Maille A → B → C avec le générateur : U<sub>g</sub> = U<sub>R3</sub> + U<sub>L2</sub>, donc U<sub>L2</sub> = 20 − 15,7 = 4,3 V."
+    }
+  ]
+}
