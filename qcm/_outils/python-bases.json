@@ -1,0 +1,12 @@
+{"slug":"python-bases","titre":"Python : les bases","niveau":"SIN · STI2D","melangerQuestions":false,"questions":[
+{"q":"Parmi les propositions, laquelle n’est pas une expression ?","options":["a &lt; b","a != b","a = b","a &gt;= b"],"bonne":2,"explication":"a = b est une affectation (une instruction), pas une expression qui donne une valeur."},
+{"q":"Quelle valeur l’interprète affiche-t-il ?","img":"c00.jpg","options":["64","16","8","32"],"bonne":0,"explication":"a = 2 ; b = 4 ; b = 2 × 4 = 8 ; b = 8 × 8 = 64."},
+{"q":"Quelle est la valeur finale de x ?","img":"c01.jpg","options":["7","4","10","6"],"bonne":0,"explication":"i prend 0, 1, 2, 3 : x = 1 + 0 + 1 + 2 + 3 = 7."},
+{"q":"Que renvoie f(15) ?","img":"c02.jpg","options":["La valeur 3","La valeur 5","Les valeurs 3 et 5","Les valeurs 3, 5 et 15"],"bonne":0,"explication":"Le premier diviseur trouvé est 3 : return arrête la fonction aussitôt."},
+{"q":"Quelles sont les valeurs finales de x et de y ?","img":"c03.jpg","options":["x = −1 et y = 0","x = 0 et y = 0","x = 0 et y = 1","Boucle infinie, le programme ne se termine pas"],"bonne":2,"explication":"x passe de 4 à 2, puis 1, puis 0 ; au dernier tour, y finit à 1."},
+{"q":"Laquelle de ces expressions s’évalue en True ?","options":["False and (True and False)","False or (True and False)","True and (True and False)","True or (True and False)"],"bonne":3,"explication":"True or … vaut toujours True."},
+{"q":"Que renvoie maFonction(18) ?","img":"c04.jpg","options":["19","15","20","12"],"bonne":0,"explication":"Ce sont des if indépendants (pas des elif) : 18 ≤ 18 donne p = 15, puis 18 ≤ 40 écrase p avec 19."},
+{"q":"Que vaut f dans la console ?","img":"c06.jpg","options":["42","24","1","Une erreur"],"bonne":0,"explication":"Le f de la fonction est une variable locale : le f de la console garde sa valeur, 42."},
+{"q":"Quelle valeur renvoie rey(100) ?","img":"c07.jpg","options":["128","64","100","Aucune : la fonction boucle indéfiniment"],"bonne":3,"explication":"i vaut 0 et 2 × 0 = 0 : i ne dépasse jamais n, la boucle est infinie."},
+{"q":"Quelle expression simule le tirage d’un dé à 6 faces (après import random) ?","options":["random.randint(6)","random.randint(1,6)","random.randint(1,7)","random.randint(0,6)"],"bonne":1,"explication":"randint(a, b) inclut a et b : randint(1, 6) donne 1 à 6."}
+]}

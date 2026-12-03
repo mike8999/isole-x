@@ -1,0 +1,8 @@
+{"slug":"verin","titre":"Le vérin","niveau":"SI · STI2D","melangerQuestions":false,"questions":[
+{"q":"Quel est le nom de la partie indiquée par la flèche rouge ?","img":"c00.jpg","options":["orifice","nez arrière","piston","joint","tige","roulement","corps"],"bonne":6,"explication":"Le tube qui guide le piston est le corps du vérin."},
+{"q":"Quel est le nom de la partie indiquée par la flèche rouge ?","img":"c01.jpg","options":["corps","nez arrière","joint","piston","roulement","tige","orifice"],"bonne":1,"explication":"C’est le fond du vérin, appelé nez arrière."},
+{"q":"Quel est le nom de la partie indiquée par la flèche rouge ?","img":"c02.jpg","options":["joint","orifice","tige","corps","piston","roulement","nez arrière"],"bonne":1,"explication":"C’est l’orifice d’alimentation en air, sur le nez avant."},
+{"q":"Quel est le nom de la partie indiquée par la flèche rouge ?","img":"c03.jpg","options":["piston","tige","orifice","roulement","joint","corps","nez arrière"],"bonne":0,"explication":"La pièce mobile qui sépare les deux chambres est le piston."},
+{"q":"Quel est le nom de la partie indiquée par la flèche rouge ?","img":"c04.jpg","options":["roulement","joint","tige","nez arrière","orifice","piston","corps"],"bonne":2,"explication":"La tige transmet le mouvement du piston vers l’extérieur."},
+{"q":"Le vérin pneumatique fait partie des :","options":["actionneurs","effecteurs","moteurs","préactionneurs","EPI"],"bonne":0,"explication":"Il convertit l’énergie pneumatique en énergie mécanique : c’est un actionneur. Le distributeur est le préactionneur."}
+]}

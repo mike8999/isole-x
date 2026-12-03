@@ -1,0 +1,14 @@
+{"slug":"pneumatique","titre":"Quiz pneumatique","niveau":"SI · STI2D","melangerQuestions":false,"questions":[
+{"q":"Quel est le vérin simple effet « en poussant » ?","img":"c00.jpg","options":["1","2","3"],"bonne":0,"explication":"1 : l’air fait sortir la tige et le ressort, côté tige, la fait rentrer. 2 est un double effet."},
+{"q":"Quel est le vérin simple effet « en tirant » ?","img":"c00.jpg","options":["1","2","3"],"bonne":2,"explication":"3 : le ressort, côté fond, maintient la tige sortie ; l’air la fait rentrer."},
+{"q":"Quelle est la commande pneumatique ?","img":"c02.jpg","options":["1","2","3","4","5"],"bonne":1,"explication":"Le triangle (2) symbolise un pilotage par pression d’air."},
+{"q":"Quelles sont les commandes mécaniques ?","img":"c03.jpg","options":["1","2","3","4","5"],"bonne":[2,4],"explication":"Ressort (3) et galet (5). Le bouton-poussoir (4) est une commande musculaire, le triangle une commande pneumatique, le rectangle barré une commande électrique."},
+{"q":"Quelle est la commande électrique ?","img":"c04.jpg","options":["1","2","3","4","5"],"bonne":3,"explication":"Le rectangle barré d’une diagonale (4) représente un électroaimant."},
+{"q":"Quelle est la commande par électrovanne ?","img":"c05.jpg","options":["1","2","3","4","5"],"bonne":3,"explication":"Une électrovanne est pilotée par un électroaimant : symbole 4."},
+{"q":"Quelle est la commande par ressort de rappel ?","img":"c06.jpg","options":["1","2","3","4","5"],"bonne":3,"explication":"Le zigzag (4) représente le ressort."},
+{"q":"Si on pilote le distributeur 4V par son orifice 12, la tige du vérin 4A :","img":"c07.jpg","options":["rentre","sort"],"bonne":0,"explication":"Le pilotage 14 (Dcy1 ET 4S1) fait sortir la tige ; le pilotage 12 (4S2, tige sortie) la fait rentrer."},
+{"q":"Quel est le distributeur 4/2 ?","img":"c08.jpg","options":["Dcy1","4S1, 4S2","4V","6V","4A","6A"],"bonne":3,"explication":"6V : 4 orifices (un seul échappement) et 2 positions."},
+{"q":"Quel est le distributeur 5/2 ?","img":"c08.jpg","options":["Dcy1","4S1, 4S2","4V","6V","4A","6A"],"bonne":2,"explication":"4V : 5 orifices (deux échappements, dont un avec le réducteur 4Q14) et 2 positions."},
+{"q":"Quels sont les distributeurs 3/2 ?","img":"c08.jpg","options":["Dcy1","Dcy2","4S1, 4S2","6S1, 6S2","4V","6V"],"bonne":[0,1,2,3],"explication":"Les boutons Dcy et les capteurs de fin de course sont des distributeurs 3/2."},
+{"q":"Que se passe-t-il quand on appuie sur Dcy1, la tige de 4A étant rentrée (4S1 actionné) ?","img":"c07.jpg","options":["La cellule ET pilote 14 : 4V change de position et la tige de 4A sort","Rien, il faut aussi 4S2","La tige rentre","Le vérin 6A sort"],"bonne":0,"explication":"Dcy1 ET 4S1 donnent un signal sur 14. Arrivée en bout de course, la tige actionne 4S2 qui pilote 12 : elle rentre (aller-retour)."}
+]}
