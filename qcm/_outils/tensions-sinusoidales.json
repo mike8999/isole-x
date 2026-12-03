@@ -1,0 +1,16 @@
+{"slug":"tensions-sinusoidales","titre":"Tensions sinusoïdales – Niveau 1","niveau":"SI · STI2D","melangerQuestions":false,"questions":[
+{"q":"Quelle est l’unité de la période d’une tension ?","options":["V","Hz","s","sans unité"],"bonne":2,"explication":"La période T est une durée : elle s’exprime en secondes (s)."},
+{"q":"Quelle est l’unité de la fréquence ?","options":["V","Hz","s","sans unité"],"bonne":1,"explication":"La fréquence f s’exprime en hertz (Hz)."},
+{"q":"Coche les bonnes relations entre la fréquence f et la période T.","options":["f = T","f = 1 / T","T = 1 / f","1 = f × T"],"bonne":[1,2,3],"explication":"f = 1/T, ce qui revient à T = 1/f ou encore f × T = 1."},
+{"q":"Sur cet écran d’oscilloscope (b = 5 ms/div), sur combien de carreaux s’étend une période ?","img":"osc1.jpg","options":["4 carreaux","2 carreaux","5 carreaux","8 carreaux"],"bonne":0,"explication":"Entre deux sommets consécutifs, on compte 4 carreaux horizontalement."},
+{"q":"Même écran : chaque carreau vaut 5 ms. Combien vaut la période ?","img":"osc1.jpg","options":["T = 20 ms","T = 5 ms","T = 4 ms","T = 50 ms"],"bonne":0,"explication":"T = 4 carreaux × 5 ms = 20 ms (soit f = 50 Hz)."},
+{"q":"L’oscilloscope est réglé sur 2 V/div et 2,5 ms/div. Quelle est la tension maximale ?","img":"osc2.jpg","options":["U<sub>max</sub> = 4 V","U<sub>max</sub> = 2 V","U<sub>max</sub> = 8 V","U<sub>max</sub> = 5 V"],"bonne":0,"explication":"Le sommet est à 2 carreaux au-dessus de l’axe : U<sub>max</sub> = 2 × 2 V = 4 V."},
+{"q":"Même écran (2,5 ms/div). Quelle est la période ?","img":"osc2.jpg","options":["T = 8 ms","T = 3,2 ms","T = 10 ms","T = 2,5 ms"],"bonne":0,"explication":"Une période s’étend sur 3,2 carreaux : T = 3,2 × 2,5 ms = 8 ms."},
+{"q":"Calcule la fréquence f pour une période de 2,5 ms (attention aux décimales).","options":["2,5 Hz","0,4 kHz","400 Hz","0,4 Hz","2,5 kHz"],"bonne":[1,2],"explication":"f = 1/T = 1 / 0,0025 s = 400 Hz = 0,4 kHz."},
+{"q":"Calcule la période d’une tension de fréquence 20 kHz.","options":["0,05 Hz","0,05 s","50 ms","5 µs","50 µs","0,00005 s"],"bonne":[4,5],"explication":"T = 1/f = 1 / 20 000 Hz = 0,00005 s = 50 µs."},
+{"q":"Calcule la tension efficace U pour une valeur maximale U<sub>max</sub> = 12,0 V (arrondi au dixième).","options":["12,0 V","17,0 V","8,5 V","10,0 V"],"bonne":2,"explication":"U = U<sub>max</sub> / √2 = 12,0 / 1,414 ≈ 8,5 V."},
+{"q":"Calcule la tension maximale d’une tension sinusoïdale de valeur efficace U = 16,0 V.","options":["16,0 V","22,6 V","26,0 V","11,3 V"],"bonne":1,"explication":"U<sub>max</sub> = U × √2 = 16,0 × 1,414 ≈ 22,6 V."},
+{"q":"Pour cette même tension sinusoïdale, que vaut la valeur moyenne ?","options":["0 V","16 V","−16 V","22,6 V"],"bonne":0,"explication":"Une tension sinusoïdale est aussi souvent positive que négative : sa valeur moyenne est nulle."},
+{"q":"Avec un voltmètre, quel mode faut-il utiliser pour mesurer la valeur efficace U ?","options":["Le mode AC","Le mode DC"],"bonne":0,"explication":"La valeur efficace d’une tension alternative se mesure en mode AC (∼)."},
+{"q":"Et pour mesurer la valeur moyenne U<sub>moy</sub> ?","options":["Le mode DC","Le mode AC"],"bonne":0,"explication":"La valeur moyenne se mesure en mode DC (=)."}
+]}

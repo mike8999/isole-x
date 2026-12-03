@@ -32,6 +32,10 @@ header h1{margin:2px 0 0;font-size:21px;line-height:1.2}
 .opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{border-color:var(--ok);background:var(--ok);color:#fff}
 .opt.ko{border-color:var(--ko);background:var(--kobg)}.opt.ko .l{border-color:var(--ko);background:var(--ko);color:#fff}
 .opt:disabled{cursor:default}
+.opt.multi .l{border-radius:6px}
+.opt.sel{border-color:var(--acc);background:#eaf0ff}.opt.sel .l{background:var(--acc);border-color:var(--acc);color:#fff}
+.hint{margin:-6px 0 12px;font-size:14px;color:var(--acc)}
+.nav{gap:8px}
 .fb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none}
 .fb.on{display:block}.fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}
 .fb b{display:block;margin-bottom:3px}
@@ -83,23 +87,26 @@ function show(){
   $('#bar').style.width=(S.i/n*100)+'%';
   $('#num').textContent=`Question ${S.i+1} / ${n}`;
   $('#sc').textContent=`Score : ${S.score}`;
-  const isImg=typeof q.options[0]==='object';
-  $('#app').innerHTML=`<div class="card"><p class="q">${q.q}</p>
+  const isImg=typeof q.options[0]==='object',multi=Array.isArray(q.bonne);
+  $('#app').innerHTML=`<div class="card"><p class="q">${q.q}</p>${multi?'<p class="hint">Plusieurs réponses possibles : coche toutes les bonnes puis valide.</p>':''}
     ${q.img?`<img class="fig" src="${D.img[q.img]}" alt="Schéma de la question">`:''}
-    <div class="opts${isImg?' imgs':''}">${q.ord.map((k,p)=>`<button class="opt" data-k="${k}"><span class="l">${L[p]}</span>${isImg?`<img src="${D.img[q.options[k].img]}" alt="Proposition ${L[p]}">`:`<span>${q.options[k]}</span>`}</button>`).join('')}</div>
+    <div class="opts${isImg?' imgs':''}">${q.ord.map((k,p)=>`<button class="opt${multi?' multi':''}" data-k="${k}"><span class="l">${L[p]}</span>${isImg?`<img src="${D.img[q.options[k].img]}" alt="Proposition ${L[p]}">`:`<span>${q.options[k]}</span>`}</button>`).join('')}</div>
     <div class="fb" id="fb"></div>
-    <div class="nav"><button class="btn" id="next" hidden>${S.i+1<n?'Question suivante →':'Voir mon résultat'}</button></div></div>`;
+    <div class="nav">${multi?'<button class="btn" id="val" disabled>Valider</button>':''}<button class="btn" id="next" hidden>${S.i+1<n?'Question suivante →':'Voir mon résultat'}</button></div></div>`;
   document.querySelectorAll('.fig').forEach(im=>im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').classList.add('on')});
-  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  if(multi){document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{b.classList.toggle('sel');$('#val').disabled=!document.querySelector('.opt.sel')});
+    $('#val').onclick=()=>{$('#val').hidden=true;answer([...document.querySelectorAll('.opt.sel')].map(b=>+b.dataset.k))};}
+  else document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
   $('#next').onclick=()=>{S.i++;S.i<n?show():end()};
 }
 function answer(k){
-  const q=S.qs[S.i],ok=k===q.bonne;
+  const q=S.qs[S.i],multi=Array.isArray(q.bonne),good=multi?q.bonne:[q.bonne],pick=multi?k:[k];
+  const ok=pick.length===good.length&&pick.every(x=>good.includes(x));
   if(ok)S.score++;
   S.rep.push(ok);
-  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q.bonne)b.classList.add('ok');else if(kk===k)b.classList.add('ko')});
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;b.classList.remove('sel');if(good.includes(kk))b.classList.add('ok');else if(pick.includes(kk))b.classList.add('ko')});
   const fb=$('#fb');fb.className='fb on '+(ok?'ok':'ko');
-  fb.innerHTML=`<b>${ok?'✔ Bonne réponse':'✘ Ce n’est pas ça'}</b>${q.explication||''}`;
+  fb.innerHTML=`<b>${ok?'✔ Bonne réponse':multi?'✘ Pas tout à fait (les bonnes réponses sont en vert)':'✘ Ce n’est pas ça'}</b>${q.explication||''}`;
   $('#sc').textContent=`Score : ${S.score}`;
   $('#next').hidden=false;$('#next').focus();
 }
