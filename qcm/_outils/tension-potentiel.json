@@ -1,0 +1,56 @@
+{
+  "slug": "tension-potentiel",
+  "titre": "Tension électrique et potentiel électrique",
+  "niveau": "SI_1 · STI2D",
+  "melangerQuestions": false,
+  "questions": [
+    {
+      "q": "On flèche sur le schéma la tension U<sub>BC</sub>. Laquelle des quatre représentations est correcte ?",
+      "options": [{"img": "i-003.jpg"}, {"img": "i-007.jpg"}, {"img": "i-011.jpg"}, {"img": "i-015.jpg"}],
+      "bonne": 2,
+      "explication": "U<sub>BC</sub> = V<sub>B</sub> − V<sub>C</sub> : la flèche part de C et pointe vers B, la première lettre de l’indice."
+    },
+    {
+      "q": "On flèche la tension U<sub>1</sub> aux bornes de la lampe. V<sub>B</sub> est le potentiel au point B et V<sub>C</sub> le potentiel au point C. Quelle relation est juste ?",
+      "img": "i-019.jpg",
+      "options": ["U<sub>1</sub> = V<sub>C</sub> − V<sub>C</sub>", "U<sub>1</sub> = V<sub>B</sub> − V<sub>B</sub>", "U<sub>1</sub> = V<sub>C</sub> − V<sub>B</sub>", "U<sub>1</sub> = V<sub>B</sub> − V<sub>C</sub>"],
+      "bonne": 3,
+      "explication": "La flèche de U<sub>1</sub> pointe vers B : U<sub>1</sub> = V<sub>B</sub> − V<sub>C</sub> (potentiel de la pointe moins potentiel de la queue)."
+    },
+    {
+      "q": "On flèche la tension U aux bornes du générateur. V<sub>A</sub> = 10 V et V<sub>F</sub> = 0 V. Quelle est la valeur de U ?",
+      "img": "i-023.jpg",
+      "options": ["U = 20 V", "U = −10 V", "U = 0 V", "U = 10 V", "U = 15 V"],
+      "bonne": 3,
+      "explication": "La flèche pointe vers A : U = V<sub>A</sub> − V<sub>F</sub> = 10 − 0 = 10 V."
+    },
+    {
+      "q": "U = 10 V, V<sub>A</sub> = 10 V, V<sub>F</sub> = 0 V et U<sub>1</sub> = 4 V. Quelle est la valeur du potentiel V<sub>B</sub> ?",
+      "img": "i-027.jpg",
+      "options": ["V<sub>B</sub> = 6 V", "V<sub>B</sub> = −6 V", "V<sub>B</sub> = 9 V", "V<sub>B</sub> = 10 V"],
+      "bonne": 0,
+      "explication": "La flèche de U<sub>1</sub> pointe vers A : U<sub>1</sub> = V<sub>A</sub> − V<sub>B</sub>, donc V<sub>B</sub> = V<sub>A</sub> − U<sub>1</sub> = 10 − 4 = 6 V."
+    },
+    {
+      "q": "On rappelle que V<sub>A</sub> = 10 V, V<sub>F</sub> = 0 V et U<sub>1</sub> = 4 V. Quel est le potentiel électrique au point E ?",
+      "img": "i-031.jpg",
+      "options": ["0 V", "4 V", "−10 V", "15 V"],
+      "bonne": 0,
+      "explication": "E et F sont reliés par un simple fil : ils ont le même potentiel, V<sub>E</sub> = V<sub>F</sub> = 0 V."
+    },
+    {
+      "q": "U = 10 V, U<sub>1</sub> = 4 V et V<sub>F</sub> = 0 V. Quelle est la valeur de la tension U<sub>2</sub> ?",
+      "img": "i-035.jpg",
+      "options": ["10 V", "6 V", "5 V", "4 V"],
+      "bonne": 1,
+      "explication": "U<sub>2</sub> = V<sub>B</sub> − V<sub>E</sub> = 6 − 0 = 6 V. Avec la loi des mailles : U = U<sub>1</sub> + U<sub>2</sub>, donc U<sub>2</sub> = 10 − 4 = 6 V."
+    },
+    {
+      "q": "On flèche la tension U<sub>3</sub> aux bornes de la deuxième lampe. U = 10 V, U<sub>1</sub> = 4 V, U<sub>2</sub> = 6 V. Quelle est la valeur de U<sub>3</sub> ?",
+      "img": "i-039.jpg",
+      "options": ["6 V", "5 V", "10 V", "11 V"],
+      "bonne": 0,
+      "explication": "La lampe et le résistor sont en parallèle entre B (= C) et E (= D) : U<sub>3</sub> = U<sub>2</sub> = 6 V."
+    }
+  ]
+}

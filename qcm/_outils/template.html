@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QCM · __TITRE__</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lexend:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2433;--muted:#5d6778;--bg:#f4f1ea;--card:#fffdf8;--line:#ddd6c8;--acc:#2456c9;--ok:#1d8a4e;--okbg:#e4f5ea;--ko:#c2352b;--kobg:#fbe6e3}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Lexend,system-ui,sans-serif;font-size:17px;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}
+header{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+header .t{flex:1}
+header small{color:var(--muted);font-size:13px;letter-spacing:.04em;text-transform:uppercase}
+header h1{margin:2px 0 0;font-size:21px;line-height:1.2}
+.ib{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:7px 10px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink)}
+.bar{height:6px;background:#e6e0d3;border-radius:6px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .3s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:0 1px 0 #0000000a}
+.q{font-size:18px;font-weight:600;margin:0 0 12px}
+.fig{display:block;margin:4px auto 14px;max-width:100%;max-height:300px;border-radius:8px;cursor:zoom-in;mix-blend-mode:multiply}
+.opts{display:grid;gap:9px}
+.opts.imgs{grid-template-columns:1fr 1fr}
+.opt{display:flex;align-items:center;gap:11px;text-align:left;width:100%;border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 13px;font:inherit;color:inherit;cursor:pointer;transition:border-color .15s,background .15s}
+.opt:hover:not(:disabled){border-color:var(--acc)}
+.opt .l{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:13px;font-weight:700;color:var(--muted)}
+.opt img{max-width:100%;display:block;mix-blend-mode:multiply}
+.opts.imgs .opt{flex-direction:column;align-items:stretch;padding:8px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{border-color:var(--ok);background:var(--ok);color:#fff}
+.opt.ko{border-color:var(--ko);background:var(--kobg)}.opt.ko .l{border-color:var(--ko);background:var(--ko);color:#fff}
+.opt:disabled{cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:12px;display:none}
+.fb.on{display:block}.fb.ok{background:var(--okbg)}.fb.ko{background:var(--kobg)}
+.fb b{display:block;margin-bottom:3px}
+.nav{display:flex;justify-content:flex-end;margin-top:14px}
+.btn{border:0;background:var(--acc);color:#fff;border-radius:12px;padding:12px 20px;font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:transparent;color:var(--acc);border:2px solid var(--acc)}
+.big{font-size:56px;font-weight:700;margin:6px 0 0;line-height:1}
+.center{text-align:center}
+.rev{margin-top:18px;display:grid;gap:8px;text-align:left}
+.rev div{padding:9px 12px;border-radius:10px;font-size:15px}
+.rev .ok{background:var(--okbg)}.rev .ko{background:var(--kobg)}
+.zoom{position:fixed;inset:0;background:#000c;display:none;place-items:center;z-index:9;cursor:zoom-out;padding:10px}
+.zoom.on{display:grid}.zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+.modal{position:fixed;inset:0;background:#0008;display:none;place-items:center;z-index:8;padding:14px}
+.modal.on{display:grid}
+.modal .card{max-width:480px;width:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{border:2px solid var(--line);background:#fff;border-radius:20px;padding:5px 11px;font:inherit;font-size:14px;cursor:pointer}
+.chip.on{border-color:var(--acc);color:var(--acc);font-weight:600}
+textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:10px;padding:9px;font:inherit;font-size:16px}
+.isite{position:absolute;left:-9999px}
+.msg{min-height:1.4em;font-size:14px;color:var(--muted)}
+@media(max-width:480px){.opts.imgs{grid-template-columns:1fr}header h1{font-size:18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="t"><small>__NIVEAU__ · QCM</small><h1>__TITRE__</h1></div>
+    <button class="ib" id="btnIdees" title="Boîte à idées">💡 Idées</button></header>
+  <div class="bar"><i id="bar"></i></div>
+  <div class="meta"><span id="num"></span><span id="sc"></span></div>
+  <main id="app"></main>
+</div>
+<div class="zoom" id="zoom"><img alt=""></div>
+<div class="modal" id="modal"><div class="card" id="mc"></div></div>
+<script>
+const D=__DATA__;
+const $=s=>document.querySelector(s);
+const L='ABCDEFGH';
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+let S;
+function start(){
+  const qs=D.melangerQuestions?shuffle(D.questions):D.questions;
+  S={i:0,score:0,rep:[],qs:qs.map(q=>({...q,ord:shuffle(q.options.map((_,k)=>k))}))};
+  show();
+}
+function show(){
+  const q=S.qs[S.i],n=S.qs.length;
+  $('#bar').style.width=(S.i/n*100)+'%';
+  $('#num').textContent=`Question ${S.i+1} / ${n}`;
+  $('#sc').textContent=`Score : ${S.score}`;
+  const isImg=typeof q.options[0]==='object';
+  $('#app').innerHTML=`<div class="card"><p class="q">${q.q}</p>
+    ${q.img?`<img class="fig" src="${D.img[q.img]}" alt="Schéma de la question">`:''}
+    <div class="opts${isImg?' imgs':''}">${q.ord.map((k,p)=>`<button class="opt" data-k="${k}"><span class="l">${L[p]}</span>${isImg?`<img src="${D.img[q.options[k].img]}" alt="Proposition ${L[p]}">`:`<span>${q.options[k]}</span>`}</button>`).join('')}</div>
+    <div class="fb" id="fb"></div>
+    <div class="nav"><button class="btn" id="next" hidden>${S.i+1<n?'Question suivante →':'Voir mon résultat'}</button></div></div>`;
+  document.querySelectorAll('.fig').forEach(im=>im.onclick=()=>{$('#zoom img').src=im.src;$('#zoom').classList.add('on')});
+  document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>answer(+b.dataset.k));
+  $('#next').onclick=()=>{S.i++;S.i<n?show():end()};
+}
+function answer(k){
+  const q=S.qs[S.i],ok=k===q.bonne;
+  if(ok)S.score++;
+  S.rep.push(ok);
+  document.querySelectorAll('.opt').forEach(b=>{b.disabled=true;const kk=+b.dataset.k;if(kk===q.bonne)b.classList.add('ok');else if(kk===k)b.classList.add('ko')});
+  const fb=$('#fb');fb.className='fb on '+(ok?'ok':'ko');
+  fb.innerHTML=`<b>${ok?'✔ Bonne réponse':'✘ Ce n’est pas ça'}</b>${q.explication||''}`;
+  $('#sc').textContent=`Score : ${S.score}`;
+  $('#next').hidden=false;$('#next').focus();
+}
+function end(){
+  const n=S.qs.length,p=Math.round(S.score/n*100),note=(S.score/n*20).toFixed(1).replace('.0','').replace('.',',');
+  $('#bar').style.width='100%';$('#num').textContent='Terminé';
+  const strip=h=>h.replace(/<[^>]+>/g,m=>/sub/.test(m)?m:'');
+  $('#app').innerHTML=`<div class="card center"><p class="q">Ton résultat</p>
+    <p class="big">${S.score} / ${n}</p><p>soit <b>${note} / 20</b> (${p} %)</p>
+    <p>${p>=80?'Très bien, c’est maîtrisé !':p>=50?'Pas mal : relis les corrections et recommence.':'Reprends le cours sur la tension et le potentiel, puis réessaie.'}</p>
+    <div class="rev">${S.qs.map((q,i)=>`<div class="${S.rep[i]?'ok':'ko'}">${S.rep[i]?'✔':'✘'} ${i+1}. ${strip(q.q)}</div>`).join('')}</div>
+    <div class="nav" style="justify-content:center"><button class="btn" id="again">Recommencer</button></div></div>`;
+  $('#again').onclick=start;
+}
+$('#zoom').onclick=()=>$('#zoom').classList.remove('on');
+/* Boîte à idées (vers Notion, comme les autres applis) */
+(function(){
+  const URL_F='https://isole-x.netlify.app/.netlify/functions/idees',JEU='QCM '+D.titre;
+  const TY=[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Erreur / bug'],['Autre','Autre']];
+  let type='Fonctionnalité',brouillon='';
+  const close=()=>$('#modal').classList.remove('on');
+  $('#modal').onclick=e=>{if(e.target.id==='modal')close()};
+  $('#btnIdees').onclick=()=>{
+    const ecran=S&&S.i<S.qs.length?'question '+(S.i+1):'résultat';
+    $('#mc').innerHTML=`<p class="q">💡 Boîte à idées</p><p style="margin-top:0">Une idée, une question mal posée, un bug ? C’est <b>anonyme</b>.</p>
+      <div class="chips">${TY.map(([v,l])=>`<button class="chip${v===type?' on':''}" data-t="${v}">${l}</button>`).join('')}</div>
+      <textarea id="iTxt" maxlength="600" placeholder="Mon idée : …"></textarea><input class="isite" id="iSite" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="msg" id="iMsg"></p><div class="nav" style="gap:8px"><button class="btn sec" id="iClose">Fermer</button><button class="btn" id="iSend">Envoyer</button></div>`;
+    $('#modal').classList.add('on');
+    const t=$('#iTxt'),m=$('#iMsg'),b=$('#iSend');t.value=brouillon;t.oninput=()=>brouillon=t.value;
+    document.querySelectorAll('[data-t]').forEach(c=>c.onclick=()=>{type=c.dataset.t;document.querySelectorAll('[data-t]').forEach(x=>x.classList.toggle('on',x===c))});
+    $('#iClose').onclick=close;
+    b.onclick=async()=>{const texte=t.value.trim();if(texte.length<5){m.textContent='Écris au moins quelques mots.';return}
+      b.disabled=true;m.textContent='Envoi…';
+      try{const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte,type,jeu:JEU,ecran,site:$('#iSite').value})});
+        const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Erreur');
+        brouillon='';t.value='';m.textContent='Merci, ton idée a bien été envoyée.';
+      }catch(e){m.textContent='⚠️ Envoi impossible pour le moment, réessaie plus tard.'}
+      b.disabled=false};
+    setTimeout(()=>t.focus(),50);
+  };
+})();
+start();
+</script>
+</body>
+</html>
