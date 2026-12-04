@@ -58,6 +58,30 @@ header h1{margin:2px 0 0;font-size:21px;line-height:1.2}
 textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:10px;padding:9px;font:inherit;font-size:16px}
 .isite{position:absolute;left:-9999px}
 .msg{min-height:1.4em;font-size:14px;color:var(--muted)}
+/* Mode professeur */
+[hidden]{display:none!important}
+.prof{display:block;margin:28px auto 0;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;cursor:pointer;opacity:.75}
+.inp{width:100%;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;font-size:16px;background:#fff;color:inherit}
+textarea.ta{min-height:0;resize:vertical}
+.lb{display:block;font-size:14px;color:var(--muted);margin-top:10px}.lb .inp,.lb .ta{margin-top:4px;color:var(--ink)}
+.ck{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:15px;cursor:pointer}
+.ck input,.eo input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:var(--ok);cursor:pointer}
+.ed-top{position:sticky;top:0;z-index:3;box-shadow:0 4px 14px #0000001a}
+.edbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.edbar .btn{padding:8px 12px;font-size:15px}
+.eq{margin-top:12px}
+.eqh{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.eqh span{display:flex;gap:4px}
+.eqh .ib{padding:5px 9px}
+.eo{display:flex;align-items:center;gap:8px;margin:6px 0}.eo .ib{flex:none}
+.eo:has(input:checked) .inp{border-color:var(--ok);background:var(--okbg)}
+.eo:has(input:checked) img{outline:3px solid var(--ok)}
+.eo img{max-height:90px;max-width:55%;border-radius:6px;background:#fff}
+.eimg{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}.eimg img{max-height:130px;max-width:100%;border-radius:6px}
+.small{font-size:14px;color:var(--muted);margin:10px 0 2px}
+.msg.err{color:var(--ko);font-weight:600}.msg.okm{color:var(--ok);font-weight:600}
+.eq.bad{border-color:var(--ko);box-shadow:0 0 0 3px var(--kobg)}
+#profbar{position:sticky;top:0;z-index:4;background:#1d2433;color:#fff;padding:8px 12px;border-radius:10px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
+#profbar button{background:#fff;color:#1d2433;border:0;border-radius:8px;padding:6px 10px;font:inherit;font-weight:600;cursor:pointer}
+details{font-size:14px;color:var(--muted);margin:8px 0}details ol{padding-left:20px;margin:6px 0}
 @media(max-width:480px){.opts.imgs{grid-template-columns:1fr}header h1{font-size:18px}}
 </style>
 </head>
@@ -67,7 +91,9 @@ textarea{width:100%;min-height:110px;border:2px solid var(--line);border-radius:
     <button class="ib" id="btnIdees" title="Boîte à idées">💡 Idées</button></header>
   <div class="bar"><i id="bar"></i></div>
   <div class="meta"><span id="num"></span><span id="sc"></span></div>
+  <div id="profbar" hidden><span>Aperçu du QCM modifié (pas encore enregistré si tu n’as pas cliqué sur Enregistrer)</span><button id="pbBack">← Retour à l’édition</button></div>
   <main id="app"></main>
+  <button class="prof" id="btnProf">✏️ Mode professeur</button>
 </div>
 <div class="zoom" id="zoom"><img alt=""></div>
 <div class="modal" id="modal"><div class="card" id="mc"></div></div>
@@ -148,6 +174,181 @@ $('#zoom').onclick=()=>$('#zoom').classList.remove('on');
       b.disabled=false};
     setTimeout(()=>t.focus(),50);
   };
+})();
+/* ===== Mode professeur : modifier le QCM et l'enregistrer directement sur GitHub ===== */
+(function(){
+  const REPO='mike8999/isole-x',API='https://api.github.com/repos/'+REPO+'/contents/',KT='qcm-gh-token';
+  const PATH=(()=>{const m=location.hostname==='mike8999.github.io'&&location.pathname.match(/^\/isole-x\/(.+\/)(index\.html)?$/);return m?decodeURIComponent(m[1])+'index.html':'qcm/'+D.slug+'/index.html'})();
+  const KB='qcm-brouillon-'+PATH;
+  const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+  const clone=o=>JSON.parse(JSON.stringify(o));
+  const hdr=t=>({Authorization:'Bearer '+t,Accept:'application/vnd.github+json'});
+  const setD=o=>{Object.keys(D).forEach(k=>delete D[k]);Object.assign(D,clone(o))};
+  const app=$('#app');
+  let PUB=clone(D),E=null,ED=false;
+  const dirty=()=>E&&JSON.stringify(E)!==JSON.stringify(PUB);
+  const openModal=h=>{$('#mc').innerHTML=h;$('#modal').classList.add('on')};
+  const closeModal=()=>$('#modal').classList.remove('on');
+  const msg=(t,c)=>{const m=$('#eMsg');if(m){m.textContent=t;m.className='msg'+(c?' '+c:'')}};
+  const state=()=>msg(dirty()?'Modifications non enregistrées (gardées en brouillon dans ce navigateur).':'Aucune modification en attente.');
+  const draft=()=>{dirty()?ls.set(KB,JSON.stringify(E)):ls.del(KB);state()};
+
+  function login(){
+    if(ls.get(KT))return openEditor();
+    openModal(`<p class="q">✏️ Mode professeur</p><p style="margin-top:0">Colle ta clé GitHub. Elle reste enregistrée uniquement dans ce navigateur.</p>
+      <input id="tk" type="password" class="inp" placeholder="github_pat_…" autocomplete="off">
+      <details><summary>Comment obtenir la clé (une seule fois)</summary><ol>
+        <li>Ouvre <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com → Fine-grained token</a>.</li>
+        <li>Nom : « QCM » ; expiration : 1 an.</li>
+        <li>Repository access : <b>Only select repositories</b> → <b>isole-x</b>.</li>
+        <li>Permissions → Repository → <b>Contents : Read and write</b>.</li>
+        <li>Generate token, puis copie-le ici.</li></ol></details>
+      <p class="msg" id="tm"></p><div class="nav" style="gap:8px"><button class="btn sec" id="tc">Fermer</button><button class="btn" id="to">Ouvrir</button></div>`);
+    $('#tc').onclick=closeModal;
+    $('#to').onclick=async()=>{const v=$('#tk').value.trim();if(!v)return;$('#tm').textContent='Vérification…';
+      try{const r=await fetch('https://api.github.com/repos/'+REPO,{headers:hdr(v),cache:'no-store'});const j=await r.json();
+        if(!r.ok||(j.permissions&&!j.permissions.push))throw 0;
+        ls.set(KT,v);closeModal();openEditor();
+      }catch(e){$('#tm').textContent='Clé refusée : vérifie qu’elle donne l’accès « Contents : Read and write » au dépôt isole-x.'}};
+    setTimeout(()=>$('#tk').focus(),50);
+  }
+
+  function openEditor(){
+    const b=ls.get(KB);E=b?JSON.parse(b):clone(PUB);
+    if(!E.img)E.img={};
+    ED=true;$('#profbar').hidden=true;$('#btnProf').hidden=true;render();
+    if(b)msg('Brouillon non enregistré repris.');
+  }
+
+  function qHtml(q,i){
+    const isImg=typeof q.options[0]==='object',good=Array.isArray(q.bonne)?q.bonne:[q.bonne];
+    return `<div class="card eq" data-i="${i}">
+      <div class="eqh"><b>Question ${i+1}</b><span>
+        <button class="ib" data-a="up" title="Monter">↑</button><button class="ib" data-a="down" title="Descendre">↓</button>
+        <button class="ib" data-a="dup" title="Dupliquer">⧉</button><button class="ib" data-a="delq" title="Supprimer la question">🗑</button></span></div>
+      <textarea class="inp ta" data-f="q" rows="2"></textarea>
+      <div class="eimg">${q.img?`<img src="${E.img[q.img]}" alt=""><button class="ib" data-a="imgq">Remplacer l’image</button><button class="ib" data-a="rmimg">Retirer l’image</button>`:`<button class="ib" data-a="imgq">🖼 Ajouter une image</button>`}</div>
+      <p class="small">Choix : coche la ou les bonnes réponses</p>
+      ${q.options.map((o,k)=>`<div class="eo" data-k="${k}"><input type="checkbox" data-f="bonne" title="Bonne réponse"${good.includes(k)?' checked':''}>
+        ${isImg?`<img src="${E.img[o.img]}" alt=""><button class="ib" data-a="imgo">Remplacer</button><span style="flex:1"></span>`:`<input class="inp" data-f="opt">`}
+        <button class="ib" data-a="delo" title="Supprimer ce choix">✕</button></div>`).join('')}
+      <button class="ib" data-a="addo">+ Ajouter un choix${isImg?' (image)':''}</button>
+      <label class="lb">Explication affichée après la réponse<textarea class="inp ta" data-f="exp" rows="2"></textarea></label>
+    </div>`;
+  }
+
+  function render(focusQ){
+    const y=scrollY;
+    $('#bar').style.width='0';$('#num').textContent='✏️ Mode professeur';$('#sc').textContent=E.questions.length+' questions';
+    app.innerHTML=`<div class="card ed-top">
+      <label class="lb">Titre du QCM<input class="inp" data-f="titre"></label>
+      <label class="ck"><input type="checkbox" data-f="mel"${E.melangerQuestions?' checked':''}> Mélanger l’ordre des questions</label>
+      <div class="edbar"><button class="btn" id="eSave">💾 Enregistrer en ligne</button><button class="btn sec" id="eTest">▶ Tester</button>
+        <button class="btn sec" id="eUndo">↺ Annuler mes modifications</button><button class="btn sec" id="eQuit">Quitter</button></div>
+      <p class="msg" id="eMsg"></p></div>
+      ${E.questions.map(qHtml).join('')}
+      <div class="nav" style="justify-content:center;gap:8px"><button class="btn sec" data-a="addq">+ Ajouter une question</button><button class="ib" id="eOut" title="Oublier la clé GitHub sur cet appareil">Se déconnecter</button></div>`;
+    app.querySelector('[data-f=titre]').value=E.titre;
+    app.querySelectorAll('.eq').forEach(el=>{const q=E.questions[+el.dataset.i];
+      el.querySelector('[data-f=q]').value=q.q;el.querySelector('[data-f=exp]').value=q.explication||'';
+      el.querySelectorAll('[data-f=opt]').forEach(inp=>inp.value=q.options[+inp.closest('.eo').dataset.k])});
+    $('#eSave').onclick=save;
+    $('#eTest').onclick=()=>{const err=check();if(err)return msg(err,'err');ED=false;setD(E);$('#profbar').hidden=false;scrollTo(0,0);start()};
+    $('#eUndo').onclick=()=>{if(!dirty()||confirm('Revenir à la version en ligne et perdre tes modifications ?')){E=clone(PUB);ls.del(KB);render()}};
+    $('#eQuit').onclick=quit;
+    $('#eOut').onclick=()=>{ls.del(KT);quit()};
+    if(focusQ!=null){const el=app.querySelector(`.eq[data-i="${focusQ}"]`);el&&el.scrollIntoView({block:'center'});el&&el.querySelector('[data-f=q]').focus()}
+    else scrollTo(0,y);
+    state();
+  }
+
+  function quit(){ED=false;E=null;setD(PUB);$('#profbar').hidden=true;$('#btnProf').hidden=false;scrollTo(0,0);start()}
+
+  const onField=e=>{
+    if(!ED)return;const t=e.target,f=t.dataset.f;if(!f)return;
+    const el=t.closest('.eq'),q=el?E.questions[+el.dataset.i]:null;
+    if(f==='titre')E.titre=t.value;
+    else if(f==='mel')E.melangerQuestions=t.checked;
+    else if(f==='q')q.q=t.value;
+    else if(f==='exp')q.explication=t.value;
+    else if(f==='opt')q.options[+t.closest('.eo').dataset.k]=t.value;
+    else if(f==='bonne'){const g=[...el.querySelectorAll('[data-f=bonne]')].map((c,k)=>c.checked?k:-1).filter(k=>k>=0);q.bonne=g.length===1?g[0]:g}
+    if(el)el.classList.remove('bad');
+    draft();
+  };
+  app.addEventListener('input',onField);app.addEventListener('change',onField);
+
+  app.addEventListener('click',e=>{
+    if(!ED)return;const b=e.target.closest('[data-a]');if(!b)return;
+    const a=b.dataset.a,el=b.closest('.eq'),i=el?+el.dataset.i:-1,Q=E.questions,q=Q[i];
+    const done=f=>{draft();render(f)};
+    if(a==='addq'){Q.push({q:'',options:['',''],bonne:0,explication:''});return done(Q.length-1)}
+    if(a==='up'&&i>0){[Q[i-1],Q[i]]=[Q[i],Q[i-1]];return done()}
+    if(a==='down'&&i<Q.length-1){[Q[i+1],Q[i]]=[Q[i],Q[i+1]];return done()}
+    if(a==='dup'){Q.splice(i+1,0,clone(q));return done(i+1)}
+    if(a==='delq'){if(Q.length<2)return alert('Le QCM doit garder au moins une question.');if(confirm('Supprimer la question '+(i+1)+' ?')){Q.splice(i,1);done()}return}
+    if(a==='rmimg'){delete q.img;return done()}
+    if(a==='imgq')return pickImage(n=>{q.img=n;done()});
+    const isImg=typeof q.options[0]==='object';
+    if(a==='addo'){if(isImg)return pickImage(n=>{q.options.push({img:n});done()});q.options.push('');return done()}
+    const k=+b.closest('.eo')?.dataset.k;
+    if(a==='imgo')return pickImage(n=>{q.options[k]={img:n};done()});
+    if(a==='delo'){if(q.options.length<=2)return alert('Il faut garder au moins 2 choix.');
+      const g=(Array.isArray(q.bonne)?q.bonne:[q.bonne]).filter(x=>x!==k).map(x=>x>k?x-1:x);
+      q.options.splice(k,1);q.bonne=g.length===1?g[0]:g;return done()}
+  });
+
+  function pickImage(cb){
+    const f=document.createElement('input');f.type='file';f.accept='image/*';
+    f.onchange=()=>{const file=f.files[0];if(!file)return;const fr=new FileReader();
+      fr.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,1000/Math.max(im.width,im.height)),c=document.createElement('canvas');
+        c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+        const n='p'+Date.now().toString(36)+'.jpg';E.img[n]=c.toDataURL('image/jpeg',.85);cb(n)};im.src=fr.result};
+      fr.readAsDataURL(file)};
+    f.click();
+  }
+
+  function check(){
+    if(!E.titre.trim())return 'Le titre est vide.';
+    for(let i=0;i<E.questions.length;i++){const q=E.questions[i],g=Array.isArray(q.bonne)?q.bonne:[q.bonne];let p='';
+      if(!q.q.trim())p='l’énoncé est vide';
+      else if(q.options.some(o=>typeof o==='string'&&!o.trim()))p='un choix est vide';
+      else if(!g.length)p='coche au moins une bonne réponse';
+      if(p){const el=app.querySelector(`.eq[data-i="${i}"]`);if(el){el.classList.add('bad');el.scrollIntoView({block:'center'})}return `Question ${i+1} : ${p}.`}}
+    return '';
+  }
+
+  async function save(){
+    const err=check();if(err)return msg(err,'err');
+    const t=ls.get(KT);if(!t)return login();
+    if(!dirty())return msg('Rien à enregistrer : aucune modification.');
+    const btn=$('#eSave');btn.disabled=true;msg('Enregistrement…');
+    try{
+      const h=hdr(t);
+      const r1=await fetch(API+PATH,{headers:h,cache:'no-store'}),m=await r1.json();if(!r1.ok||!m.sha)throw new Error(m.message||'fichier introuvable');
+      const raw=await (await fetch(API+PATH,{headers:{...h,Accept:'application/vnd.github.raw'},cache:'no-store'})).text();
+      const used=new Set();E.questions.forEach(q=>{q.img&&used.add(q.img);q.options.forEach(o=>typeof o==='object'&&used.add(o.img))});
+      Object.keys(E.img).forEach(n=>used.has(n)||delete E.img[n]);
+      const a=raw.indexOf('const D='),b=raw.indexOf('\nconst $=',a);if(a<0||b<0)throw new Error('page non reconnue');
+      const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+      const src=(raw.slice(0,a)+'const D='+JSON.stringify(E).replace(/<\//g,'<\\/')+';'+raw.slice(b))
+        .replace(/<title>[\s\S]*?<\/title>/,()=>'<title>QCM · '+esc(E.titre)+'</title>').replace(/<h1>[\s\S]*?<\/h1>/,()=>'<h1>'+esc(E.titre)+'</h1>');
+      const content=await new Promise(res=>{const fr=new FileReader();fr.onload=()=>res(fr.result.split(',')[1]);fr.readAsDataURL(new Blob([src],{type:'text/html'}))});
+      const r=await fetch(API+PATH,{method:'PUT',headers:h,body:JSON.stringify({message:'QCM « '+E.titre+' » modifié en mode professeur',content,sha:m.sha})});
+      const j=await r.json();if(!r.ok)throw new Error(j.message||('erreur '+r.status));
+      PUB=clone(E);setD(E);ls.del(KB);
+      document.title='QCM · '+E.titre;$('header h1').textContent=E.titre;
+      msg('✔ Enregistré. Les élèves verront la nouvelle version d’ici 1 à 2 minutes.','okm');
+    }catch(e){
+      if(/credentials|401/i.test(e.message)){ls.del(KT);msg('⚠️ Clé GitHub refusée ou expirée : clique de nouveau sur Enregistrer pour en saisir une.','err')}
+      else msg('⚠️ Échec de l’enregistrement : '+e.message+'. Tes modifications restent en brouillon.','err');
+    }
+    btn.disabled=false;
+  }
+
+  $('#btnProf').onclick=login;
+  $('#pbBack').onclick=()=>{setD(PUB);$('#profbar').hidden=true;ED=true;render()};
+  if(/[?&]prof\b/.test(location.search))setTimeout(login,0);
 })();
 start();
 </script>
