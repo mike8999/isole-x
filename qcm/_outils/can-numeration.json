@@ -1,22 +1,449 @@
-{"slug":"can-numeration","titre":"CAN et numération","niveau":"SIN · STI2D","melangerQuestions":false,"questions":[
-{"q":"Un signal numérique est un signal qui évolue de manière :","options":["continue au cours du temps","discontinue au cours du temps","continue puis discontinue"],"bonne":1,"explication":"Un signal numérique ne prend qu’un nombre fini de valeurs, à des instants précis : il est discontinu."},
-{"q":"La conversion d’un signal analogique en signal numérique par un CAN dépend :","options":["de la résolution du convertisseur","de la fréquence d’échantillonnage","du signal que l’on veut convertir"],"bonne":[0,1,2],"explication":"Le résultat dépend du nombre de bits (résolution), de la fréquence d’échantillonnage et bien sûr du signal converti."},
-{"q":"L’échantillonnage d’un signal consiste à :","options":["prélever la valeur du signal à intervalles réguliers","convertir des nombres binaires en tension","convertir des tensions en nombres binaires"],"bonne":0,"explication":"Échantillonner, c’est relever la valeur du signal toutes les T<sub>e</sub> secondes. La conversion en binaire, c’est la quantification et le codage."},
-{"q":"Le codage d’un signal sur 4 bits donne des valeurs de :","options":["0 à 4","0 à 16","0 à 15"],"bonne":2,"explication":"4 bits donnent 2<sup>4</sup> = 16 valeurs, de 0 à 15."},
-{"q":"Si la fréquence d’échantillonnage est de 45 kHz, la période d’échantillonnage est :","options":["22 µs","22 ms","22 s"],"bonne":0,"explication":"T<sub>e</sub> = 1 / f<sub>e</sub> = 1 / 45 000 ≈ 22 × 10<sup>−6</sup> s = 22 µs."},
-{"q":"Une fréquence d’échantillonnage F<sub>e</sub> = 800 Hz indique que :","options":["800 mesures ont été faites sur le signal analogique","800 mesures sont faites chaque seconde","1 mesure est faite toutes les 1,25 ms"],"bonne":[1,2],"explication":"800 mesures par seconde, soit une toutes les 1/800 s = 1,25 ms. Le nombre total dépend de la durée."},
-{"q":"La valeur 5 en base 10 s’écrit en base 2 :","options":["101","110","0101","100"],"bonne":[0,2],"explication":"5 = 4 + 1 = 1×2<sup>2</sup> + 0×2<sup>1</sup> + 1×2<sup>0</sup> → 101 (ou 0101 sur 4 bits)."},
-{"q":"La conversion d’un signal analogique en signal numérique :","options":["fait gagner de l’information","n’a que des avantages","fait perdre de l’information","n’a que des inconvénients"],"bonne":2,"explication":"Entre deux échantillons et entre deux niveaux, une partie de l’information est perdue."},
-{"q":"Le signal ci-dessous est codé sur :","img":"c00.jpg","options":["2 bits, car le signal numérique peut prendre 3 valeurs","3 bits, car le signal numérique peut prendre 3 valeurs","4 bits, car le signal numérique peut prendre 3 valeurs"],"bonne":0,"explication":"2 bits suffisent pour 2<sup>2</sup> = 4 valeurs ; il en faut 3 ici."},
-{"q":"On numérise un signal pendant 1 seconde et on obtient ce fichier. Quelles sont les caractéristiques du convertisseur ?","img":"c01.jpg","options":["f<sub>e</sub> = 4 Hz et convertisseur 4 bits","f<sub>e</sub> = 20 Hz et convertisseur 2 bits","f<sub>e</sub> = 5 Hz et convertisseur 4 bits"],"bonne":2,"explication":"5 nombres en 1 s : f<sub>e</sub> = 5 Hz. Chaque nombre a 4 chiffres binaires : 4 bits."},
-{"q":"CAN 8 bits, U<sub>ref</sub> = 5 V. Que vaut le quantum q (4 chiffres significatifs) ?","options":["q = 19,53 mV","q = 19,61 mV","q = 625,0 mV","q = 39,06 mV"],"bonne":0,"explication":"q = U<sub>ref</sub> / 2<sup>n</sup> = 5 / 256 = 0,01953 V = 19,53 mV."},
-{"q":"Un microprocesseur envoie des nombres à f<sub>e</sub> = 1 kHz vers un CNA 4 bits (U<sub>ref</sub> = 8 V). Que vaut la période d’échantillonnage T<sub>e</sub> ?","options":["T<sub>e</sub> = 1 ms","T<sub>e</sub> = 1 s","T<sub>e</sub> = 0,1 ms","T<sub>e</sub> = 1 000 s"],"bonne":0,"explication":"T<sub>e</sub> = 1 / f<sub>e</sub> = 1 / 1000 = 1 ms."},
-{"q":"Même CNA (4 bits, U<sub>ref</sub> = 8 V). Que vaut son quantum q ?","options":["q = 0,5 V","q = 2 V","q = 0,25 V","q = 8 V"],"bonne":0,"explication":"q = 8 / 2<sup>4</sup> = 8 / 16 = 0,5 V."},
-{"q":"La suite envoyée est 8 – 12 – 14 – 12 – 8 – 4 – 3. Quelles tensions obtient-on en sortie du CNA ?","img":"c02.jpg","options":["4 – 6 – 7 – 6 – 4 – 2 – 1,5 V","8 – 12 – 14 – 12 – 8 – 4 – 3 V","2 – 3 – 3,5 – 3 – 2 – 1 – 0,75 V","16 – 24 – 28 – 24 – 16 – 8 – 6 V"],"bonne":0,"explication":"U = N × q = N × 0,5 V. Chaque valeur est tenue pendant T<sub>e</sub> = 1 ms : on obtient un escalier."},
-{"q":"Échantillonnage-blocage (2 ms/div). Quelle fréquence d’échantillonnage correspond à ce signal ?","img":"c09.jpg","options":["50 Hz","500 Hz","2000 Hz","1000 Hz"],"bonne":0,"explication":"Les paliers sont très longs (plusieurs carreaux) : c’est la plus petite fréquence, 50 Hz."},
-{"q":"Quelle fréquence d’échantillonnage correspond à ce signal ?","img":"c07.jpg","options":["100 Hz","2000 Hz","500 Hz","50 Hz"],"bonne":0,"explication":"Un palier dure environ 10 ms (5 carreaux) : f<sub>e</sub> = 1 / 10 ms = 100 Hz."},
-{"q":"Quelle fréquence d’échantillonnage correspond à ce signal ?","img":"c05.jpg","options":["250 Hz","1000 Hz","50 Hz","2000 Hz"],"bonne":0,"explication":"Un palier dure environ 4 ms (2 carreaux) : f<sub>e</sub> = 250 Hz."},
-{"q":"Quelle fréquence d’échantillonnage correspond à ce signal ?","img":"c10.jpg","options":["500 Hz","100 Hz","2000 Hz","250 Hz"],"bonne":0,"explication":"Un palier dure environ 2 ms (1 carreau) : f<sub>e</sub> = 500 Hz."},
-{"q":"Quelle fréquence d’échantillonnage correspond à ce signal ?","img":"c06.jpg","options":["1000 Hz","100 Hz","50 Hz","250 Hz"],"bonne":0,"explication":"Paliers d’environ 1 ms (½ carreau) : f<sub>e</sub> = 1000 Hz."},
-{"q":"Quelle fréquence d’échantillonnage correspond à ce signal ?","img":"c08.jpg","options":["2000 Hz","250 Hz","100 Hz","50 Hz"],"bonne":0,"explication":"Les paliers sont presque invisibles (0,5 ms) : c’est la plus grande fréquence, 2000 Hz."}
-]}
+{
+ "slug": "can-numeration",
+ "titre": "CAN et numération",
+ "niveau": "SIN · STI2D",
+ "melangerQuestions": false,
+ "questions": [
+  {
+   "q": "Un signal numérique est un signal qui évolue de manière :",
+   "options": [
+    "continue au cours du temps",
+    "discontinue au cours du temps",
+    "continue puis discontinue"
+   ],
+   "bonne": 1,
+   "explication": "Un signal numérique ne prend qu’un nombre fini de valeurs, à des instants précis : il est discontinu."
+  },
+  {
+   "q": "La conversion d’un signal analogique en signal numérique par un CAN dépend :",
+   "options": [
+    "de la résolution du convertisseur",
+    "de la fréquence d’échantillonnage",
+    "du signal que l’on veut convertir"
+   ],
+   "bonne": [
+    0,
+    1,
+    2
+   ],
+   "explication": "Le résultat dépend du nombre de bits (résolution), de la fréquence d’échantillonnage et bien sûr du signal converti."
+  },
+  {
+   "q": "L’échantillonnage d’un signal consiste à :",
+   "options": [
+    "prélever la valeur du signal à intervalles réguliers",
+    "convertir des nombres binaires en tension",
+    "convertir des tensions en nombres binaires"
+   ],
+   "bonne": 0,
+   "explication": "Échantillonner, c’est relever la valeur du signal toutes les T<sub>e</sub> secondes. La conversion en binaire, c’est la quantification et le codage."
+  },
+  {
+   "q": "Le codage d’un signal sur 4 bits donne des valeurs de :",
+   "options": [
+    "0 à 4",
+    "0 à 16",
+    "0 à 15"
+   ],
+   "bonne": 2,
+   "explication": "4 bits donnent 2<sup>4</sup> = 16 valeurs, de 0 à 15."
+  },
+  {
+   "q": "Si la fréquence d’échantillonnage est de 45 kHz, la période d’échantillonnage est :",
+   "options": [
+    "22 µs",
+    "22 ms",
+    "22 s"
+   ],
+   "bonne": 0,
+   "explication": "T<sub>e</sub> = 1 / f<sub>e</sub> = 1 / 45 000 ≈ 22 × 10<sup>−6</sup> s = 22 µs."
+  },
+  {
+   "q": "Une fréquence d’échantillonnage F<sub>e</sub> = 800 Hz indique que :",
+   "options": [
+    "800 mesures ont été faites sur le signal analogique",
+    "800 mesures sont faites chaque seconde",
+    "1 mesure est faite toutes les 1,25 ms"
+   ],
+   "bonne": [
+    1,
+    2
+   ],
+   "explication": "800 mesures par seconde, soit une toutes les 1/800 s = 1,25 ms. Le nombre total dépend de la durée."
+  },
+  {
+   "q": "La valeur 5 en base 10 s’écrit en base 2 :",
+   "options": [
+    "101",
+    "110",
+    "0101",
+    "100"
+   ],
+   "bonne": [
+    0,
+    2
+   ],
+   "explication": "5 = 4 + 1 = 1×2<sup>2</sup> + 0×2<sup>1</sup> + 1×2<sup>0</sup> → 101 (ou 0101 sur 4 bits)."
+  },
+  {
+   "q": "La conversion d’un signal analogique en signal numérique :",
+   "options": [
+    "fait gagner de l’information",
+    "n’a que des avantages",
+    "fait perdre de l’information",
+    "n’a que des inconvénients"
+   ],
+   "bonne": 2,
+   "explication": "Entre deux échantillons et entre deux niveaux, une partie de l’information est perdue."
+  },
+  {
+   "q": "Le signal ci-dessous est codé sur :",
+   "img": "c00.jpg",
+   "options": [
+    "2 bits, car le signal numérique peut prendre 3 valeurs",
+    "3 bits, car le signal numérique peut prendre 3 valeurs",
+    "4 bits, car le signal numérique peut prendre 3 valeurs"
+   ],
+   "bonne": 0,
+   "explication": "2 bits suffisent pour 2<sup>2</sup> = 4 valeurs ; il en faut 3 ici."
+  },
+  {
+   "q": "On numérise un signal pendant 1 seconde et on obtient ce fichier. Quelles sont les caractéristiques du convertisseur ?",
+   "img": "c01.jpg",
+   "options": [
+    "f<sub>e</sub> = 4 Hz et convertisseur 4 bits",
+    "f<sub>e</sub> = 20 Hz et convertisseur 2 bits",
+    "f<sub>e</sub> = 5 Hz et convertisseur 4 bits"
+   ],
+   "bonne": 2,
+   "explication": "5 nombres en 1 s : f<sub>e</sub> = 5 Hz. Chaque nombre a 4 chiffres binaires : 4 bits."
+  },
+  {
+   "q": "CAN 8 bits, U<sub>ref</sub> = 5 V. Que vaut le quantum q (4 chiffres significatifs) ?",
+   "options": [
+    "q = 19,53 mV",
+    "q = 19,61 mV",
+    "q = 625,0 mV",
+    "q = 39,06 mV"
+   ],
+   "bonne": 0,
+   "explication": "q = U<sub>ref</sub> / 2<sup>n</sup> = 5 / 256 = 0,01953 V = 19,53 mV."
+  },
+  {
+   "q": "Un microprocesseur envoie des nombres à f<sub>e</sub> = 1 kHz vers un CNA 4 bits (U<sub>ref</sub> = 8 V). Que vaut la période d’échantillonnage T<sub>e</sub> ?",
+   "options": [
+    "T<sub>e</sub> = 1 ms",
+    "T<sub>e</sub> = 1 s",
+    "T<sub>e</sub> = 0,1 ms",
+    "T<sub>e</sub> = 1 000 s"
+   ],
+   "bonne": 0,
+   "explication": "T<sub>e</sub> = 1 / f<sub>e</sub> = 1 / 1000 = 1 ms."
+  },
+  {
+   "q": "Même CNA (4 bits, U<sub>ref</sub> = 8 V). Que vaut son quantum q ?",
+   "options": [
+    "q = 0,5 V",
+    "q = 2 V",
+    "q = 0,25 V",
+    "q = 8 V"
+   ],
+   "bonne": 0,
+   "explication": "q = 8 / 2<sup>4</sup> = 8 / 16 = 0,5 V."
+  },
+  {
+   "q": "La suite envoyée est 8 – 12 – 14 – 12 – 8 – 4 – 3. Quelles tensions obtient-on en sortie du CNA ?",
+   "img": "c02.jpg",
+   "options": [
+    "4 – 6 – 7 – 6 – 4 – 2 – 1,5 V",
+    "8 – 12 – 14 – 12 – 8 – 4 – 3 V",
+    "2 – 3 – 3,5 – 3 – 2 – 1 – 0,75 V",
+    "16 – 24 – 28 – 24 – 16 – 8 – 6 V"
+   ],
+   "bonne": 0,
+   "explication": "U = N × q = N × 0,5 V. Chaque valeur est tenue pendant T<sub>e</sub> = 1 ms : on obtient un escalier."
+  },
+  {
+   "q": "Échantillonnage-blocage (2 ms/div). Quelle fréquence d’échantillonnage correspond à ce signal ?",
+   "img": "c09.jpg",
+   "options": [
+    "50 Hz",
+    "500 Hz",
+    "2000 Hz",
+    "1000 Hz"
+   ],
+   "bonne": 0,
+   "explication": "Les paliers sont très longs (plusieurs carreaux) : c’est la plus petite fréquence, 50 Hz."
+  },
+  {
+   "q": "Quelle fréquence d’échantillonnage correspond à ce signal ?",
+   "img": "c07.jpg",
+   "options": [
+    "100 Hz",
+    "2000 Hz",
+    "500 Hz",
+    "50 Hz"
+   ],
+   "bonne": 0,
+   "explication": "Un palier dure environ 10 ms (5 carreaux) : f<sub>e</sub> = 1 / 10 ms = 100 Hz."
+  },
+  {
+   "q": "Quelle fréquence d’échantillonnage correspond à ce signal ?",
+   "img": "c05.jpg",
+   "options": [
+    "250 Hz",
+    "1000 Hz",
+    "50 Hz",
+    "2000 Hz"
+   ],
+   "bonne": 0,
+   "explication": "Un palier dure environ 4 ms (2 carreaux) : f<sub>e</sub> = 250 Hz."
+  },
+  {
+   "q": "Quelle fréquence d’échantillonnage correspond à ce signal ?",
+   "img": "c10.jpg",
+   "options": [
+    "500 Hz",
+    "100 Hz",
+    "2000 Hz",
+    "250 Hz"
+   ],
+   "bonne": 0,
+   "explication": "Un palier dure environ 2 ms (1 carreau) : f<sub>e</sub> = 500 Hz."
+  },
+  {
+   "q": "Quelle fréquence d’échantillonnage correspond à ce signal ?",
+   "img": "c06.jpg",
+   "options": [
+    "1000 Hz",
+    "100 Hz",
+    "50 Hz",
+    "250 Hz"
+   ],
+   "bonne": 0,
+   "explication": "Paliers d’environ 1 ms (½ carreau) : f<sub>e</sub> = 1000 Hz."
+  },
+  {
+   "q": "Quelle fréquence d’échantillonnage correspond à ce signal ?",
+   "img": "c08.jpg",
+   "options": [
+    "2000 Hz",
+    "250 Hz",
+    "100 Hz",
+    "50 Hz"
+   ],
+   "bonne": 0,
+   "explication": "Les paliers sont presque invisibles (0,5 ms) : c’est la plus grande fréquence, 2000 Hz."
+  },
+  {
+   "q": "Un CNA (convertisseur numérique-analogique) transforme :",
+   "options": [
+    "une tension en nombre binaire",
+    "un nombre binaire en tension",
+    "une fréquence en tension"
+   ],
+   "bonne": 1,
+   "explication": "Le CNA fait l’inverse du CAN : code numérique N → tension analogique."
+  },
+  {
+   "q": "Dans une chaîne d’information, le CAN se place :",
+   "options": [
+    "entre le capteur et le microcontrôleur",
+    "entre le microcontrôleur et l’actionneur",
+    "avant le capteur"
+   ],
+   "bonne": 0,
+   "explication": "Le CAN appartient à la fonction Acquérir : il numérise la tension du capteur pour que le microcontrôleur puisse la traiter."
+  },
+  {
+   "q": "Un CAN 8 bits peut donner :",
+   "options": [
+    "255 codes différents",
+    "256 codes différents",
+    "8 codes différents"
+   ],
+   "bonne": 1,
+   "explication": "Nombre de codes = 2<sup>n</sup> = 2<sup>8</sup> = 256 (de 0 à 255)."
+  },
+  {
+   "q": "Le code maximal d’un CAN 10 bits est :",
+   "options": [
+    "1 024",
+    "1 023",
+    "1 000"
+   ],
+   "bonne": 1,
+   "explication": "N<sub>max</sub> = 2<sup>n</sup> − 1 = 1 024 − 1 = 1 023 : les codes commencent à 0."
+  },
+  {
+   "q": "La résolution relative d’un CAN 8 bits vaut :",
+   "options": [
+    "1/256 ≈ 0,39 %",
+    "1/8 = 12,5 %",
+    "8 %"
+   ],
+   "bonne": 0,
+   "explication": "r = 1/2<sup>n</sup> = 1/256 ≈ 0,0039, sans unité."
+  },
+  {
+   "q": "Le quantum q d’un CAN s’exprime :",
+   "options": [
+    "sans unité",
+    "en volts",
+    "en bits"
+   ],
+   "bonne": 1,
+   "explication": "q = U<sub>ref</sub>/2<sup>n</sup> est la hauteur d’un palier : c’est une tension (V ou mV)."
+  },
+  {
+   "q": "Arduino UNO (CAN 10 bits, U<sub>ref</sub> = 5 V). Que vaut le quantum q ?",
+   "options": [
+    "≈ 4,88 mV",
+    "≈ 19,53 mV",
+    "≈ 0,49 mV"
+   ],
+   "bonne": 0,
+   "explication": "q = 5/1024 ≈ 0,00488 V = 4,88 mV."
+  },
+  {
+   "q": "Arduino UNO (CAN 10 bits, U<sub>ref</sub> = 5 V). Pour U = 3,2 V, quel code N renvoie analogRead() ?",
+   "options": [
+    "655",
+    "656",
+    "654"
+   ],
+   "bonne": 0,
+   "explication": "U/q = 3,2 × 1024/5 = 655,36 → on garde la partie entière : N = 655."
+  },
+  {
+   "q": "Le nombre 655 s’écrit en binaire sur 10 bits :",
+   "options": [
+    "10 1000 1111",
+    "10 1001 1111",
+    "11 1000 1111"
+   ],
+   "bonne": 0,
+   "explication": "655 = 512 + 128 + 8 + 4 + 2 + 1 → 10 1000 1111."
+  },
+  {
+   "q": "Arduino UNO (CAN 10 bits, U<sub>ref</sub> = 5 V). analogRead() renvoie 300. La tension d’entrée vérifie :",
+   "options": [
+    "1,46484 V ≤ U &lt; 1,46973 V",
+    "U = 1,46 V exactement",
+    "1,45996 V ≤ U &lt; 1,46484 V"
+   ],
+   "bonne": 0,
+   "explication": "Un code correspond à une plage : N·q ≤ U &lt; (N+1)·q, soit 300 × 5/1024 ≤ U &lt; 301 × 5/1024."
+  },
+  {
+   "q": "U<sub>ref</sub> = 3,3 V. Quelle configuration du CAN donne la mesure la plus fine ?",
+   "options": [
+    "8 bits (q ≈ 12,89 mV)",
+    "10 bits (q ≈ 3,22 mV)",
+    "12 bits (q ≈ 0,81 mV)"
+   ],
+   "bonne": 2,
+   "explication": "Plus il y a de bits, plus le quantum est petit à U<sub>ref</sub> constant : la mesure est plus fine."
+  },
+  {
+   "q": "Le code binaire 1100 1000 vaut en décimal :",
+   "options": [
+    "200",
+    "196",
+    "232"
+   ],
+   "bonne": 0,
+   "explication": "1100 1000 = 128 + 64 + 8 = 200."
+  },
+  {
+   "q": "CAN 8 bits, U<sub>ref</sub> = 5 V. Le code 200 correspond à :",
+   "options": [
+    "3,906 V ≤ U &lt; 3,926 V",
+    "3,887 V ≤ U &lt; 3,906 V",
+    "U = 3,922 V exactement"
+   ],
+   "bonne": 0,
+   "explication": "200 × 5/256 ≤ U &lt; 201 × 5/256, soit 3,906 V ≤ U &lt; 3,926 V."
+  },
+  {
+   "q": "Capteur 10 mV/°C, plage 0–5 V. Pour distinguer 0,1 °C avec U<sub>ref</sub> = 5 V, il faut au minimum :",
+   "options": [
+    "12 bits",
+    "13 bits",
+    "10 bits"
+   ],
+   "bonne": 1,
+   "explication": "0,1 °C → 1 mV, donc q ≤ 1 mV : 5/2<sup>n</sup> ≤ 0,001 → 2<sup>n</sup> ≥ 5 000 → n = 13 (12 bits donne q ≈ 1,22 mV, trop grand)."
+  },
+  {
+   "q": "Pour calculer le code N d’un CAN (troncature), on prend :",
+   "options": [
+    "la valeur arrondie de U/q",
+    "la partie entière de U/q",
+    "le produit U × q"
+   ],
+   "bonne": 1,
+   "explication": "N = partie entière de U/q : on n’arrondit pas, sauf si l’énoncé précise un CAN à arrondi."
+  },
+  {
+   "q": "Arduino UNO (CAN 10 bits, U<sub>ref</sub> = 5 V). Pour U = 0,004 V, le code vaut :",
+   "options": [
+    "0",
+    "1",
+    "4"
+   ],
+   "bonne": 0,
+   "explication": "U/q ≈ 0,004/0,00488 ≈ 0,82 → partie entière 0 : la tension est inférieure à un quantum."
+  },
+  {
+   "q": "Arduino UNO (CAN 10 bits, U<sub>ref</sub> = 5 V). Pour U = 5 V, le code vaut :",
+   "options": [
+    "1 024",
+    "1 023",
+    "0 (débordement)"
+   ],
+   "bonne": 1,
+   "explication": "U/q = 1 024, mais le code est limité à N<sub>max</sub> = 1 023."
+  },
+  {
+   "q": "Critère de Shannon : un signal a une fréquence maximale f<sub>max</sub> = 2 kHz. Il faut :",
+   "options": [
+    "f<sub>e</sub> &gt; 1 kHz",
+    "f<sub>e</sub> &gt; 2 kHz",
+    "f<sub>e</sub> &gt; 4 kHz"
+   ],
+   "bonne": 2,
+   "explication": "f<sub>e</sub> &gt; 2 × f<sub>max</sub> = 2 × 2 kHz = 4 kHz."
+  },
+  {
+   "q": "f<sub>max</sub> = 2 kHz et f<sub>e</sub> = 3 kHz. Que se passe-t-il ?",
+   "options": [
+    "le critère de Shannon est respecté",
+    "le critère n’est pas respecté : repliement de spectre",
+    "le signal est amplifié"
+   ],
+   "bonne": 1,
+   "explication": "3 kHz &lt; 4 kHz : le signal numérisé paraît avoir une fréquence plus basse, l’information est faussée."
+  },
+  {
+   "q": "f<sub>e</sub> = 10 kHz. La période d’échantillonnage T<sub>e</sub> vaut :",
+   "options": [
+    "0,1 ms",
+    "10 ms",
+    "1 ms"
+   ],
+   "bonne": 0,
+   "explication": "T<sub>e</sub> = 1/f<sub>e</sub> = 1/10 000 = 0,0001 s = 0,1 ms."
+  },
+  {
+   "q": "Un CD audio est échantillonné à 44,1 kHz parce que :",
+   "options": [
+    "l’oreille entend jusqu’à 20 kHz et 44,1 &gt; 2 × 20",
+    "c’est la fréquence du secteur",
+    "il faut f<sub>e</sub> = f<sub>max</sub>"
+   ],
+   "bonne": 0,
+   "explication": "Critère de Shannon : f<sub>e</sub> &gt; 2 × 20 kHz = 40 kHz."
+  }
+ ]
+}
