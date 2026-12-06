@@ -328,9 +328,10 @@ function renderHome(){
     <button class="hb" data-h="train">🎲<b>Entraînement</b><small>par thème</small></button>
     <button class="hb" data-h="exp">🧪<b>Labo libre</b><small>ton équation</small></button>
     <button class="hb${dailyDone()?' done':''}" data-h="daily">📅<b>Défi du jour</b><small>${dailyDone()?'✔ réussi · ':''}série : ${curStreak()} 🔥</small></button>
-    <button class="hb" data-h="shop">🛍️<b>Boutique</b><small>🪙 ${coins()}</small></button>`;
+    <button class="hb" data-h="shop">🛍️<b>Boutique</b><small>🪙 ${coins()}</small></button>
+    <button class="hb" data-h="duel">⚔️<b>Duel</b><small>à deux, même écran</small></button>`;
   const bp=document.querySelector('#petCard .bigpet');if(bp)bp.onclick=showChars;
-  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>({badges:showBadges,chrono:startChrono,train:showTrain,exp:showExp,daily:startDaily,shop:showShop})[b.dataset.h]());
+  document.querySelectorAll('[data-h]').forEach(b=>b.onclick=()=>({badges:showBadges,chrono:startChrono,train:showTrain,exp:showExp,daily:startDaily,shop:showShop,duel:()=>{location.href='duel.html'}})[b.dataset.h]());
   $('#worlds').innerHTML=WORLDS.map((w,i)=>{const s=worldStars(i),u=unlocked(i);
     return`<button class="wtile${u?'':' locked'}" data-w="${i}" style="--wc:${w.color}"><span class="wnum">${i+1}</span><span class="wicon">${w.icon}</span><span class="wname">${esc(w.name)}</span>
       <span class="wbar"><i style="width:${Math.round(100*s/30)}%"></i></span><span class="wstar">★ ${s}/30</span>${u?'':`<span class="wlock">🔒 ${UNLOCK} ★ dans le monde ${prevWorld(i)+1}</span>`}</button>`}).join('');
@@ -668,7 +669,7 @@ function showSettings(){
   $('#btnLookSet').onclick=showLook;
   const bi=$('#btnInstall');if(bi)bi.onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;showSettings()};
 }
-LOOK.sw();
+if(!window.DUEL_SIDE)LOOK.sw();
 
 /* ---------- sauvegarde : code et QR code, sans serveur ---------- */
 const B32='0123456789ABCDEFGHJKMNPQRSTVWXYZ';

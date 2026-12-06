@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Isole x ! Jungle : duel à deux</title>
+<meta name="theme-color" content="#23692f">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--j1:#ff8c42;--j2:#4ea8de;--ink:#3b2a0a;--cream:#fffbea;--cream2:#f4e7b8;--title:"Fredoka","Trebuchet MS",system-ui,sans-serif;--body:"Nunito","Segoe UI",system-ui,sans-serif}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--body);color:var(--ink);background:
+  radial-gradient(circle at 8% 12%,rgba(155,225,93,.35) 0 60px,transparent 61px),
+  radial-gradient(circle at 92% 8%,rgba(47,191,113,.35) 0 90px,transparent 91px),
+  radial-gradient(ellipse at 50% 0%,rgba(255,240,170,.22),transparent 60%),
+  linear-gradient(180deg,#3c9a45,#23692f 55%,#154420) fixed;-webkit-tap-highlight-color:transparent}
+button{font:inherit;cursor:pointer;color:inherit}
+.hidden{display:none!important}
+.scroll{min-height:100%;padding:18px 14px 40px;display:flex;justify-content:center;align-items:flex-start}
+.card{width:100%;max-width:720px;background:linear-gradient(170deg,var(--cream),var(--cream2));border-radius:24px;padding:18px 20px 22px;box-shadow:inset 0 0 0 3px #7cc242,0 20px 50px rgba(0,0,0,.45)}
+h1{font-family:var(--title);font-weight:700;margin:0 0 4px;font-size:clamp(26px,5vw,36px)}
+h2{font-family:var(--title);font-weight:600;font-size:19px;margin:18px 0 8px}
+.lead{margin:0 0 6px;font-size:15px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.players{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:520px){.players{grid-template-columns:1fr}}
+.pl{border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 3px var(--c)}
+.pl label{display:block;font-weight:800;color:var(--c);filter:brightness(.8);margin-bottom:6px}
+.pl .in{display:flex;gap:6px}
+.pl input{flex:1;min-width:0;font:inherit;font-size:17px;font-weight:700;padding:8px 10px;border-radius:10px;border:2px solid #c9b77a;background:#fff;color:var(--ink)}
+.chip{border:2px solid #9b6f10;background:#fff8dc;border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
+.chip.on{background:#ffcf3a;border-color:#c98a00;box-shadow:0 3px 0 #c98a00}
+.chip.small{padding:5px 10px;font-size:14px}
+.hint{font-size:13px;opacity:.75;margin:6px 0 0}
+.bigbtn{border:0;border-radius:16px;padding:12px 22px;font-family:var(--title);font-weight:600;font-size:20px;background:linear-gradient(180deg,#ffb36b,#ff8c42);color:#3b1a00;box-shadow:0 5px 0 #c4621f}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c4621f}
+.ghostbtn{border:2px solid #9b6f10;background:transparent;border-radius:14px;padding:9px 14px;font-weight:700}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+a.back{color:var(--ink);font-weight:700}
+
+/* ===== arène ===== */
+#arena{position:fixed;inset:0;display:grid;gap:6px;padding:6px;background:#123d1c}
+#arena.cote{grid-template-columns:1fr 1fr}
+#arena.face{grid-template-rows:1fr 1fr}
+#arena.face #pane1{transform:rotate(180deg)}
+.pane{position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;border-radius:14px;overflow:hidden;box-shadow:inset 0 0 0 4px var(--c);background:#23692f}
+#pane0{--c:var(--j1);order:2}#pane1{--c:var(--j2);order:1}
+#arena.cote #pane0{order:1}#arena.cote #pane1{order:2}
+.hud{flex:0 0 auto;display:flex;align-items:center;gap:10px;padding:6px 12px;background:var(--c);color:#1d1404;font-weight:800;font-size:17px}
+.hud .nm{font-family:var(--title);font-weight:600;font-size:19px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.hud .sp{flex:1}
+.hud .sc{background:rgba(255,255,255,.75);border-radius:999px;padding:2px 10px;white-space:nowrap}
+.hud .er{opacity:.85;white-space:nowrap}
+.hud .ch{font-variant-numeric:tabular-nums;background:#1d1404;color:#fff3b8;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.hud .ch.hurry{background:#c0392b;color:#fff}
+.hud .x{border:0;background:rgba(0,0,0,.18);border-radius:10px;width:32px;height:32px;font-size:16px}
+.pane iframe{flex:1;width:100%;border:0;display:block;background:#23692f}
+.ovl{position:absolute;inset:0;display:grid;place-items:center;text-align:center;background:rgba(10,30,12,.55);color:#fff;z-index:5;padding:20px}
+.ovl.pen{background:rgba(120,20,10,.38)}
+.ovl .big{font-family:var(--title);font-weight:700;font-size:clamp(40px,9vmin,96px);line-height:1;text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.ovl .mid{font-family:var(--title);font-weight:600;font-size:clamp(20px,4vmin,32px);margin-top:8px}
+.ovl .sm{font-size:16px;margin-top:6px;opacity:.9}
+.ovl .bigbtn{margin-top:18px}
+.pop{animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+
+/* ===== bilan ===== */
+.res{text-align:center;font-family:var(--title);font-size:24px;font-weight:600;margin:4px 0 12px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+.pc{border-radius:16px;padding:10px 12px;background:rgba(255,255,255,.6);box-shadow:inset 0 0 0 3px var(--c)}
+.pc h3{margin:0 0 6px;font-family:var(--title);font-weight:600;font-size:20px}
+.kv{display:flex;justify-content:space-between;gap:8px;padding:2px 0;border-bottom:1px dashed rgba(59,42,10,.2);font-size:15px}
+.kv b{white-space:nowrap}
+.errs{margin:8px 0 0;padding:0;list-style:none;font-size:14px}
+.errs li{padding:2px 0}
+.errs .n{display:inline-block;min-width:26px;text-align:center;font-weight:800;background:#ffe0c2;border-radius:8px;margin-right:6px}
+table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+th,td{text-align:left;padding:4px 6px;border-bottom:1px solid rgba(59,42,10,.15)}
+th{font-size:13px;opacity:.75}
+td.eq{font-weight:700;white-space:nowrap}
+.hist{margin-top:18px;padding-top:12px;border-top:2px dashed rgba(59,42,10,.25);font-size:15px}
+</style>
+</head>
+<body>
+
+<!-- ===== RÉGLAGES DU DUEL ===== -->
+<div id="setup" class="scroll"><div class="card">
+  <h1>⚔️ Duel à deux</h1>
+  <p class="lead">Deux joueurs, un seul écran, <b>les mêmes équations</b> dans le même ordre. Le plus rapide gagne&nbsp;!</p>
+
+  <h2>Les joueurs <small style="font-weight:400;font-size:14px">(pseudos, pas de vrais noms)</small></h2>
+  <div class="players">
+    <div class="pl" style="--c:var(--j1)"><label for="nm0">Joueur 1</label><div class="in"><input id="nm0" maxlength="16" autocomplete="off" spellcheck="false"><button class="chip small" data-rnd="0" title="Pseudo au hasard">🎲</button></div></div>
+    <div class="pl" style="--c:var(--j2)"><label for="nm1">Joueur 2</label><div class="in"><input id="nm1" maxlength="16" autocomplete="off" spellcheck="false"><button class="chip small" data-rnd="1" title="Pseudo au hasard">🎲</button></div></div>
+  </div>
+
+  <h2>La manche</h2>
+  <div class="row" id="optMode"></div>
+  <div class="row" id="optVal" style="margin-top:8px"></div>
+  <div class="row" style="margin-top:8px" id="optPen"></div>
+
+  <h2>Les équations</h2>
+  <div class="row" id="optDiff"></div>
+  <div class="row" id="optTh" style="margin-top:8px"></div>
+
+  <h2>L’écran</h2>
+  <div class="row" id="optLay"></div>
+  <p class="hint">Face à face : sur une tablette posée à plat, la moitié du haut est retournée pour le joueur assis en face.</p>
+
+  <div class="btns"><a class="back ghostbtn" href="./" style="text-decoration:none">◀ Retour au jeu</a><button class="bigbtn" id="btnGo">C’est parti ▶</button></div>
+  <div class="hist" id="histBox"></div>
+</div></div>
+
+<!-- ===== ARÈNE ===== -->
+<div id="arena" class="hidden">
+  <div class="pane" id="pane0"><div class="hud"></div><iframe title="Plateau du joueur 1" allow="autoplay"></iframe><div class="ovl"></div></div>
+  <div class="pane" id="pane1"><div class="hud"></div><iframe title="Plateau du joueur 2" allow="autoplay"></iframe><div class="ovl"></div></div>
+</div>
+
+<!-- ===== BILAN ===== -->
+<div id="bilan" class="scroll hidden"><div class="card" id="bilanCard"></div></div>
+
+<script>
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ANIMAUX=['Toucan','Jaguar','Gorille','Ocelot','Paresseux','Caméléon','Ara','Tapir','Anaconda','Lémurien','Okapi','Gecko','Panthère','Iguane','Colibri','Mandrill','Tamarin','Capybara'];
+const THEMES=[['add','🌱 Nombres'],['mul','🍌 Multiplications'],['frac','🍉 Fractions'],['mix','🌋 Équations'],['dev','🎁 Boîtes'],['pow','🌳 Puissances']];
+const DIFFS=[['p','Progressif'],['0','Facile'],['1','Moyen'],['2','Difficile']];
+const K_CFG='isoleX_college2_duelcfg',K_HIST='isoleX_college2_duels';
+const store={get(k,d){try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- réglages ---------- */
+const CFG=Object.assign({mode:'temps',dur:90,n:5,pen:true,penS:3,diff:'p',th:['add','mul','frac','mix','dev'],lay:'auto',names:['','']},store.get(K_CFG,{}));
+const rndName=other=>{let n;do{n=ANIMAUX[Math.floor(Math.random()*ANIMAUX.length)]}while(n===other);return n};
+if(!CFG.names[0])CFG.names[0]=rndName();if(!CFG.names[1])CFG.names[1]=rndName(CFG.names[0]);
+const chip=(on,attr,txt,cls='')=>`<button class="chip ${cls}${on?' on':''}" ${attr}>${txt}</button>`;
+function renderSetup(){
+  $('#nm0').value=CFG.names[0];$('#nm1').value=CFG.names[1];
+  $('#optMode').innerHTML=chip(CFG.mode==='temps','data-mode="temps"','⏱ Temps limité')+chip(CFG.mode==='course','data-mode="course"','🏁 Course');
+  $('#optVal').innerHTML=CFG.mode==='temps'
+    ?'<span>Durée&nbsp;:</span>'+[60,90,120,180].map(v=>chip(CFG.dur===v,`data-dur="${v}"`,v<120?v+' s':(v/60)+' min','small')).join('')+'<span class="hint" style="margin:0">Celui qui isole le plus d’équations gagne.</span>'
+    :'<span>Premier à&nbsp;:</span>'+[3,5,8,10].map(v=>chip(CFG.n===v,`data-n="${v}"`,v+' équations','small')).join('');
+  $('#optPen').innerHTML=chip(CFG.pen,'data-pen="1"',(CFG.pen?'☑':'☐')+' Pénalité à chaque coup refusé')+(CFG.pen?[2,3,5].map(v=>chip(CFG.penS===v,`data-pens="${v}"`,v+' s bloqué','small')).join(''):'');
+  $('#optDiff').innerHTML=DIFFS.map(([k,l])=>chip(CFG.diff===k,`data-diff="${k}"`,l)).join('')+(CFG.diff==='p'?'<span class="hint" style="margin:0">Facile au début, puis de plus en plus dur.</span>':'');
+  $('#optTh').innerHTML=THEMES.map(([k,l])=>chip(CFG.th.includes(k),`data-th="${k}"`,(CFG.th.includes(k)?'☑ ':'☐ ')+l,'small')).join('');
+  $('#optLay').innerHTML=[['auto','Automatique'],['cote','💻 Côte à côte (PC)'],['face','📱 Face à face (tablette)']].map(([k,l])=>chip(CFG.lay===k,`data-lay="${k}"`,l)).join('');
+  renderHist();
+}
+$('#setup').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.rnd!=null){const i=+d.rnd;CFG.names[i]=rndName(CFG.names[1-i]);}
+  else if(d.mode)CFG.mode=d.mode;else if(d.dur)CFG.dur=+d.dur;else if(d.n)CFG.n=+d.n;
+  else if(d.pen)CFG.pen=!CFG.pen;else if(d.pens)CFG.penS=+d.pens;else if(d.diff)CFG.diff=d.diff;else if(d.lay)CFG.lay=d.lay;
+  else if(d.th){const k=d.th;if(CFG.th.includes(k)){if(CFG.th.length>1)CFG.th=CFG.th.filter(x=>x!==k)}else CFG.th.push(k)}
+  else return;
+  readNames();store.set(K_CFG,CFG);renderSetup();
+});
+function readNames(){[0,1].forEach(i=>{const v=$('#nm'+i).value.trim().slice(0,16);CFG.names[i]=v||CFG.names[i]})}
+['nm0','nm1'].forEach(id=>$('#'+id).addEventListener('change',()=>{readNames();store.set(K_CFG,CFG)}));
+$('#btnGo').onclick=()=>{readNames();if(CFG.names[0].toLowerCase()===CFG.names[1].toLowerCase())CFG.names[1]+=' 2';store.set(K_CFG,CFG);startDuel()};
+
+/* ---------- sons ---------- */
+let AC=null;
+function beep(f=660,d=.12,v=.12){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const t=AC.currentTime,o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.type='triangle';g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d)}catch(e){}}
+
+/* ---------- duel ---------- */
+let R=null,tickT=null;
+const frames=[0,1].map(i=>$(`#pane${i} iframe`));
+const ovl=i=>$(`#pane${i} .ovl`);
+const fmt=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+function layout(){if(CFG.lay!=='auto')return CFG.lay;return innerWidth>innerHeight?'cote':'face'}
+function show(id){['setup','arena','bilan'].forEach(k=>$('#'+k).classList.toggle('hidden',k!==id));window.scrollTo(0,0)}
+function startDuel(){
+  const cfg=JSON.parse(JSON.stringify(CFG));
+  R={cfg,seed:Math.random().toString(36).slice(2,8),ready:[false,false],t0:0,end:0,over:false,stopped:false,winner:null,
+     p:[0,1].map(i=>({name:cfg.names[i],solved:[],fails:[],cur:null,freeze:0}))};
+  const ar=$('#arena');ar.className=layout();show('arena');
+  [0,1].forEach(i=>{setOvl(i,`<div><div class="mid">Préparation du plateau…</div></div>`);
+    frames[i].src=`index.html?duel=${'AB'[i]}&seed=${R.seed}&th=${cfg.th.join(',')}&d=${cfg.diff}`});
+  hud();clearTimeout(R.loadT);R.loadT=setTimeout(()=>{if(R&&!R.t0&&!R.over)[0,1].forEach(i=>setOvl(i,`<div><div class="mid">Le jeu met du temps à se charger.</div><button class="bigbtn" onclick="startDuel()">Réessayer</button><div class="btns"><button class="ghostbtn" style="color:#fff;border-color:#fff" onclick="toSetup()">Annuler</button></div></div>`))},20000);
+}
+function setOvl(i,html,cls=''){const o=ovl(i);if(html==null){o.classList.add('hidden');o.innerHTML='';return}o.className='ovl '+cls;o.innerHTML=html}
+function post(i,cmd,o){try{frames[i].contentWindow.postMessage(Object.assign({src:'isolex-duel-hote',cmd},o||{}),'*')}catch(e){}}
+function countdown(){
+  clearTimeout(R.loadT);let n=3;const step=()=>{if(!R||R.over)return;
+    if(n>0){[0,1].forEach(i=>setOvl(i,`<div><div class="big pop">${n}</div><div class="sm">${esc(R.p[i].name)}, prépare-toi&nbsp;!</div></div>`));beep(520);n--;setTimeout(step,800)}
+    else{[0,1].forEach(i=>setOvl(i,`<div class="big pop">Go&nbsp;!</div>`));beep(880,.25);
+      [0,1].forEach(i=>post(i,'start'));R.t0=Date.now();if(R.cfg.mode==='temps')R.end=R.t0+R.cfg.dur*1000;
+      setTimeout(()=>[0,1].forEach(i=>{if(!R.over&&Date.now()>=R.p[i].freeze)setOvl(i,null)}),500);
+      clearInterval(tickT);tickT=setInterval(tick,200);hud()}};
+  step();
+}
+function hud(){if(!R)return;const c=R.cfg,now=Date.now();
+  [0,1].forEach(i=>{const p=R.p[i];
+    const sc=c.mode==='course'?`${p.solved.length} / ${c.n}`:`${p.solved.length} ✔`;
+    let ch='';if(R.t0){ch=c.mode==='temps'?fmt(R.end-(R.over?R.overAt:now)):fmt((R.over?R.overAt:now)-R.t0+999)}
+    const hurry=c.mode==='temps'&&R.t0&&!R.over&&R.end-now<=10000;
+    $(`#pane${i} .hud`).innerHTML=`<span class="nm">${esc(p.name)}</span><span class="sc">${sc}</span>${c.pen||p.fails.length?`<span class="er" title="Coups refusés">✖ ${p.fails.length}</span>`:''}<span class="sp"></span>${ch?`<span class="ch${hurry?' hurry':''}">⏱ ${ch}</span>`:''}<button class="x" data-stop="1" title="Arrêter le duel" aria-label="Arrêter le duel">✕</button>`});
+}
+function tick(){if(!R||R.over)return;const now=Date.now();
+  [0,1].forEach(i=>{const p=R.p[i];if(p.freeze){if(now>=p.freeze){p.freeze=0;setOvl(i,null)}else{const el=ovl(i).querySelector('[data-left]');if(el)el.textContent=Math.ceil((p.freeze-now)/1000)}}});
+  if(R.cfg.mode==='temps'){const left=R.end-now;if(left<=5000&&left>0&&Math.floor(left/1000)!==R.lastBeep){R.lastBeep=Math.floor(left/1000);beep(440,.08,.08)}if(left<=0)finish(false)}
+  hud();
+}
+window.addEventListener('message',e=>{const m=e.data;if(!R||!m||m.src!=='isolex-duel')return;
+  const i=frames.findIndex(f=>f.contentWindow===e.source);if(i<0)return;const p=R.p[i];
+  if(m.ev==='ready'){R.ready[i]=true;if(R.ready[0]&&R.ready[1]&&!R.t0)countdown();return}
+  if(R.over||!R.t0)return;
+  if(m.ev==='eq')p.cur={k:m.k,eq:m.eq,theme:m.theme,t:Date.now()};
+  else if(m.ev==='solved'){p.solved.push({k:m.k,eq:m.eq,theme:m.theme,ms:m.ms,moves:m.moves,par:m.par,simp:m.simp});p.cur=null;hud();
+    if(R.cfg.mode==='course'&&p.solved.length>=R.cfg.n)finish(false)}
+  else if(m.ev==='fail'){p.fails.push({k:m.k,eq:m.eq,cat:m.cat,msg:m.msg});hud();
+    if(R.cfg.pen){p.freeze=Date.now()+R.cfg.penS*1000;beep(180,.2,.1);
+      setOvl(i,`<div><div class="mid">⛔ Coup refusé</div><div class="big"><span data-left>${R.cfg.penS}</span>&nbsp;s</div><div class="sm">Lis l’explication, puis reprends.</div></div>`,'pen')}}
+});
+$('#arena').addEventListener('click',e=>{if(e.target.closest('[data-stop]')&&R&&!R.over){if(confirm('Arrêter le duel maintenant ? Le bilan sera quand même affiché.'))finish(true)}
+  if(e.target.closest('[data-bilan]'))showBilan()});
+function verdict(){const [a,b]=R.p;if(R.cfg.mode==='course'&&!R.stopped){if(a.solved.length>=R.cfg.n)return 0;if(b.solved.length>=R.cfg.n)return 1}
+  if(a.solved.length!==b.solved.length)return a.solved.length>b.solved.length?0:1;
+  if(a.fails.length!==b.fails.length)return a.fails.length<b.fails.length?0:1;return -1}
+function finish(stopped){if(!R||R.over)return;R.over=true;R.stopped=stopped;R.overAt=Date.now();clearInterval(tickT);[0,1].forEach(i=>post(i,'stop'));
+  R.winner=R.t0?verdict():-1;saveHist();hud();beep(660,.15);setTimeout(()=>beep(990,.3),160);
+  [0,1].forEach(i=>{const w=R.winner,me=R.p[i];
+    const t=w===-1?'Égalité&nbsp;!':w===i?'🏆 Gagné&nbsp;!':'Perdu…';
+    const s=w===i||w===-1?'':(R.cfg.mode==='course'?`${esc(R.p[w].name)} a fini en premier.`:`${esc(R.p[w].name)} a isolé plus d’équations.`);
+    setOvl(i,`<div><div class="big pop">${t}</div><div class="mid">${me.solved.length} équation${me.solved.length>1?'s':''} isolée${me.solved.length>1?'s':''} · ✖ ${me.fails.length}</div><div class="sm">${s}${R.stopped?' (duel arrêté)':''}</div><button class="bigbtn" data-bilan="1">Voir le bilan ▶</button></div>`)});
+}
+function toSetup(){if(R){clearInterval(tickT);clearTimeout(R.loadT)}R=null;frames.forEach(f=>f.src='about:blank');renderSetup();show('setup')}
+
+/* ---------- bilan ---------- */
+const sec=ms=>(ms/1000).toFixed(1).replace('.',',')+' s';
+const catCount=fails=>{const m={};fails.forEach(f=>m[f.cat]=(m[f.cat]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+const fmtTitle=c=>c.mode==='temps'?`Temps limité ${c.dur} s`:`Course à ${c.n} équations`;
+function showBilan(){
+  const d=snapshot(),w=d.winner;
+  const head=w===-1?'Égalité&nbsp;!':`🏆 ${esc(d.p[w].name)} gagne le duel&nbsp;!`;
+  $('#bilanCard').innerHTML=`<h1>Bilan du duel</h1><p class="lead">${fmtTitle(d.cfg)}${d.cfg.pen?` · pénalité ${d.cfg.penS} s`:''} · ${DIFFS.find(x=>x[0]===d.cfg.diff)[1]}${d.stopped?' · arrêté avant la fin':''}</p>
+   <div class="res">${head}</div>
+   <div class="cols">${d.p.map((p,i)=>{const n=p.solved.length,avg=n?p.solved.reduce((a,s)=>a+s.ms,0)/n:0,simp=p.solved.filter(s=>s.simp).length,cc=catCount(p.fails);
+     return`<div class="pc" style="--c:var(--j${i+1})"><h3>${esc(p.name)}</h3>
+      <div class="kv"><span>Équations isolées</span><b>${n}</b></div>
+      <div class="kv"><span>Temps moyen par équation</span><b>${n?sec(avg):'—'}</b></div>
+      <div class="kv"><span>Simplifiées au maximum</span><b>${simp} / ${n}</b></div>
+      <div class="kv"><span>Coups refusés</span><b>${p.fails.length}</b></div>
+      ${cc.length?`<ul class="errs">${cc.map(([c,k])=>`<li><span class="n">${k}</span>${esc(c)}</li>`).join('')}</ul>`:'<p class="hint">Aucune erreur&nbsp;!</p>'}
+      ${n||p.cur?`<table><tr><th>N°</th><th>Équation</th><th>Temps</th><th>✖</th></tr>${rowsOf(p).map(r=>`<tr><td>${r.k+1}</td><td class="eq">${esc(r.eq)}</td><td>${r.ok?sec(r.ms):'<i>non finie</i>'}</td><td>${r.nf||''}</td></tr>`).join('')}</table>`:''}</div>`}).join('')}</div>
+   <div class="btns"><button class="ghostbtn" id="bSetup">Nouveau duel</button><button class="ghostbtn" id="bCsv">📄 Exporter ce duel (CSV)</button><button class="bigbtn" id="bAgain">Revanche ⚔️</button></div>
+   <div class="hist" id="histBox2"></div>`;
+  $('#bSetup').onclick=toSetup;$('#bAgain').onclick=()=>startDuel();$('#bCsv').onclick=()=>downloadCSV([d],'duel');
+  renderHist('#histBox2');frames.forEach(f=>f.src='about:blank');show('bilan');
+}
+function rowsOf(p){const rows=p.solved.map(s=>({k:s.k,eq:s.eq,theme:s.theme,ok:true,ms:s.ms,moves:s.moves,simp:s.simp}));
+  if(p.cur&&!rows.some(r=>r.k===p.cur.k))rows.push({k:p.cur.k,eq:p.cur.eq,theme:p.cur.theme,ok:false});
+  rows.forEach(r=>{const f=p.fails.filter(x=>x.k===r.k);r.nf=f.length;r.cats=catCount(f)});return rows}
+function snapshot(){if(!R)return null;return{date:new Date(R.t0||Date.now()).toISOString(),cfg:R.cfg,stopped:R.stopped,winner:R.winner,
+  p:R.p.map(p=>({name:p.name,solved:p.solved,fails:p.fails,cur:p.cur&&R.t0?{k:p.cur.k,eq:p.cur.eq,theme:p.cur.theme}:null}))}}
+function saveHist(){if(!R.t0)return;const h=store.get(K_HIST,[]);h.push(snapshot());store.set(K_HIST,h.slice(-60))}
+function renderHist(sel='#histBox'){const h=store.get(K_HIST,[]),box=$(sel);if(!box)return;
+  box.innerHTML=h.length?`<b>Pour le professeur</b> : ${h.length} duel${h.length>1?'s':''} gardé${h.length>1?'s':''} sur cet appareil (pseudos seulement).
+   <div class="row" style="margin-top:8px"><button class="chip small" data-hx="csv">📄 Exporter tous les duels (CSV)</button><button class="chip small" data-hx="clr">🗑 Effacer l’historique</button></div>`
+   :'<span class="hint">Les duels terminés sont gardés sur cet appareil : le professeur peut ensuite les exporter en CSV.</span>';
+  box.onclick=e=>{const b=e.target.closest('[data-hx]');if(!b)return;
+    if(b.dataset.hx==='csv')downloadCSV(store.get(K_HIST,[]),'duels');
+    else if(confirm('Effacer l’historique des duels de cet appareil ?')){store.set(K_HIST,[]);renderHist(sel)}}}
+function downloadCSV(list,nom){
+  const q=v=>{v=v==null?'':String(v);return/[;"\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const cats=cc=>cc.map(([c,k])=>`${c} (${k})`).join(', ');
+  const L=[['Date','Heure','Format','Pénalité','Niveau','Joueur','Résultat du duel','N° équation','Équation','Thème','État','Temps (s)','Coups','Simplifiée au max','Coups refusés','Types d’erreurs']];
+  list.forEach(d=>{const dt=new Date(d.date),jour=dt.toLocaleDateString('fr-FR'),h=dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+    const base=[jour,h,fmtTitle(d.cfg),d.cfg.pen?d.cfg.penS+' s':'non',DIFFS.find(x=>x[0]===d.cfg.diff)[1]];
+    d.p.forEach((p,i)=>{const res=d.winner===-1?'Égalité':d.winner===i?'Gagné':'Perdu';
+      rowsOf(p).forEach(r=>L.push([...base,p.name,res,r.k+1,r.eq,r.theme,r.ok?'Réussie':'Non terminée',r.ok?(r.ms/1000).toFixed(1).replace('.',','):'',r.ok?r.moves:'',r.ok?(r.simp?'oui':'non'):'',r.nf,cats(r.cats)]));
+      const n=p.solved.length;L.push([...base,p.name,res,'','BILAN DU JOUEUR','',n+' réussie'+(n>1?'s':''),n?(p.solved.reduce((a,s)=>a+s.ms,0)/n/1000).toFixed(1).replace('.',','):'','',p.solved.filter(s=>s.simp).length+' / '+n,p.fails.length,cats(catCount(p.fails))])})});
+  const blob=new Blob(['﻿'+L.map(r=>r.map(q).join(';')).join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const t=new Date(),pad=x=>String(x).padStart(2,'0');
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`isole-x-${nom}-${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}-${pad(t.getHours())}h${pad(t.getMinutes())}.csv`;
+  document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+}
+renderSetup();
+</script>
+</body>
+</html>

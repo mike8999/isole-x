@@ -65,6 +65,8 @@ Jeux pour s’entraîner en STI2D.
   - Page Résultats (`?r`, code `PROF_CODE`) : séances, réponses, participation, score moyen, score par type de séance, évolution, barres par critère ; filtres classe et type
   - Serveur : `retour-seance/serveur-apps-script.gs` (Google Apps Script, propriétés `NOTION_TOKEN` et `PROF_CODE`) → base Notion « Retours de séance » ; boîte à idées vers la base Notion (Jeu = Retour de séance)
 - **Isole x ! Jungle, collège / seconde — dernière version** : https://mike8999.github.io/isole-x/college/
+  - Duel à deux sur le même écran : https://mike8999.github.io/isole-x/college/duel.html (temps limité ou course, pénalité, mêmes équations, bilan CSV)
+  - ancienne version 19 conservée (sans duel) : https://mike8999.github.io/isole-x/college-v19/
   - ancienne version 18 conservée : https://mike8999.github.io/isole-x/college-v18/
   - ancienne version 17 conservée : https://mike8999.github.io/isole-x/college-v17/
   - ancienne version 16 conservée : https://mike8999.github.io/isole-x/college-v16/
