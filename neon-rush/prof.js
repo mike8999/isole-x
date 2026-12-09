@@ -1,7 +1,7 @@
 /* Neon Rush STI2D : mode professeur (éditeur de tout le contenu, enregistré en ligne) et boîte à idées */
 {
 const NR=window.NR,{$,esc,DOM,API}=NR,{TPL,draw}=window.NR_SCHEMAS;
-const IDEES="https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec";
+const IDEES="https://script.google.com/macros/s/AKfycbzkqVckxWUX7U0-N3jYDYBlzo8NrlNsu9Tr5Q6RstTXHZv7_47-BfyLUKTN2evw_HzA/exec";
 const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"Erreur "+r.status);return j};
 const errTxt=e=>navigator.onLine===false?"Pas de connexion Internet.":(e.message&&e.message!=="Failed to fetch"?e.message:"Serveur injoignable, réessaie plus tard.");

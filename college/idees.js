@@ -1,7 +1,7 @@
 /* Boîte à idées : suggestions anonymes envoyées à la base Notion via une fonction Netlify */
 (function(){
   const S=document.currentScript,JEU=S.dataset.jeu||'Atelier STI2D';
-  const URL_F='https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec';
+  const URL_F='https://script.google.com/macros/s/AKfycbzkqVckxWUX7U0-N3jYDYBlzo8NrlNsu9Tr5Q6RstTXHZv7_47-BfyLUKTN2evw_HzA/exec';
   const TYPES=[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Bug'],['Autre','Autre']];
   const st=document.createElement('style');st.textContent=`
 .ideebox textarea{width:100%;min-height:120px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;border:2px solid currentColor;background:rgba(255,255,255,.55);color:inherit;font:inherit;font-size:16px;resize:vertical;user-select:text;-webkit-user-select:text}

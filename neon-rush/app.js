@@ -2,7 +2,7 @@
 {
 const NR=window.NR={};
 const {TPL,draw}=window.NR_SCHEMAS;
-const API="https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec";
+const API="https://script.google.com/macros/s/AKfycbzkqVckxWUX7U0-N3jYDYBlzo8NrlNsu9Tr5Q6RstTXHZv7_47-BfyLUKTN2evw_HzA/exec";
 const DOM={
  I2D:{n:"Tronc commun I2D",c:"#00FF41"},
  SIN:{n:"Systèmes d'information et numérique",c:"#00E5FF"},

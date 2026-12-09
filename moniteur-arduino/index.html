@@ -535,7 +535,7 @@ function ouvrirAide(id){ouvrir($("#ovAide"));const box=$("#ovAide .box");
 $("#ovAide").addEventListener("click",e=>{const a=e.target.closest('.tabs a');if(!a)return;e.preventDefault();ouvrirAide(a.getAttribute("href").slice(1))});
 
 /* ---------- boîte à idées (base Notion « Boîte à idées – Isole x ! », Jeu = Moniteur Arduino) ---------- */
-const IDEES="https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec";
+const IDEES="https://script.google.com/macros/s/AKfycbzkqVckxWUX7U0-N3jYDYBlzo8NrlNsu9Tr5Q6RstTXHZv7_47-BfyLUKTN2evw_HzA/exec";
 const TYPES=[["Ergonomie","Plus pratique"],["Fonctionnalité","Nouvelle idée"],["Bug","Bug"],["Autre","Autre"]];
 $("#iTypes").innerHTML=TYPES.map(([v,l],k)=>`<label class="chip"><input type="radio" name="itype" value="${v}"${k===1?" checked":""}><span>${l}</span></label>`).join("");
 $("#bIdee").onclick=()=>{ouvrir($("#ovIdee"));setTimeout(()=>$("#ideeTxt").focus(),50)};
