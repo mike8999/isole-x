@@ -718,7 +718,7 @@ html.loading #root{opacity:.45;pointer-events:none;transition:opacity .2s}
   const DAYS = ["—", "J-7", "J-1", "J"], SLOTS = ["—", "Matin", "Après-midi", "Journée", h2(8, 10), h2(10, 12), h2(12, 14), h2(14, 16), h2(16, 18), h2(18, 20), h2(8, 18)];
   const HVALS = Array.from({ length: 49 }, (_, i) => i / 2), NVALS = Array.from({ length: 40 }, (_, i) => i + 1);
   let okFn = null;
-  const CODE = "8579";
+  const CODE = "****";
   const mvSel = ".block[data-cid],.task", cardOf = (k, id) => document.querySelector(k === "c" ? '.block[data-cid="'.concat(id, '"]') : '.task[data-task="'.concat(id, '"]'));
   let lp = null, noClick = false, lastTap = { id: null, t: 0 };
   root.addEventListener("pointerdown", (e) => {

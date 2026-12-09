@@ -377,7 +377,7 @@ function loop(now){const d=Math.min(.1,(now-last)/1000);last=now;if(S.run)S.p=(S
 function draw0(){try{draw()}catch(e){console.error(e);requestAnimationFrame(loop)}}
 if(matchMedia('(prefers-reduced-motion: reduce)').matches){S.run=false;$('play').textContent='Lecture'}
 /* ---------- boîte à idées (base Notion « Boîte à idées – Isole x ! », Jeu = Déphasage Fresnel) ---------- */
-const IDEES="https://isole-x.netlify.app/.netlify/functions/idees",ov=$('ovIdee');
+const IDEES="https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec",ov=$('ovIdee');
 $('iTypes').innerHTML=[["Ergonomie","Plus pratique"],["Fonctionnalité","Nouvelle idée"],["Bug","Bug"],["Autre","Autre"]].map(([v,l],k)=>`<label><input type="radio" name="itype" value="${v}"${k===1?' checked':''}> ${l}</label>`).join('');
 $('bIdee').onclick=()=>{ov.classList.add('open');setTimeout(()=>$('ideeTxt').focus(),50)};
 $('ideeClose').onclick=()=>ov.classList.remove('open');ov.addEventListener('click',e=>{if(e.target===ov)ov.classList.remove('open')});
@@ -385,7 +385,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')ov.classList.remove(
 $('ideeSend').onclick=async()=>{const t=$('ideeTxt'),m=$('ideeMsg'),b=$('ideeSend'),texte=t.value.trim();
  if(texte.length<5){m.className='msg small err';m.textContent='Écris au moins quelques mots.';return}
  b.disabled=true;m.className='msg small';m.textContent='Envoi…';
- try{const r=await fetch(IDEES,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte,type:document.querySelector('input[name=itype]:checked').value,jeu:'Déphasage Fresnel',ecran:'Déphasage Fresnel · mode '+S.mode+' · φ = '+Math.round(S.phi)+'°',site:$('ideeSite').value})});
+ try{const r=await fetch(IDEES,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'idee',texte,type:document.querySelector('input[name=itype]:checked').value,jeu:'Déphasage Fresnel',ecran:'Déphasage Fresnel · mode '+S.mode+' · φ = '+Math.round(S.phi)+'°',site:$('ideeSite').value})});
   const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Erreur '+r.status);
   t.value='';m.className='msg small ok';m.textContent='Merci, ton idée a bien été envoyée.'}
  catch(e){m.className='msg small err';m.textContent=(navigator.onLine===false?'Pas de connexion Internet.':'Serveur injoignable, réessaie plus tard.')+' Ton texte est gardé.'}

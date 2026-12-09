@@ -7,7 +7,7 @@ const TAILLE = 8000;
 const VERSION = 4;
 const EVT_MAX = 60;              // anciens événements gardés
 const SAUV_MAX = 40, SAUV_MIN = 15; // 40 sauvegardes gardées ; au plus une toutes les 15 min, sauf suppression
-const CODE_DEFAUT = '8579';        // code utilisé tant que changerCode() n'a pas été lancé
+const CODE_DEFAUT = '****';        // code utilisé tant que changerCode() n'a pas été lancé
 const ESSAIS_MAX = 5, BLOCAGE_S = 600; // 5 codes faux → verrou du cadenas pendant 10 min
 
 function lire_() {

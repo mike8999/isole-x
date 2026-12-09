@@ -547,7 +547,7 @@ $('#btnStats').onclick=showStats;
 
 /* ================= boîte à idées (vers Notion, comme Isole x !) ================= */
 (function(){
-  const URL_F='https://isole-x.netlify.app/.netlify/functions/idees',JEU='Arrondis';
+  const URL_F='https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec',JEU='Arrondis';
   const TY=[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Bug'],['Autre','Autre']];
   let type='Fonctionnalité',brouillon='';
   function ouvrir(){
@@ -564,7 +564,7 @@ $('#btnStats').onclick=showStats;
     document.querySelectorAll('[data-it]').forEach(c=>c.onclick=()=>{type=c.dataset.it;document.querySelectorAll('[data-it]').forEach(x=>x.classList.toggle('on',x===c))});
     b.onclick=async()=>{const texte=t.value.trim();if(texte.length<5){m.textContent='Écris au moins quelques mots.';return}
       b.disabled=true;m.textContent='Envoi…';
-      try{const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte,type,jeu:JEU,ecran,site:$('#iSite').value})});
+      try{const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'idee',texte,type,jeu:JEU,ecran,site:$('#iSite').value})});
         const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||'Erreur');
         brouillon='';t.value='';$('#iCount').textContent='0/600';m.textContent='Merci, ton idée a bien été envoyée.';b.textContent='Envoyer une autre idée';
       }catch(e){m.textContent='⚠️ '+(navigator.onLine===false?'Pas de connexion Internet : ton texte est gardé, réessaie plus tard.':(e.message&&e.message!=='Failed to fetch'?e.message:'Envoi impossible pour le moment, réessaie plus tard.'))}

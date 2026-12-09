@@ -1,13 +1,13 @@
-// Serveur de données de « Répartition des postes » (So Caval) — version 5 : restauration avec code, verrou contrôlé par le serveur, sauvegardes automatiques, plusieurs événements
+// Serveur de données de « Répartition des postes » (So Caval) — version 6 : restauration avec code, verrou contrôlé par le serveur, sauvegardes automatiques, plusieurs événements,
+// + boîte à idées de toutes les applis isole-x (remplace la fonction Netlify) : clé Notion dans la propriété du script NOTION_TOKEN
 // Mise à jour : coller ce fichier dans l'éditeur Apps Script, Enregistrer, puis
 // Déployer > Gérer les déploiements > ✎ Modifier > Version : Nouvelle version > Déployer (l'adresse reste la même).
 const ANCIEN = 'https://planning-benevoles-tbho.netlify.app/api/state';
 const P = PropertiesService.getScriptProperties();
 const TAILLE = 8000;
-const VERSION = 5;
+const VERSION = 6;
 const EVT_MAX = 60;              // anciens événements gardés
 const SAUV_MAX = 40, SAUV_MIN = 15; // 40 sauvegardes gardées ; au plus une toutes les 15 min, sauf suppression
-const CODE_DEFAUT = '8579';        // code utilisé tant que changerCode() n'a pas été lancé
 const ESSAIS_MAX = 5, BLOCAGE_S = 600; // 5 codes faux → verrou du cadenas pendant 10 min
 
 function lire_() {
@@ -97,7 +97,7 @@ function hash_(code) {
     .map(b => ('0' + (b & 255).toString(16)).slice(-2)).join('');
 }
 function codeOk_(code) {
-  if (!P.getProperty('codeHash')) P.setProperty('codeHash', hash_(CODE_DEFAUT));
+  if (!P.getProperty('codeHash')) return false; // aucun code tant que changerCode() n'a pas été lancé
   return hash_(code) === P.getProperty('codeHash');
 }
 
@@ -118,7 +118,44 @@ function doGet(e) {
   return sortie_(Object.assign({ v: VERSION }, etat_()));
 }
 
+// ---- Boîte à idées (toutes les applis) : suggestion anonyme rangée dans la base Notion « Boîte à idées – Isole x ! » ----
+const IDEES_DB = '421325f758c0811191e0fe2fe26c38a9';
+const IDEES_TYPES = ['Ergonomie', 'Fonctionnalité', 'Bug', 'Autre'];
+const IDEES_JEUX = ['Atelier STI2D', 'Jungle collège', 'Planning So Caval', 'Neon Rush STI2D', 'Moniteur Arduino', 'Retour de séance', 'Déphasage Fresnel', 'Arrondis'];
+const IDEES_MAX = 30; // au plus 30 suggestions par tranche de 10 min (anti-abus)
+function idee_(d) {
+  if (d.site) return { ok: true }; // piège à robots : champ caché rempli
+  const token = P.getProperty('NOTION_TOKEN');
+  if (!token) return { ok: false, error: 'Boîte à idées pas encore configurée' };
+  const texte = String(d.texte || '').replace(/\s+/g, ' ').trim().slice(0, 600);
+  if (texte.length < 5) return { ok: false, error: 'Écris au moins quelques mots' };
+  const C = CacheService.getScriptCache(), n = +(C.get('idees') || 0);
+  if (n >= IDEES_MAX) return { ok: false, error: 'Trop de suggestions en ce moment, réessaie plus tard' };
+  C.put('idees', String(n + 1), 600);
+  const type = IDEES_TYPES.indexOf(d.type) >= 0 ? d.type : 'Autre';
+  const jeu = String(d.jeu || '');
+  const ecran = String(d.ecran || '').slice(0, 120);
+  const props = {
+    Suggestion: { title: [{ text: { content: texte } }] },
+    Type: { select: { name: type } },
+    Statut: { status: { name: 'Nouveau' } },
+  };
+  if (IDEES_JEUX.indexOf(jeu) >= 0) props.Jeu = { select: { name: jeu } };
+  const children = [{ object: 'block', type: 'paragraph', paragraph: { rich_text: [{ text: { content: texte } }] } }];
+  if (ecran) children.push({ object: 'block', type: 'paragraph', paragraph: { rich_text: [{ text: { content: 'Écran : ' + ecran }, annotations: { italic: true, color: 'gray' } }] } });
+  const r = UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
+    method: 'post', muteHttpExceptions: true, contentType: 'application/json',
+    headers: { Authorization: 'Bearer ' + token, 'Notion-Version': '2022-06-28' },
+    payload: JSON.stringify({ parent: { database_id: IDEES_DB }, properties: props, children: children }),
+  });
+  if (r.getResponseCode() >= 300) { console.error('Notion', r.getResponseCode(), r.getContentText()); return { ok: false, error: 'Envoi impossible pour le moment' }; }
+  return { ok: true };
+}
+
 function doPost(e) {
+  let b0 = null;
+  try { b0 = JSON.parse(e.postData.contents); } catch (err) { return sortie_({ ok: false, error: 'Message illisible' }); }
+  if (b0 && b0.action === 'idee') return sortie_(idee_(b0));
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -173,7 +210,7 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 
-// Pour changer le code : remplacer 'NOUVEAU' ci-dessous, ▶ Exécuter changerCode, puis remettre 'NOUVEAU'.
+// Pour choisir ou changer le code du cadenas : remplacer 'NOUVEAU' ci-dessous, ▶ Exécuter changerCode, puis remettre 'NOUVEAU'.
 function changerCode() { P.setProperty('codeHash', hash_('NOUVEAU')); Logger.log('Code changé.'); }
 
 // À lancer une fois depuis l'éditeur (▶ Exécuter) pour autoriser l'accès et importer les données.

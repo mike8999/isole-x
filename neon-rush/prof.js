@@ -1,8 +1,8 @@
 /* Neon Rush STI2D : mode professeur (éditeur de tout le contenu, enregistré en ligne) et boîte à idées */
 {
 const NR=window.NR,{$,esc,DOM,API}=NR,{TPL,draw}=window.NR_SCHEMAS;
-const IDEES="https://isole-x.netlify.app/.netlify/functions/idees";
-const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+const IDEES="https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec";
+const post=async(url,body)=>{const r=await fetch(url,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.ok)throw new Error(j.error||"Erreur "+r.status);return j};
 const errTxt=e=>navigator.onLine===false?"Pas de connexion Internet.":(e.message&&e.message!=="Failed to fetch"?e.message:"Serveur injoignable, réessaie plus tard.");
 
@@ -121,7 +121,7 @@ NR.idees=()=>{const from=NR.ecran();
  document.querySelectorAll("input[name=itype]").forEach(i=>i.onchange=()=>type=i.value);
  b.onclick=async()=>{const texte=t.value.trim();if(texte.length<5){m.className="msg err";m.textContent="Écris au moins quelques mots.";return}
   b.disabled=true;m.className="msg";m.textContent="Envoi…";
-  try{await post(IDEES,{texte,type,jeu:"Neon Rush STI2D",ecran:("Neon Rush · "+String(from||"")).slice(0,120),site:$("#ideeSite").value});
+  try{await post(IDEES,{action:"idee",texte,type,jeu:"Neon Rush STI2D",ecran:("Neon Rush · "+String(from||"")).slice(0,120),site:$("#ideeSite").value});
    brouillon="";t.value="";$("#ideeCount").textContent="0/600";m.className="msg ok";m.textContent="Merci, ton idée a bien été envoyée.";b.textContent="Envoyer une autre idée";NR.fx("ok")}
   catch(e){m.className="msg err";m.textContent=errTxt(e)+" Ton texte est gardé."}
   b.disabled=false};

@@ -101,7 +101,7 @@
 <script>
 // Adresse du serveur Google Apps Script (Déployer > Application Web > URL /exec)
 const API = 'https://script.google.com/macros/s/AKfycbzchNkzgSUu5CjhmRSklJut7FchweqA0xxXO__7K4zvDliX7g2NwXeD9HDuMOtr2Bv0Uw/exec';
-const URL_IDEES = 'https://isole-x.netlify.app/.netlify/functions/idees';
+const URL_IDEES = 'https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec';
 
 const PAIRES = [['Utile', 'Inutile'], ['Intéressant', 'Ennuyeux'], ['Clair', 'Confus']];
 const RYTHME = ['Trop rapide', 'Rythme adapté', 'Trop lent'];
@@ -351,8 +351,8 @@ document.addEventListener('click', e => {
     if (texte.length < 5) { m.textContent = 'Écris au moins quelques mots.'; return; }
     ev.target.disabled = true; m.style.color = ''; m.textContent = 'Envoi…';
     try {
-      const r = await fetch(URL_IDEES, { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ texte, type: 'Autre', jeu: 'Retour de séance', ecran: 'Retour de séance · ' + (q.has('r') ? 'résultats' : 'professeur'), site: box.querySelector('#ideeSite').value }) });
+      const r = await fetch(URL_IDEES, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action:'idee',texte, type: 'Autre', jeu: 'Retour de séance', ecran: 'Retour de séance · ' + (q.has('r') ? 'résultats' : 'professeur'), site: box.querySelector('#ideeSite').value }) });
       const j = await r.json().catch(() => ({}));
       if (!r.ok || !j.ok) throw new Error(j.error || 'Envoi impossible pour le moment');
       t.value = ''; m.style.color = 'var(--plus)'; m.textContent = 'Merci, ton idée est bien arrivée.';

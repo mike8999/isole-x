@@ -1,7 +1,7 @@
 /* Boîte à idées : suggestions anonymes envoyées à la base Notion via une fonction Netlify */
 (function(){
   const S=document.currentScript,JEU=S.dataset.jeu||'Atelier STI2D';
-  const URL_F='https://isole-x.netlify.app/.netlify/functions/idees';
+  const URL_F='https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec';
   const TYPES=[['Ergonomie','Plus pratique'],['Fonctionnalité','Nouvelle idée'],['Bug','Bug'],['Autre','Autre']];
   const st=document.createElement('style');st.textContent=`
 .ideebox textarea{width:100%;min-height:120px;margin:10px 0 4px;padding:10px 12px;border-radius:12px;border:2px solid currentColor;background:rgba(255,255,255,.55);color:inherit;font:inherit;font-size:16px;resize:vertical;user-select:text;-webkit-user-select:text}
@@ -29,7 +29,7 @@
       const texte=t.value.trim();if(texte.length<5){m.textContent='Écris au moins quelques mots.';return}
       b.disabled=true;m.textContent='Envoi…';
       try{
-        const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({texte,type,jeu:JEU,ecran:from,site:document.getElementById('ideeSite').value})});
+        const r=await fetch(URL_F,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'idee',texte,type,jeu:JEU,ecran:from,site:document.getElementById('ideeSite').value})});
         const j=await r.json().catch(()=>({}));
         if(!r.ok||!j.ok)throw new Error(j.error||'Erreur');
         brouillon='';t.value='';document.getElementById('ideeCount').textContent='0/600';m.textContent='Merci, ton idée a bien été envoyée.';b.textContent='Envoyer une autre idée';
