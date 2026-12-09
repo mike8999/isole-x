@@ -1,4 +1,4 @@
-// Serveur de données de « Répartition des postes » (So Caval) — version 6 : restauration avec code, verrou contrôlé par le serveur, sauvegardes automatiques, plusieurs événements,
+// Serveur de données de « Répartition des postes » (So Caval) — version 7 : restauration avec code, verrou contrôlé par le serveur, sauvegardes automatiques, plusieurs événements,
 // + boîte à idées de toutes les applis isole-x (remplace la fonction Netlify) : clé Notion dans la propriété du script NOTION_TOKEN
 // + contenu partagé de Neon Rush STI2D (remplace la fonction Netlify neon-contenu) : fichier JSON dans ton Google Drive
 // Mise à jour : coller ce fichier dans l'éditeur Apps Script, Enregistrer, puis
