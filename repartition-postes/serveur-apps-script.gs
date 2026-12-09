@@ -1,6 +1,4 @@
-// Serveur de données de « Répartition des postes » (So Caval) — version 7 : restauration avec code, verrou contrôlé par le serveur, sauvegardes automatiques, plusieurs événements,
-// + boîte à idées de toutes les applis isole-x (remplace la fonction Netlify) : clé Notion dans la propriété du script NOTION_TOKEN
-// + contenu partagé de Neon Rush STI2D (remplace la fonction Netlify neon-contenu) : fichier JSON dans ton Google Drive
+// Serveur de données de « Répartition des postes » (So Caval) — version 7 : restauration avec code, verrou contrôlé par le serveur, sauvegardes automatiques, plusieurs événements
 // Mise à jour : coller ce fichier dans l'éditeur Apps Script, Enregistrer, puis
 // Déployer > Gérer les déploiements > ✎ Modifier > Version : Nouvelle version > Déployer (l'adresse reste la même).
 const ANCIEN = 'https://planning-benevoles-tbho.netlify.app/api/state';
@@ -113,100 +111,13 @@ function verifCode_(code) {
 
 function doGet(e) {
   const a = e && e.parameter && e.parameter.action;
-  if (a === 'neon') return sortie_(neonLire_());
   if (a === 'evenements') return sortie_({ v: VERSION, evenements: evts_().map(o => ({ k: o.k, d: o.d, ti: o.ti, da: o.da, c: o.c, t: o.t, m: o.m, a: o.a })) });
   if (a === 'evenement') { const st = relireEvt_(e.parameter.k); return sortie_(st ? { v: VERSION, state: st } : { code: 404, error: 'Événement introuvable.' }); }
   if (e && e.parameter && e.parameter.action === 'sauvegardes') return sortie_({ v: VERSION, sauvegardes: liste_().map(o => ({ k: o.k, d: o.d, w: o.w, c: o.c, t: o.t, m: o.m, a: o.a })) });
   return sortie_(Object.assign({ v: VERSION }, etat_()));
 }
 
-// ---- Boîte à idées (toutes les applis) : suggestion anonyme rangée dans la base Notion « Boîte à idées – Isole x ! » ----
-const IDEES_DB = '421325f758c0811191e0fe2fe26c38a9';
-const IDEES_TYPES = ['Ergonomie', 'Fonctionnalité', 'Bug', 'Autre'];
-const IDEES_JEUX = ['Atelier STI2D', 'Jungle collège', 'Planning So Caval', 'Neon Rush STI2D', 'Moniteur Arduino', 'Retour de séance', 'Déphasage Fresnel', 'Arrondis'];
-const IDEES_MAX = 30; // au plus 30 suggestions par tranche de 10 min (anti-abus)
-function idee_(d) {
-  if (d.site) return { ok: true }; // piège à robots : champ caché rempli
-  const token = P.getProperty('NOTION_TOKEN');
-  if (!token) return { ok: false, error: 'Boîte à idées pas encore configurée' };
-  const texte = String(d.texte || '').replace(/\s+/g, ' ').trim().slice(0, 600);
-  if (texte.length < 5) return { ok: false, error: 'Écris au moins quelques mots' };
-  const C = CacheService.getScriptCache(), n = +(C.get('idees') || 0);
-  if (n >= IDEES_MAX) return { ok: false, error: 'Trop de suggestions en ce moment, réessaie plus tard' };
-  C.put('idees', String(n + 1), 600);
-  const type = IDEES_TYPES.indexOf(d.type) >= 0 ? d.type : 'Autre';
-  const jeu = String(d.jeu || '');
-  const ecran = String(d.ecran || '').slice(0, 120);
-  const props = {
-    Suggestion: { title: [{ text: { content: texte } }] },
-    Type: { select: { name: type } },
-    Statut: { status: { name: 'Nouveau' } },
-  };
-  if (IDEES_JEUX.indexOf(jeu) >= 0) props.Jeu = { select: { name: jeu } };
-  const children = [{ object: 'block', type: 'paragraph', paragraph: { rich_text: [{ text: { content: texte } }] } }];
-  if (ecran) children.push({ object: 'block', type: 'paragraph', paragraph: { rich_text: [{ text: { content: 'Écran : ' + ecran }, annotations: { italic: true, color: 'gray' } }] } });
-  const r = UrlFetchApp.fetch('https://api.notion.com/v1/pages', {
-    method: 'post', muteHttpExceptions: true, contentType: 'application/json',
-    headers: { Authorization: 'Bearer ' + token, 'Notion-Version': '2022-06-28' },
-    payload: JSON.stringify({ parent: { database_id: IDEES_DB }, properties: props, children: children }),
-  });
-  if (r.getResponseCode() >= 300) { console.error('Notion', r.getResponseCode(), r.getContentText()); return { ok: false, error: 'Envoi impossible pour le moment' }; }
-  return { ok: true };
-}
-
-// ---- Neon Rush STI2D : contenu modifié par le professeur (questions, cartes, fiches, schémas) ----
-// Rangé dans un fichier « neon-rush-contenu.json » de ton Google Drive. Code professeur : celui fixé par
-// changerCodeNeon() s'il existe, sinon le même que le cadenas de Répartition des postes.
-const NEON_MAX = 900000, NEON_ESSAIS = 15, NEON_BLOCAGE_S = 900;
-const neonValide_ = c => c && typeof c === 'object' && ['questions', 'cartes', 'fiches', 'schemas'].every(k => Array.isArray(c[k]));
-function neonFichier_() {
-  const id = P.getProperty('neonFichier');
-  if (id) { try { return DriveApp.getFileById(id); } catch (err) {} }
-  return null;
-}
-function neonLire_() {
-  const f = neonFichier_();
-  if (!f) return { ok: true, contenu: null, maj: null, reset: P.getProperty('neonReset') === '1' };
-  const c = JSON.parse(f.getBlob().getDataAsString());
-  return { ok: true, contenu: c.data, maj: c.maj };
-}
-function neonCodeOk_(code) {
-  const h = P.getProperty('neonHash') || P.getProperty('codeHash');
-  return !!h && hash_(code) === h;
-}
-function neon_(d) {
-  const C = CacheService.getScriptCache(), essais = +(C.get('neonEssais') || 0);
-  if (essais >= NEON_ESSAIS) return { ok: false, error: 'Trop d\'essais : réessaie dans un quart d\'heure' };
-  if (!neonCodeOk_(d.code)) { C.put('neonEssais', String(essais + 1), NEON_BLOCAGE_S); Utilities.sleep(700); return { ok: false, error: 'Code incorrect' }; }
-  if (d.action === 'check') return { ok: true };
-  if (d.action === 'reset') {
-    const f = neonFichier_(); if (f) f.setTrashed(true);
-    P.deleteProperty('neonFichier'); P.setProperty('neonReset', '1');
-    return { ok: true, maj: null };
-  }
-  if (d.action === 'save') {
-    if (!neonValide_(d.contenu)) return { ok: false, error: 'Contenu incomplet' };
-    const data = { questions: d.contenu.questions, cartes: d.contenu.cartes, fiches: d.contenu.fiches, schemas: d.contenu.schemas };
-    const maj = new Date().toISOString(), txt = JSON.stringify({ maj: maj, data: data });
-    if (txt.length > NEON_MAX) return { ok: false, error: 'Contenu trop volumineux' };
-    const f = neonFichier_();
-    if (f) f.setContent(txt);
-    else P.setProperty('neonFichier', DriveApp.createFile('neon-rush-contenu.json', txt, 'application/json').getId());
-    P.deleteProperty('neonReset');
-    return { ok: true, maj: maj };
-  }
-  return { ok: false, error: 'Action inconnue' };
-}
-// Facultatif : code professeur propre à Neon Rush (sinon c'est le code du cadenas). Même méthode que changerCode.
-function changerCodeNeon() { P.setProperty('neonHash', hash_('NOUVEAU')); Logger.log('Code Neon Rush changé.'); }
-// À lancer une fois (▶ Exécuter) pour autoriser l'accès à Google Drive.
-function autoriserDrive() { Logger.log('Drive OK : ' + DriveApp.getRootFolder().getName()); }
-
 function doPost(e) {
-  let b0 = null;
-  try { b0 = JSON.parse(e.postData.contents); } catch (err) { return sortie_({ ok: false, error: 'Message illisible' }); }
-  if (b0 && b0.action === 'idee') return sortie_(idee_(b0));
-  if (b0 && b0.app === 'neon') { const l = LockService.getScriptLock(); l.waitLock(20000); try { return sortie_(neon_(b0)); } finally { l.releaseLock(); } }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -261,7 +172,7 @@ function doPost(e) {
   } finally { lock.releaseLock(); }
 }
 
-// Pour choisir ou changer le code du cadenas : remplacer 'NOUVEAU' ci-dessous, ▶ Exécuter changerCode, puis remettre 'NOUVEAU'.
+// Pour changer le code : remplacer 'NOUVEAU' ci-dessous, ▶ Exécuter changerCode, puis remettre 'NOUVEAU'.
 function changerCode() { P.setProperty('codeHash', hash_('NOUVEAU')); Logger.log('Code changé.'); }
 
 // À lancer une fois depuis l'éditeur (▶ Exécuter) pour autoriser l'accès et importer les données.
