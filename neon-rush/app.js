@@ -2,7 +2,7 @@
 {
 const NR=window.NR={};
 const {TPL,draw}=window.NR_SCHEMAS;
-const API="https://isole-x.netlify.app/.netlify/functions/neon-contenu";
+const API="https://script.google.com/macros/s/AKfycbynBWcgcgXND23TPQyQHO9kCBPFw1dq6Xe1hwb-BtT1aWWySjbXEdMrL455W7EiIZyx/exec";
 const DOM={
  I2D:{n:"Tronc commun I2D",c:"#00FF41"},
  SIN:{n:"Systèmes d'information et numérique",c:"#00E5FF"},
@@ -30,9 +30,9 @@ NR.K=()=>K;
 NR.setK=(nk,opt={})=>{K=nk;try{localStorage.setItem(CK,JSON.stringify(K))}catch(e){}if(!opt.quiet)rAll()};
 NR.persist=()=>{try{localStorage.setItem(CK,JSON.stringify(K));localStorage.setItem(DK,NR.dirty?"1":"0")}catch(e){}};
 NR.defaut=()=>Object.assign(clone(window.NEON_DEFAUT),{maj:null});
-async function sync(){try{const r=await fetch(API,{cache:"no-store"});const j=await r.json();if(!j.ok||NR.dirty)return;
+async function sync(){try{const r=await fetch(API+"?action=neon",{cache:"no-store"});const j=await r.json();if(!j.ok||NR.dirty)return;
  if(j.contenu&&ok4(j.contenu)){if(j.maj!==K.maj)NR.setK(Object.assign(j.contenu,{maj:j.maj}))}
- else if(!j.contenu&&K.maj)NR.setK(NR.defaut())}catch(e){}}
+ else if(!j.contenu&&j.reset&&K.maj)NR.setK(NR.defaut())}catch(e){}}
 NR.sync=sync;
 
 /* ---------- progression élève ---------- */

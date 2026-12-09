@@ -17,7 +17,7 @@ NR.profZone=box=>{
   <button class="btn v" type="submit">Entrer</button><p class="msg" id="profMsg"></p></form>`;
  const m=$("#profMsg");
  $("#profF").onsubmit=async e=>{e.preventDefault();const code=$("#profCode").value.trim();if(!code)return;m.className="msg";m.textContent="Vérification…";
-  try{await post(API,{action:"check",code});NR.prof=code;try{sessionStorage.setItem("neonrush-prof",code)}catch(_){}
+  try{await post(API,{app:"neon",action:"check",code});NR.prof=code;try{sessionStorage.setItem("neonrush-prof",code)}catch(_){}
    m.className="msg ok";m.textContent="Mode professeur activé.";NR.rAll();setTimeout(()=>NR.profZone(box),500)}
   catch(err){m.className="msg err";m.textContent=errTxt(err)}}};
 
@@ -90,7 +90,7 @@ function bind(){const K=NR.K();
   const del=it.querySelector("[data-del]");del.onclick=()=>{if(!del.dataset.sure){del.dataset.sure=1;del.textContent="Confirmer la suppression";return}
    K[ed.cat]=K[ed.cat].filter(y=>y.id!==id);if(ed.cat==="schemas")K.cartes.forEach(c=>{if(c.fig===id)c.fig=""});ed.open=null;touch();rE()}});
  $("#edSave").onclick=async()=>{const b=$("#edSave");b.disabled=true;status("Enregistrement…");
-  try{const j=await post(API,{action:"save",code:NR.prof,contenu:NR.K()});NR.K().maj=j.maj;NR.dirty=false;NR.persist();status("Enregistré. Les élèves voient cette version au prochain chargement.","ok");NR.fx("ok")}
+  try{const j=await post(API,{app:"neon",action:"save",code:NR.prof,contenu:NR.K()});NR.K().maj=j.maj;NR.dirty=false;NR.persist();status("Enregistré. Les élèves voient cette version au prochain chargement.","ok");NR.fx("ok")}
   catch(e){status(errTxt(e),"err");NR.fx("ko");if(/code/i.test(e.message)){NR.prof=null;try{sessionStorage.removeItem("neonrush-prof")}catch(_){}}}
   b.disabled=false};
  $("#edExp").onclick=()=>{const K=NR.K(),blob=new Blob([JSON.stringify({questions:K.questions,cartes:K.cartes,fiches:K.fiches,schemas:K.schemas},null,1)],{type:"application/json"});
@@ -101,7 +101,7 @@ function bind(){const K=NR.K();
   catch(err){status("Import impossible : "+err.message,"err")}};
  $("#edUndo").onclick=async()=>{NR.dirty=false;NR.persist();NR.setK(NR.defaut(),{quiet:true});await NR.sync();ed.open=null;rE()};
  $("#edOrig").onclick=()=>$("#edCf").classList.add("on");$("#edOrigN").onclick=()=>$("#edCf").classList.remove("on");
- $("#edOrigY").onclick=async()=>{try{await post(API,{action:"reset",code:NR.prof});NR.dirty=false;NR.setK(NR.defaut(),{quiet:true});NR.persist();ed.open=null;rE();status("Contenu d'origine rétabli en ligne.","ok")}catch(e){status(errTxt(e),"err")}}}
+ $("#edOrigY").onclick=async()=>{try{await post(API,{app:"neon",action:"reset",code:NR.prof});NR.dirty=false;NR.setK(NR.defaut(),{quiet:true});NR.persist();ed.open=null;rE();status("Contenu d'origine rétabli en ligne.","ok")}catch(e){status(errTxt(e),"err")}}}
 NR.edit=(cat,id)=>{if(!NR.prof)return;if(cat){ed.cat=cat;ed.open=id||null;ed.dom="ALL";ed.q=""}rE();NR.openOv($("#ovEdit"));
  if(id)setTimeout(()=>{const n=document.querySelector(`.item[data-id="${id}"]`);n&&n.scrollIntoView({block:"start"})},80)};
 
