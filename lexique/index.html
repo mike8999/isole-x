@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lexique collaboratif STI2D</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+  :root { --fond:#f4f1ea; --carte:#fff; --encre:#1f2430; --doux:#6b7080; --bord:#e3ded3; --accent:#2f5fd0; --accent-f:#e6edfb;
+          --plus:#1f9d6b; --plus-f:#e3f5ec; --moins:#d9534f; --moins-f:#fbe7e6; --att:#c98a10; --att-f:#fbf1dc; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; background:var(--fond); color:var(--encre); font-family:Nunito,system-ui,sans-serif; }
+  .app { max-width:860px; margin:0 auto; padding:14px 14px 90px; }
+  header.haut { display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  header.haut h1 { font-size:1.4rem; font-weight:900; margin:0; flex:1; }
+  header.haut h1 small { display:block; font-size:.8rem; font-weight:700; color:var(--doux); }
+  .outils { display:flex; gap:6px; }
+  .outils button { font:inherit; font-size:.85rem; font-weight:800; border:2px solid var(--bord); background:#fff; color:var(--encre); border-radius:99px; padding:5px 11px; cursor:pointer; }
+  nav.onglets { position:fixed; left:0; right:0; bottom:0; background:#fff; border-top:2px solid var(--bord); display:flex; justify-content:center; z-index:5; }
+  nav.onglets button { flex:1; max-width:215px; font:inherit; font-weight:800; font-size:.85rem; border:0; background:none; color:var(--doux); padding:9px 4px 11px; cursor:pointer; position:relative; }
+  nav.onglets button b { display:block; font-size:1.3rem; }
+  nav.onglets button[aria-current=true] { color:var(--accent); }
+  nav.onglets .pastille { position:absolute; top:4px; left:calc(50% + 8px); background:var(--moins); color:#fff; border-radius:99px; font-size:.7rem; padding:1px 6px; }
+  .carte { background:var(--carte); border:2px solid var(--bord); border-radius:16px; padding:14px; margin:12px 0; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+  .chip { font:inherit; font-weight:800; font-size:.85rem; border:2px solid var(--bord); background:#fff; color:var(--encre); border-radius:99px; padding:5px 12px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; }
+  .chip .coche { width:16px; height:16px; border-radius:5px; border:2px solid currentColor; opacity:.4; display:grid; place-items:center; font-size:.7rem; }
+  .chip[aria-pressed=true] { background:var(--accent-f); border-color:var(--accent); color:#1d3f91; }
+  .chip[aria-pressed=true] .coche { opacity:1; background:var(--accent); border-color:var(--accent); color:#fff; }
+  .chip[aria-pressed=true] .coche::after { content:'✓'; }
+  input[type=text], input[type=search], input[type=password], textarea, input[type=url] { width:100%; font:inherit; font-size:1rem; border:2px solid var(--bord); border-radius:12px; padding:10px 12px; background:#fff; color:var(--encre); }
+  textarea { min-height:130px; resize:vertical; }
+  label.t { display:block; font-weight:800; font-size:.85rem; margin:14px 0 5px; }
+  .gros-btn { width:100%; font:inherit; font-weight:900; font-size:1.05rem; border:0; border-radius:14px; padding:14px; background:var(--encre); color:#fff; cursor:pointer; margin-top:14px; }
+  .gros-btn:disabled { opacity:.5; }
+  .btn { font:inherit; font-weight:800; font-size:.85rem; border:2px solid var(--bord); background:#fff; color:var(--encre); border-radius:10px; padding:6px 10px; cursor:pointer; }
+  .btn.rouge { border-color:var(--moins); color:var(--moins); }
+  .btn.vert { border-color:var(--plus); color:var(--plus); }
+  .lettres { display:flex; flex-wrap:wrap; gap:3px; margin:6px 0; }
+  .lettres a { font-weight:900; font-size:.8rem; color:var(--accent); text-decoration:none; padding:2px 6px; border-radius:6px; background:#fff; border:1px solid var(--bord); }
+  .lettres a.vide { color:#c5c0b6; pointer-events:none; }
+  h2.lettre { font-size:1.6rem; font-weight:900; color:var(--accent); margin:18px 0 0; border-bottom:3px solid var(--accent-f); }
+  .fiche h3 { margin:0; font-size:1.2rem; font-weight:900; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .badge { font-size:.72rem; font-weight:800; border-radius:99px; padding:2px 9px; background:var(--accent-f); color:#1d3f91; }
+  .badge.att { background:var(--att-f); color:#8a5d06; } .badge.ok { background:var(--plus-f); color:#0f6b48; } .badge.non { background:var(--moins-f); color:#a3302c; }
+  .def { white-space:pre-wrap; line-height:1.5; margin:8px 0 0; }
+  .fiche img { display:block; max-width:100%; max-height:280px; border-radius:10px; margin:10px 0 0; border:1px solid var(--bord); cursor:zoom-in; background:#fafafa; }
+  .pied { display:flex; gap:8px; justify-content:flex-end; align-items:center; margin-top:10px; color:var(--doux); font-size:.8rem; flex-wrap:wrap; }
+  .pied span { flex:1; }
+  .votes { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .votes button { font:inherit; font-weight:900; font-size:1.05rem; border-radius:14px; padding:12px; cursor:pointer; border:2px solid; }
+  .votes .pour { background:var(--plus-f); border-color:var(--plus); color:#0f6b48; }
+  .votes .contre { background:var(--moins-f); border-color:var(--moins); color:#a3302c; }
+  .jauge { display:flex; gap:4px; margin-top:8px; }
+  .jauge i { flex:1; height:8px; border-radius:4px; background:var(--bord); }
+  .jauge i.p { background:var(--plus); } .jauge i.c { background:var(--moins); }
+  .compare { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .compare > div { border:2px dashed var(--bord); border-radius:12px; padding:10px; }
+  .compare > div.nouv { border-color:var(--plus); }
+  .compare .lib { font-size:.72rem; font-weight:900; text-transform:uppercase; color:var(--doux); }
+  @media (max-width:560px) { .compare { grid-template-columns:1fr; } }
+  .vide-msg { text-align:center; color:var(--doux); padding:30px 10px; }
+  .erreur { color:var(--moins); font-weight:800; min-height:1.2em; margin:8px 0 0; font-size:.9rem; }
+  .info { background:var(--accent-f); border-radius:12px; padding:10px 12px; font-size:.9rem; margin:10px 0; }
+  .apercu { position:relative; display:inline-block; margin-top:8px; }
+  .apercu img { max-height:180px; max-width:100%; border-radius:10px; border:1px solid var(--bord); display:block; }
+  .apercu button { position:absolute; top:6px; right:6px; }
+  .modal { position:fixed; inset:0; background:rgba(20,24,32,.6); display:grid; place-items:center; z-index:20; padding:16px; }
+  .dlg { background:#fff; border-radius:18px; padding:18px; width:min(520px,100%); max-height:90vh; overflow:auto; }
+  .dlg h2 { margin:0 0 6px; } .dlg textarea { min-height:100px; }
+  .dlg .btns { display:flex; gap:8px; justify-content:flex-end; margin-top:10px; }
+  .dlg .btns button { font:inherit; font-weight:800; border-radius:10px; padding:8px 14px; border:2px solid var(--bord); background:#fff; cursor:pointer; }
+  .dlg .btns .princ { background:var(--encre); color:#fff; border-color:var(--encre); }
+  .zoom img { max-width:95vw; max-height:88vh; border-radius:10px; background:#fff; }
+  .piege { position:absolute; left:-9999px; }
+  .accueil { max-width:420px; margin:12vh auto 0; text-align:center; }
+  .accueil .gros { font-size:3.5rem; }
+  .stats { display:flex; gap:8px; flex-wrap:wrap; }
+  .stats div { flex:1; min-width:90px; background:#fff; border:2px solid var(--bord); border-radius:12px; padding:8px; text-align:center; font-size:.8rem; color:var(--doux); }
+  .stats b { display:block; font-size:1.4rem; color:var(--encre); }
+  .qr { text-align:center; } .qr svg { width:240px; height:240px; }
+  .projection { position:fixed; inset:0; background:#fff; z-index:30; display:grid; place-items:center; text-align:center; cursor:pointer; }
+  .projection svg { width:min(70vh,80vw); height:min(70vh,80vw); }
+  .projection p { font-size:2rem; font-weight:900; margin:10px; }
+  #impression { display:none; }
+  @media print {
+    .app, nav.onglets, .modal { display:none !important; }
+    #impression { display:block; font-family:Nunito,system-ui,sans-serif; color:#000; }
+    #impression h1 { font-size:20pt; margin:0 0 4mm; } #impression .sous { font-size:9pt; color:#555; margin-bottom:6mm; }
+    #impression .cols { columns:2; column-gap:8mm; }
+    #impression .lt { font-size:16pt; font-weight:900; color:#2f5fd0; border-bottom:2px solid #2f5fd0; margin:4mm 0 2mm; break-after:avoid; }
+    #impression .f { break-inside:avoid; margin:0 0 4mm; font-size:10pt; }
+    #impression .f b { font-size:11pt; } #impression .f em { font-size:8pt; color:#555; font-style:normal; }
+    #impression .f p { margin:1mm 0 0; white-space:pre-wrap; }
+    #impression img { max-width:100%; max-height:45mm; margin-top:1mm; }
+    @page { size:A4; margin:14mm; }
+  }
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="onglets" id="nav" hidden></nav>
+<div id="impression"></div>
+<script>
+// Adresse /exec du serveur Apps Script (voir serveur-apps-script.gs)
+const API = 'COLLER_ICI_L_ADRESSE_EXEC';
+const URL_IDEES = 'https://script.google.com/macros/s/AKfycbzkqVckxWUX7U0-N3jYDYBlzo8NrlNsu9Tr5Q6RstTXHZv7_47-BfyLUKTN2evw_HzA/exec';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+const sto = { get(k) { try { return localStorage.getItem(k); } catch (_) { return null; } },
+              set(k, v) { try { localStorage.setItem(k, v); } catch (_) {} },
+              del(k) { try { localStorage.removeItem(k); } catch (_) {} } };
+const ses = { get(k) { try { return sessionStorage.getItem(k); } catch (_) { return null; } },
+              set(k, v) { try { sessionStorage.setItem(k, v); } catch (_) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (_) {} } };
+
+// Jeton anonyme de l'appareil (sert seulement à empêcher le double vote)
+let JETON = sto.get('lexique-jeton');
+if (!JETON) { JETON = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2)); sto.set('lexique-jeton', JETON); }
+
+const q = new URLSearchParams(location.search);
+if (q.get('code')) { sto.set('lexique-code', q.get('code')); }
+const etat = { code: sto.get('lexique-code') || '', pin: ses.get('lexique-pin') || '', onglet: 'lexique', fiches: [], config: { categories: [], mots: [] },
+  regle: { votes: 5, pour: 4 }, cat: new Set(), recherche: '', modif: null, image: null, retirerImage: false, catProp: '',
+  profFiltre: 'attente', codeActuel: '', charge: false };
+
+async function appel(corps) {
+  if (API.startsWith('COLLER')) throw new Error('Serveur pas encore installé : colle l\'adresse /exec dans index.html (constante API).');
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify(Object.assign({ code: etat.code, jeton: JETON }, corps)) });
+  const j = await r.json().catch(() => ({ ok: false, error: 'Réponse illisible du serveur' }));
+  if (!j.ok && j.acces) {
+    if (corps.pin) { etat.pin = ''; ses.del('lexique-pin'); } else { etat.code = ''; sto.del('lexique-code'); }
+  }
+  if (!j.ok) throw new Error(j.error || 'Erreur');
+  return j;
+}
+const msgErr = x => x.message === 'Failed to fetch' ? 'Pas de connexion : réessaie plus tard.' : x.message;
+
+async function charger(prof) {
+  const j = await appel(prof ? { action: 'liste', pin: etat.pin } : { action: 'liste' });
+  etat.fiches = prof ? j.fiches.filter(f => f.statut === 'validee' || f.statut === 'attente') : j.fiches;
+  etat.config = j.config; etat.regle = j.regle;
+  if (prof) etat.codeActuel = j.code;
+  etat.charge = true;
+  return j;
+}
+
+/* ---------- Accueil : code de classe ---------- */
+function ecranCode(erreur) {
+  $('#nav').hidden = true;
+  $('#app').innerHTML = `<div class="accueil"><div class="gros">📚</div><h1>Lexique collaboratif</h1>
+    <p>Le lexique de la classe, écrit par vous, validé par vous. Tout est anonyme.</p>
+    <label class="t" for="code">Code de la classe</label><input type="text" id="code" autocomplete="off" placeholder="Code donné en cours" autocapitalize="characters">
+    <p class="erreur" id="err">${esc(erreur || '')}</p><button class="gros-btn" id="go">Entrer</button>
+    <p style="margin-top:22px"><button class="btn" id="versProf">Professeur</button></p></div>`;
+  const go = async () => {
+    const c = $('#code').value.trim(); if (!c) return;
+    etat.code = c; $('#go').disabled = true; $('#err').textContent = 'Vérification…';
+    try { await charger(); sto.set('lexique-code', c); afficher(); }
+    catch (x) { etat.code = ''; $('#err').textContent = msgErr(x); $('#go').disabled = false; }
+  };
+  $('#go').onclick = go; $('#code').onkeydown = e => e.key === 'Enter' && go();
+  $('#versProf').onclick = () => { etat.onglet = 'prof'; afficher(); };
+  setTimeout(() => $('#code').focus(), 0);
+}
+
+/* ---------- Navigation ---------- */
+function nav() {
+  const aVoter = etat.fiches.filter(f => f.statut === 'attente' && !f.vote && !f.mienne).length;
+  const o = [['lexique', '📖', 'Lexique'], ['voter', '🗳️', 'À voter'], ['proposer', '➕', 'Proposer'], ['prof', '🔑', 'Prof']];
+  const n = $('#nav'); n.hidden = false;
+  n.innerHTML = o.map(([k, i, t]) => `<button data-o="${k}" aria-current="${etat.onglet === k}"><b>${i}</b>${t}${k === 'voter' && aVoter ? `<span class="pastille">${aVoter}</span>` : ''}</button>`).join('');
+  n.onclick = e => { const b = e.target.closest('button'); if (!b) return; etat.onglet = b.dataset.o; if (b.dataset.o === 'proposer' && !etat.modif) etat.image = null; afficher(true); };
+}
+function entete(sous) {
+  return `<header class="haut"><h1>📚 Lexique collaboratif<small>${esc(sous)}</small></h1><div class="outils">
+    <button id="pdf" title="Version imprimable / PDF">🖨️ PDF</button><button id="ideeOpen" title="Boîte à idées">💡</button></div></header>`;
+}
+async function afficher(rafraichir) {
+  $('#app').onclick = null;
+  if (etat.onglet === 'prof') return ecranProf();
+  if (!etat.code) return ecranCode();
+  if (!etat.charge || rafraichir) {
+    if (!etat.charge) $('#app').innerHTML = '<p class="vide-msg">Chargement du lexique…</p>';
+    try { await charger(); } catch (x) { if (!etat.code) return ecranCode(msgErr(x)); if (!etat.charge) { $('#app').innerHTML = `<p class="vide-msg erreur">${esc(msgErr(x))}</p>`; return; } }
+  }
+  nav();
+  ({ lexique: ecranLexique, voter: ecranVoter, proposer: ecranProposer })[etat.onglet]();
+  $('#pdf').onclick = imprimer;
+}
+
+/* ---------- Lexique ---------- */
+const norme = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const lettreDe = t => { const c = norme(t).charAt(0).toUpperCase(); return /[A-Z]/.test(c) ? c : '#'; };
+const tri = (a, b) => norme(a.terme).localeCompare(norme(b.terme), 'fr');
+function carteFiche(f, actions) {
+  return `<article class="carte fiche" id="f-${esc(f.id)}"><h3>${esc(f.terme)} <span class="badge">${esc(f.categorie)}</span></h3>
+    ${f.image ? `<img src="${esc(f.image)}" alt="Illustration : ${esc(f.terme)}" loading="lazy">` : ''}
+    <p class="def">${esc(f.definition)}</p>${actions || ''}</article>`;
+}
+function ecranLexique() {
+  const valides = etat.fiches.filter(f => f.statut === 'validee').sort(tri);
+  $('#app').innerHTML = entete(valides.length + ' terme' + (valides.length > 1 ? 's' : '') + ' validé' + (valides.length > 1 ? 's' : '') + ' par la classe') +
+    `<input type="search" id="rech" placeholder="🔎 Chercher un terme ou un mot de la définition…" value="${esc(etat.recherche)}" style="margin-top:12px">
+    <div class="chips" id="cats">${etat.config.categories.map(c => `<button class="chip" data-c="${esc(c)}" aria-pressed="${etat.cat.has(c)}"><span class="coche"></span>${esc(c)}</button>`).join('')}</div>
+    <div class="lettres" id="lettres"></div><div id="liste"></div>`;
+  const dessiner = () => {
+    const r = norme(etat.recherche.trim());
+    const l = valides.filter(f => (!etat.cat.size || etat.cat.has(f.categorie)) && (!r || norme(f.terme + ' ' + f.definition).includes(r)));
+    const groupes = {}; l.forEach(f => (groupes[lettreDe(f.terme)] = groupes[lettreDe(f.terme)] || []).push(f));
+    $('#lettres').innerHTML = '#ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('').map(c => `<a href="#L-${c}" class="${groupes[c] ? '' : 'vide'}">${c}</a>`).join('');
+    $('#liste').innerHTML = l.length ? Object.keys(groupes).sort().map(c => `<h2 class="lettre" id="L-${c}">${c}</h2>` +
+      groupes[c].map(f => carteFiche(f, `<div class="pied"><span>Mis à jour le ${esc(String(f.maj).slice(0, 10).split('-').reverse().join('/'))}</span><button class="btn" data-modif="${esc(f.id)}">✏️ Proposer une modification</button></div>`)).join('')).join('')
+      : `<p class="vide-msg">${valides.length ? 'Aucun terme ne correspond.' : 'Le lexique est vide pour l\'instant.<br>Propose le premier terme avec ➕ !'}</p>`;
+  };
+  dessiner();
+  $('#rech').oninput = e => { etat.recherche = e.target.value; dessiner(); };
+  $('#cats').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const c = b.dataset.c; etat.cat.has(c) ? etat.cat.delete(c) : etat.cat.add(c); b.setAttribute('aria-pressed', etat.cat.has(c)); dessiner(); };
+  $('#liste').onclick = e => {
+    const m = e.target.closest('[data-modif]');
+    if (m) { etat.modif = etat.fiches.find(f => f.id === m.dataset.modif); etat.image = null; etat.retirerImage = false; etat.catProp = etat.modif.categorie; etat.onglet = 'proposer'; afficher(); scrollTo(0, 0); return; }
+    if (e.target.tagName === 'IMG') zoom(e.target.src);
+  };
+}
+function zoom(src) {
+  const b = document.createElement('div'); b.className = 'modal zoom'; b.innerHTML = `<img src="${esc(src)}" alt="">`;
+  b.onclick = () => b.remove(); document.body.appendChild(b);
+}
+
+/* ---------- Vote ---------- */
+function jauge(f) {
+  const t = etat.regle.votes, cases = [];
+  for (let i = 0; i < t; i++) cases.push(i < f.pour ? 'p' : i < f.pour + f.contre ? 'c' : '');
+  return `<div class="jauge">${cases.map(c => `<i class="${c}"></i>`).join('')}</div>`;
+}
+function bloc(f, lib, cls) {
+  return `<div class="${cls || ''}"><div class="lib">${lib}</div><b>${esc(f.terme)}</b> <span class="badge">${esc(f.categorie)}</span>
+    ${f.image ? `<img src="${esc(f.image)}" alt="" loading="lazy">` : ''}<p class="def">${esc(f.definition)}</p></div>`;
+}
+function ecranVoter() {
+  const att = etat.fiches.filter(f => f.statut === 'attente');
+  const aVoter = att.filter(f => !f.vote && !f.mienne), faits = att.filter(f => f.vote), miennes = att.filter(f => f.mienne);
+  const rendu = f => {
+    const orig = f.type === 'modif' && etat.fiches.find(x => x.id === f.cible);
+    const corps = orig ? `<div class="compare fiche">${bloc(orig, 'Version actuelle')}${bloc(f, 'Modification proposée', 'nouv')}</div>`
+      : `<div class="fiche"><h3>${esc(f.terme)} <span class="badge">${esc(f.categorie)}</span></h3>${f.image ? `<img src="${esc(f.image)}" alt="" loading="lazy">` : ''}<p class="def">${esc(f.definition)}</p></div>`;
+    return { orig, corps };
+  };
+  const carte = (f, boutons) => { const { orig, corps } = rendu(f);
+    return `<article class="carte"><span class="badge ${orig ? '' : 'att'}">${orig ? '✏️ Modification' : '🆕 Nouveau terme'}</span>
+      <div style="margin-top:8px">${corps}</div>${jauge(f)}<div class="pied"><span>👍 ${f.pour} · 👎 ${f.contre} — publié dès ${etat.regle.pour} « pour », rejeté dès ${etat.regle.votes - etat.regle.pour + 1} « contre »</span></div>${boutons || ''}</article>`; };
+  $('#app').innerHTML = entete('Vote anonyme : une voix par appareil') +
+    `<div class="info">Vérifie que la définition est <b>juste</b>, <b>claire</b> et <b>sans faute grave</b>. Une proposition est publiée quand ${etat.regle.pour} élèves sur ${etat.regle.votes} votent « pour ».</div>
+    ${aVoter.length ? aVoter.map(f => carte(f, `<div class="votes" data-id="${esc(f.id)}"><button class="pour" data-v="pour">👍 Pour</button><button class="contre" data-v="contre">👎 Contre</button></div><p class="erreur" id="e-${esc(f.id)}"></p>`)).join('')
+      : '<p class="vide-msg">🎉 Rien à voter pour l\'instant.</p>'}
+    ${miennes.length ? `<h2 style="margin-top:26px">Mes propositions en attente</h2>${miennes.map(f => carte(f)).join('')}` : ''}
+    ${faits.length ? `<h2 style="margin-top:26px">Déjà votées par moi</h2>${faits.map(f => carte(f)).join('')}` : ''}`;
+  $('#app').onclick = async e => {
+    const b = e.target.closest('.votes button'); if (!b) { if (e.target.tagName === 'IMG') zoom(e.target.src); return; }
+    const id = b.parentNode.dataset.id; b.parentNode.querySelectorAll('button').forEach(x => x.disabled = true);
+    try {
+      const r = await appel({ action: 'voter', id, valeur: b.dataset.v });
+      const f = etat.fiches.find(x => x.id === id); Object.assign(f, { vote: true, pour: r.pour, contre: r.contre, statut: r.statut });
+      if (r.statut === 'validee' || r.statut === 'integree') toast('✅ Ton vote a fait publier la fiche !');
+      else if (r.statut === 'rejetee') toast('Proposition rejetée par la classe.');
+      afficher(true);
+    } catch (x) { $('#e-' + id).textContent = msgErr(x); b.parentNode.querySelectorAll('button').forEach(x => x.disabled = false); }
+  };
+}
+function toast(t) {
+  const d = document.createElement('div');
+  d.style.cssText = 'position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1f2430;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;z-index:40;max-width:90vw;text-align:center';
+  d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 3200);
+}
+
+/* ---------- Proposer ---------- */
+const normeMot = s => norme(s).replace(/0/g, 'o').replace(/[1!|]/g, 'i').replace(/3/g, 'e').replace(/[4@]/g, 'a').replace(/[$5]/g, 's').replace(/[^a-z]+/g, ' ').trim();
+const motInterdit = texte => { const t = ' ' + normeMot(texte) + ' ', serre = t.replace(/(\w) (?=\w )/g, '$1');
+  return etat.config.mots.some(m => { const n = normeMot(m); return n && (t.includes(' ' + n + ' ') || (n.length > 4 && serre.includes(n))); }); };
+function ecranProposer() {
+  const m = etat.modif;
+  if (!etat.catProp && m) etat.catProp = m.categorie;
+  $('#app').innerHTML = entete(m ? 'Améliorer une fiche existante' : 'Ajouter un terme au lexique') +
+    (m ? `<div class="info">✏️ Tu proposes une modification de <b>${esc(m.terme)}</b>. Elle remplacera la fiche actuelle si la classe la valide. <button class="btn" id="annulerModif">Annuler</button></div>` : '') +
+    `<div class="carte"><label class="t" for="terme">Terme</label><input type="text" id="terme" maxlength="80" value="${esc(m ? m.terme : sto.get('lexique-brouillon-terme') || '')}" placeholder="ex. Condensateur">
+    <label class="t">Catégorie</label><div class="chips" id="catP">${etat.config.categories.map(c => `<button class="chip" data-c="${esc(c)}" aria-pressed="${etat.catProp === c}"><span class="coche"></span>${esc(c)}</button>`).join('')}</div>
+    <label class="t" for="def">Définition</label><textarea id="def" maxlength="2000" placeholder="Explique avec tes mots, comme à un camarade. Tu peux ajouter un exemple, une formule, une unité…">${esc(m ? m.definition : sto.get('lexique-brouillon-def') || '')}</textarea>
+    <label class="t">Image ou schéma (facultatif)</label>
+    <input type="file" id="img" accept="image/*" hidden><button class="btn" id="choisirImg">📷 Ajouter une image</button>
+    <div id="apercu"></div>
+    <input class="piege" id="site" tabindex="-1" aria-hidden="true">
+    <p class="erreur" id="err"></p><button class="gros-btn" id="envoyer">Envoyer au vote</button>
+    <p style="color:var(--doux);font-size:.8rem;text-align:center">Anonyme : ni nom ni compte. Elle sera publiée si ${etat.regle.pour} élèves sur ${etat.regle.votes} votent « pour ».</p></div>`;
+  const apercu = () => {
+    const src = etat.image || (m && !etat.retirerImage && m.image);
+    $('#apercu').innerHTML = src ? `<div class="apercu"><img src="${esc(src)}" alt="Aperçu"><button class="btn rouge" id="sansImg">✕ Retirer</button></div>` : '';
+    if (src) $('#sansImg').onclick = () => { if (etat.image) etat.image = null; else etat.retirerImage = true; apercu(); };
+  };
+  apercu();
+  if (!m) { $('#terme').oninput = e => sto.set('lexique-brouillon-terme', e.target.value); $('#def').oninput = e => sto.set('lexique-brouillon-def', e.target.value); }
+  if (m) $('#annulerModif').onclick = () => { etat.modif = null; etat.catProp = ''; etat.image = null; etat.onglet = 'lexique'; afficher(); };
+  $('#catP').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; etat.catProp = b.dataset.c; $('#catP').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); };
+  $('#choisirImg').onclick = () => $('#img').click();
+  $('#img').onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    try { etat.image = await reduire(f); etat.retirerImage = false; apercu(); } catch (_) { $('#err').textContent = 'Image illisible.'; }
+  };
+  $('#envoyer').onclick = async e => {
+    const terme = $('#terme').value.trim(), definition = $('#def').value.trim(), err = $('#err');
+    if (terme.length < 2) return err.textContent = 'Écris le terme.';
+    if (!etat.catProp) return err.textContent = 'Coche une catégorie.';
+    if (definition.length < 10) return err.textContent = 'La définition est trop courte.';
+    if (motInterdit(terme + ' ' + definition)) return err.textContent = 'Ta proposition contient un mot interdit. Reformule-la.';
+    if (m && terme === m.terme && definition === m.definition && etat.catProp === m.categorie && !etat.image && !etat.retirerImage)
+      return err.textContent = 'Tu n\'as rien changé.';
+    e.target.disabled = true; err.style.color = ''; err.textContent = etat.image ? 'Envoi de l\'image…' : 'Envoi…';
+    try {
+      await appel({ action: 'proposer', terme, definition, categorie: etat.catProp, image: etat.image || '', cible: m ? m.id : '',
+        retirerImage: etat.retirerImage, site: $('#site').value });
+      sto.del('lexique-brouillon-terme'); sto.del('lexique-brouillon-def');
+      etat.modif = null; etat.image = null; etat.catProp = ''; etat.retirerImage = false;
+      toast('📨 Proposition envoyée au vote !'); etat.onglet = 'voter'; afficher(true);
+    } catch (x) { err.textContent = msgErr(x); e.target.disabled = false; }
+  };
+}
+// Réduit l'image (1280 px max, JPEG) pour un envoi rapide depuis un téléphone
+function reduire(fichier) {
+  return new Promise((ok, ko) => {
+    const url = URL.createObjectURL(fichier), img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url); ok(c.toDataURL('image/jpeg', .82));
+    };
+    img.onerror = ko; img.src = url;
+  });
+}
+
+/* ---------- Professeur ---------- */
+async function ecranProf() {
+  if (!etat.pin) {
+    $('#nav').hidden = !etat.code; if (etat.code) nav();
+    $('#app').innerHTML = `<div class="accueil"><div class="gros">🔑</div><h1>Espace professeur</h1>
+      <label class="t" for="pin">PIN professeur</label><input type="password" id="pin" inputmode="numeric" autocomplete="off">
+      <p class="erreur" id="err"></p><button class="gros-btn" id="go">Entrer</button>
+      ${etat.code ? '' : '<p style="margin-top:18px"><button class="btn" id="retour">← Retour</button></p>'}</div>`;
+    const go = async () => {
+      etat.pin = $('#pin').value.trim(); $('#go').disabled = true; $('#err').textContent = 'Vérification…';
+      try { await charger(true); ses.set('lexique-pin', etat.pin); ecranProf(); }
+      catch (x) { etat.pin = ''; $('#err').textContent = msgErr(x); $('#go').disabled = false; }
+    };
+    $('#go').onclick = go; $('#pin').onkeydown = e => e.key === 'Enter' && go();
+    if ($('#retour')) $('#retour').onclick = () => { etat.onglet = 'lexique'; afficher(); };
+    return;
+  }
+  let toutes;
+  try { toutes = (await charger(true)).fiches; } catch (x) { if (!etat.pin) return ecranProf(); $('#app').innerHTML = `<p class="vide-msg erreur">${esc(msgErr(x))}</p>`; return; }
+  if (etat.code) nav(); else $('#nav').hidden = true;
+  const nb = s => toutes.filter(f => f.statut === s).length;
+  const statuts = [['attente', 'En vote'], ['validee', 'Publiées'], ['rejetee', 'Rejetées'], ['masquee', 'Masquées'], ['integree', 'Modifs intégrées']];
+  const lien = (avecCode) => location.origin + location.pathname + (avecCode ? '?code=' + encodeURIComponent(etat.codeActuel) : '');
+  $('#app').innerHTML = entete('Espace professeur') +
+    `<div class="stats">${statuts.map(([s, t]) => `<div><b>${nb(s)}</b>${t}</div>`).join('')}</div>
+    <div class="carte"><h2 style="margin:0">📲 Partager le lexique</h2>
+      <div class="chips"><button class="chip" id="avecCode" aria-pressed="false"><span class="coche"></span>Inclure le code de classe dans le lien (accès direct)</button></div>
+      <div class="qr" id="qr"></div><p style="text-align:center;word-break:break-all;font-size:.85rem" id="lien"></p>
+      <div class="pied"><button class="btn" id="copier">📋 Copier le lien</button><button class="btn" id="projeter">🖥️ Projeter le QR code</button></div></div>
+    <div class="carte"><h2 style="margin:0 0 6px">🗂️ Modération</h2>
+      <div class="chips" id="filtre">${statuts.map(([s, t]) => `<button class="chip" data-s="${s}" aria-pressed="${etat.profFiltre === s}"><span class="coche"></span>${t} (${nb(s)})</button>`).join('')}</div>
+      <div id="liste"></div></div>
+    <div class="carte"><h2 style="margin:0">⚙️ Réglages</h2>
+      <label class="t" for="rCode">Code de classe (actuel : ${esc(etat.codeActuel)})</label><input type="text" id="rCode" value="${esc(etat.codeActuel)}">
+      <label class="t" for="rPin">Nouveau PIN professeur (laisser vide pour garder l'actuel)</label><input type="password" id="rPin" inputmode="numeric" placeholder="4 à 8 chiffres">
+      <label class="t" for="rCat">Catégories (une par ligne)</label><textarea id="rCat" style="min-height:120px">${esc(etat.config.categories.join('\n'))}</textarea>
+      <label class="t" for="rMots">Mots interdits (un par ligne ; accents et majuscules ignorés)</label><textarea id="rMots" style="min-height:120px">${esc(etat.config.mots.join('\n'))}</textarea>
+      <p class="erreur" id="rErr"></p><button class="gros-btn" id="rOk">Enregistrer les réglages</button>
+      <p style="margin-top:14px;text-align:center"><button class="btn" id="sortir">🔒 Quitter l'espace professeur</button></p></div>`;
+  const majQr = () => {
+    const avec = $('#avecCode').getAttribute('aria-pressed') === 'true', u = lien(avec);
+    const qr = qrcode(0, 'M'); qr.addData(u); qr.make();
+    $('#qr').innerHTML = qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); $('#lien').textContent = u;
+    return { u, svg: qr.createSvgTag({ cellSize: 6, margin: 2, scalable: true }), avec };
+  };
+  majQr();
+  $('#avecCode').onclick = e => { const b = e.currentTarget; b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); majQr(); };
+  $('#copier').onclick = async () => { try { await navigator.clipboard.writeText(majQr().u); toast('Lien copié'); } catch (_) { toast('Copie impossible : sélectionne le lien'); } };
+  $('#projeter').onclick = () => { const { svg, avec } = majQr(); const d = document.createElement('div'); d.className = 'projection';
+    d.innerHTML = `<div>${svg}<p>📚 Lexique collaboratif</p>${avec ? '' : `<p style="font-size:1.4rem">Code de classe : ${esc(etat.codeActuel)}</p>`}<p style="font-size:1rem;color:#888">(clic pour fermer)</p></div>`;
+    d.onclick = () => d.remove(); document.body.appendChild(d); };
+  const dessiner = () => {
+    const l = toutes.filter(f => f.statut === etat.profFiltre).sort(tri);
+    $('#liste').innerHTML = l.length ? l.map(f => {
+      const orig = f.type === 'modif' && toutes.find(x => x.id === f.cible);
+      const boutons = [
+        f.statut !== 'validee' && f.statut !== 'integree' ? `<button class="btn vert" data-a="publier">✅ Publier</button>` : '',
+        f.statut === 'validee' || f.statut === 'attente' ? `<button class="btn" data-a="masquer">🙈 Masquer</button>` : '',
+        f.statut !== 'attente' && f.statut !== 'integree' ? `<button class="btn" data-a="revoter">🔁 Remettre au vote</button>` : '',
+        `<button class="btn" data-a="editer">✏️ Corriger</button>`,
+        `<button class="btn rouge" data-a="supprimer">🗑️ Supprimer</button>`].join('');
+      return `<div class="fiche" style="border-top:2px solid var(--bord);padding-top:10px;margin-top:10px" data-id="${esc(f.id)}">
+        ${orig ? `<span class="badge">✏️ Modif. de « ${esc(orig.terme)} »</span>` : ''}
+        <h3>${esc(f.terme)} <span class="badge">${esc(f.categorie)}</span></h3>${f.image ? `<img src="${esc(f.image)}" alt="" loading="lazy">` : ''}
+        <p class="def">${esc(f.definition)}</p>${jauge(f)}<div class="pied"><span>👍 ${f.pour} · 👎 ${f.contre} · proposé le ${esc(String(f.cree).slice(0, 10).split('-').reverse().join('/'))}</span>${boutons}</div></div>`;
+    }).join('') : '<p class="vide-msg">Rien dans cette rubrique.</p>';
+  };
+  dessiner();
+  $('#filtre').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; etat.profFiltre = b.dataset.s; $('#filtre').querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === b)); dessiner(); };
+  $('#liste').onclick = async e => {
+    if (e.target.tagName === 'IMG') return zoom(e.target.src);
+    const b = e.target.closest('[data-a]'); if (!b) return;
+    const id = b.closest('[data-id]').dataset.id, a = b.dataset.a, f = toutes.find(x => x.id === id);
+    if (a === 'editer') return corriger(f);
+    if (a === 'supprimer' && !confirm('Supprimer définitivement « ' + f.terme + ' » (et son image) ?')) return;
+    b.disabled = true;
+    try { await appel({ action: 'prof', pin: etat.pin, quoi: a, id }); toast('C\'est fait.'); ecranProf(); }
+    catch (x) { toast(msgErr(x)); b.disabled = false; }
+  };
+  $('#rOk').onclick = async e => {
+    const corps = { action: 'prof', pin: etat.pin, quoi: 'reglages', codeClasse: $('#rCode').value.trim(),
+      categories: $('#rCat').value.split('\n').map(s => s.trim()).filter(Boolean), mots: $('#rMots').value.split('\n').map(s => s.trim()).filter(Boolean) };
+    const np = $('#rPin').value.trim(); if (np) corps.nouveauPin = np;
+    e.target.disabled = true; $('#rErr').textContent = 'Enregistrement…';
+    try {
+      await appel(corps);
+      if (np) { etat.pin = np; ses.set('lexique-pin', np); }
+      if (etat.code && corps.codeClasse !== etat.code) { etat.code = corps.codeClasse; sto.set('lexique-code', etat.code); }
+      toast('Réglages enregistrés'); ecranProf();
+    } catch (x) { $('#rErr').textContent = msgErr(x); e.target.disabled = false; }
+  };
+  $('#sortir').onclick = () => { etat.pin = ''; ses.del('lexique-pin'); etat.onglet = 'lexique'; etat.charge = false; afficher(); };
+  $('#pdf').onclick = imprimer;
+}
+function corriger(f) {
+  const b = document.createElement('div'); b.className = 'modal';
+  b.innerHTML = `<div class="dlg"><h2>✏️ Corriger la fiche</h2>
+    <label class="t">Terme</label><input type="text" id="cT" value="${esc(f.terme)}" maxlength="80">
+    <label class="t">Catégorie</label><div class="chips" id="cC">${etat.config.categories.map(c => `<button class="chip" data-c="${esc(c)}" aria-pressed="${f.categorie === c}"><span class="coche"></span>${esc(c)}</button>`).join('')}</div>
+    <label class="t">Définition</label><textarea id="cD" maxlength="2000">${esc(f.definition)}</textarea>
+    ${f.image ? '<div class="chips"><button class="chip" id="cI" aria-pressed="false"><span class="coche"></span>Retirer l\'image</button></div>' : ''}
+    <p class="erreur" id="cE"></p><div class="btns"><button id="cX">Annuler</button><button class="princ" id="cOk">Enregistrer</button></div></div>`;
+  document.body.appendChild(b);
+  let cat = f.categorie;
+  b.querySelector('#cC').onclick = e => { const x = e.target.closest('.chip'); if (!x) return; cat = x.dataset.c; b.querySelectorAll('#cC .chip').forEach(y => y.setAttribute('aria-pressed', y === x)); };
+  if (f.image) b.querySelector('#cI').onclick = e => { const x = e.currentTarget; x.setAttribute('aria-pressed', x.getAttribute('aria-pressed') !== 'true'); };
+  b.querySelector('#cX').onclick = () => b.remove();
+  b.querySelector('#cOk').onclick = async e => {
+    e.target.disabled = true;
+    try {
+      await appel({ action: 'prof', pin: etat.pin, quoi: 'editer', id: f.id, terme: b.querySelector('#cT').value, definition: b.querySelector('#cD').value, categorie: cat,
+        retirerImage: f.image && b.querySelector('#cI').getAttribute('aria-pressed') === 'true' });
+      b.remove(); toast('Fiche corrigée'); ecranProf();
+    } catch (x) { b.querySelector('#cE').textContent = msgErr(x); e.target.disabled = false; }
+  };
+}
+
+/* ---------- Export PDF (impression) ---------- */
+function imprimer() {
+  const src = etat.fiches.length ? etat.fiches : [];
+  const l = src.filter(f => f.statut === 'validee' && (!etat.cat.size || etat.cat.has(f.categorie))).sort(tri);
+  if (!l.length) return toast('Aucune fiche validée à imprimer.');
+  const groupes = {}; l.forEach(f => (groupes[lettreDe(f.terme)] = groupes[lettreDe(f.terme)] || []).push(f));
+  $('#impression').innerHTML = `<h1>📚 Lexique collaboratif STI2D</h1><div class="sous">${l.length} termes validés par la classe${etat.cat.size ? ' — ' + esc([...etat.cat].join(', ')) : ''} — ${new Date().toLocaleDateString('fr-FR')}</div>
+    <div class="cols">${Object.keys(groupes).sort().map(c => `<div class="lt">${c}</div>` + groupes[c].map(f => `<div class="f"><b>${esc(f.terme)}</b> <em>· ${esc(f.categorie)}</em>
+      ${f.image ? `<br><img src="${esc(f.image)}" alt="">` : ''}<p>${esc(f.definition)}</p></div>`).join('')).join('')}</div>`;
+  const imgs = [...document.querySelectorAll('#impression img')];
+  Promise.all(imgs.map(i => i.complete ? 0 : new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 6000); }))).then(() => window.print());
+}
+
+/* ---------- Boîte à idées (base Notion, anonyme) ---------- */
+document.addEventListener('click', e => {
+  if (!e.target.closest('#ideeOpen')) return;
+  const box = document.createElement('div');
+  box.className = 'modal';
+  box.innerHTML = `<div class="dlg" role="dialog" aria-modal="true"><h2>💡 Boîte à idées</h2><p>Une idée pour améliorer l'appli, un bug ? C'est anonyme.</p>
+    <textarea id="ideeTxt" maxlength="600" placeholder="Mon idée : …"></textarea><input class="piege" id="ideeSite" tabindex="-1" aria-hidden="true">
+    <p class="erreur" id="ideeMsg"></p><div class="btns"><button id="ideeClose">Fermer</button><button class="princ" id="ideeSend">Envoyer</button></div></div>`;
+  document.body.appendChild(box);
+  const t = box.querySelector('#ideeTxt'), m = box.querySelector('#ideeMsg');
+  box.onclick = ev => { if (ev.target === box || ev.target.id === 'ideeClose') box.remove(); };
+  box.querySelector('#ideeSend').onclick = async ev => {
+    const texte = t.value.trim();
+    if (texte.length < 5) { m.textContent = 'Écris au moins quelques mots.'; return; }
+    ev.target.disabled = true; m.style.color = ''; m.textContent = 'Envoi…';
+    try {
+      const r = await fetch(URL_IDEES, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'idee', texte, type: 'Autre', jeu: 'Lexique collaboratif', ecran: 'Lexique · ' + etat.onglet, site: box.querySelector('#ideeSite').value }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.ok) throw new Error(j.error || 'Envoi impossible pour le moment');
+      t.value = ''; m.style.color = 'var(--plus)'; m.textContent = 'Merci, ton idée est bien arrivée.';
+    } catch (x) { m.textContent = x.message === 'Failed to fetch' ? 'Pas de connexion : réessaie plus tard.' : x.message; }
+    ev.target.disabled = false;
+  };
+  setTimeout(() => t.focus(), 0);
+});
+
+if (q.has('prof')) etat.onglet = 'prof';
+afficher();
+</script>
+</body>
+</html>
