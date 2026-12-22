@@ -87,6 +87,7 @@ Jeux pour s’entraîner en STI2D.
   - ancienne version 1 conservée : https://mike8999.github.io/isole-x/college-v1/
 - **Répartition des postes (bénévoles So Caval) — dernière version** : https://mike8999.github.io/isole-x/repartition-postes/
   - ancienne version 33 conservée (avant la boîte à idées sur Apps Script) : https://mike8999.github.io/isole-x/repartition-postes-v33/
+  - ancienne version 34 conservée (avant le retrait des prénoms écrits dans le code) : https://mike8999.github.io/isole-x/repartition-postes-v34/ (prénoms retirés aussi de cette copie)
   - ancienne version 8 conservée : https://mike8999.github.io/isole-x/repartition-postes-v8/
   - ancienne version 7 conservée : https://mike8999.github.io/isole-x/repartition-postes-v7/
   - ancienne version 6 conservée : https://mike8999.github.io/isole-x/repartition-postes-v6/
